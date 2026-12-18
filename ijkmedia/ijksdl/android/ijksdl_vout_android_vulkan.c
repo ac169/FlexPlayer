@@ -37,6 +37,7 @@
 #include "vulkan/fs_vulkan_renderer.h"
 #include "vulkan/ijksdl_gpu_vulkan.h"
 #include "gles3/fs_gles_renderer.h"
+#include "gles2/fs_gles_renderer.h"
 
 #if IS_TILEGRID_HEIC_ENABLED
 #include "ijkplayer/ff_heic_tile.h"
@@ -44,7 +45,8 @@
 
 struct SDL_Vout_Opaque {
     FSVulkanRenderer *renderer;
-    FSGLESRenderer *gles;
+    FSGLES3Renderer *gles3;
+    FSGLES2Renderer *gles2;
     SDL_GPU *gpu;                 /* 字幕纹理/FBO，与对应后端共享 GPU 上下文 */
     ANativeWindow *native_window;
     int initialized;
@@ -83,10 +85,14 @@ static void vout_free_l(SDL_Vout *vout)
          * GPU（字幕纹理层）的壳归 ffplayer 所有（ffp_destroy 里 SDL_GPUFreeP），
          * 但它的 Vulkan 资源必须赶在 renderer/device 之前释放。
          */
-        if (opaque->gles) {
-            fs_gles_renderer_detach_gpu(opaque->gles);
-            fs_gles_renderer_destroy(opaque->gles);
-            opaque->gles = NULL;
+        if (opaque->gles2) {
+            fs_gles2_renderer_detach_gpu(opaque->gles2);
+            fs_gles2_renderer_destroy(opaque->gles2);
+            opaque->gles2 = NULL;
+        } else if (opaque->gles3) {
+            fs_gles3_renderer_detach_gpu(opaque->gles3);
+            fs_gles3_renderer_destroy(opaque->gles3);
+            opaque->gles3 = NULL;
         } else if (opaque->gpu) {
             SDL_VulkanGPU_DetachDevice(opaque->gpu);
         }
@@ -277,7 +283,7 @@ done:
 static int vout_display_overlay_l(SDL_Vout *vout, const Frame *frame, SDL_TextureOverlay *sub_overlay)
 {
     SDL_Vout_Opaque *opaque = vout->opaque;
-    if (!opaque || (!opaque->renderer && !opaque->gles)) {
+    if (!opaque || (!opaque->renderer && !opaque->gles3 && !opaque->gles2)) {
         ALOGE("vout_display_overlay_l: no renderer\n");
         return -1;
     }
@@ -287,8 +293,10 @@ static int vout_display_overlay_l(SDL_Vout *vout, const Frame *frame, SDL_Textur
      * 或 FBO，这里只是把纹理交给渲染器，由渲染器在视频之上做预乘 alpha 混合。
      * 引用由调用方（字幕层）持有，vout 不接管。
      */
-    if (opaque->gles)
-        fs_gles_renderer_set_sub_overlay(opaque->gles, sub_overlay);
+    if (opaque->gles2) {
+        fs_gles2_renderer_set_sub_overlay(opaque->gles2, sub_overlay);
+    } else if (opaque->gles3)
+        fs_gles3_renderer_set_sub_overlay(opaque->gles3, sub_overlay);
     else
         fs_vulkan_renderer_set_sub_overlay(opaque->renderer, sub_overlay);
 
@@ -319,9 +327,15 @@ static int vout_display_overlay_l(SDL_Vout *vout, const Frame *frame, SDL_Textur
     if (!av_frame) {
         /* 没有视频帧（如只放音频）：只刷一帧字幕，不报错 */
         ALOGV("vout_display_overlay_l: subtitle only\n");
-        if (opaque->gles)
-            return fs_gles_renderer_display_sub_overlay(opaque->gles);
+
+        if (opaque->gles2)
+            return fs_gles2_renderer_display_sub_overlay(opaque->gles2);
+
+        if (opaque->gles3)
+            return fs_gles3_renderer_display_sub_overlay(opaque->gles3);
+
         fs_vulkan_renderer_display_sub_overlay(opaque->renderer);
+
         return 0;
     }
 
@@ -331,8 +345,12 @@ static int vout_display_overlay_l(SDL_Vout *vout, const Frame *frame, SDL_Textur
     int sar_num = frame->sar.num;
     int sar_den = frame->sar.den;
 
-    if (opaque->gles)
-        return fs_gles_renderer_display(opaque->gles, av_frame,
+    if (opaque->gles2)
+        return fs_gles2_renderer_display(opaque->gles2, av_frame,
+                                         disp_w, disp_h, rotate, sar_num, sar_den);
+
+    if (opaque->gles3)
+        return fs_gles3_renderer_display(opaque->gles3, av_frame,
                                         disp_w, disp_h, rotate, sar_num, sar_den);
 
     return fs_vulkan_renderer_display(opaque->renderer, av_frame,
@@ -366,10 +384,14 @@ SDL_Vout *SDL_VoutAndroid_CreateForAndroid(void)
 
 static void discard_backend(SDL_Vout_Opaque *o)
 {
-    if (o->gles) {
-        fs_gles_renderer_detach_gpu(o->gles);
-        fs_gles_renderer_destroy(o->gles);
-        o->gles = NULL;
+    if (o->gles2) {
+        fs_gles2_renderer_detach_gpu(o->gles2);
+        fs_gles2_renderer_destroy(o->gles2);
+        o->gles2 = NULL;
+    } else if (o->gles3) {
+        fs_gles3_renderer_detach_gpu(o->gles3);
+        fs_gles3_renderer_destroy(o->gles3);
+        o->gles3 = NULL;
     } else if (o->gpu) {
         SDL_VulkanGPU_DetachDevice(o->gpu);
     }
@@ -386,12 +408,29 @@ static void discard_backend(SDL_Vout_Opaque *o)
 static int initialize_backend(SDL_Vout_Opaque *o, int backend, int require_ahb)
 {
     int result;
-    if (backend == SDL_ANDROID_RENDERER_OPENGL) {
-        o->gles = fs_gles_renderer_create();
-        if (!o->gles)
+    if (backend == SDL_ANDROID_RENDERER_OPENGL2) {
+        o->gles2 = fs_gles2_renderer_create();
+        if (!o->gles2)
             return -1;
-        o->gpu = fs_gles_renderer_get_gpu(o->gles);
-#define GLES_SET(name, ...) fs_gles_renderer_##name(o->gles, __VA_ARGS__)
+        o->gpu = fs_gles2_renderer_get_gpu(o->gles2);
+#define GLES2_SET(name, ...) fs_gles2_renderer_##name(o->gles2, __VA_ARGS__)
+        GLES2_SET(set_scaling_mode, o->scaling_mode);
+        GLES2_SET(set_rotate_degrees, o->rotation[0], o->rotation[1], o->rotation[2]);
+        GLES2_SET(set_color_adjust, o->color_adjust[0], o->color_adjust[1], o->color_adjust[2]);
+        GLES2_SET(set_background_color, o->background_color[0], o->background_color[1], o->background_color[2]);
+        GLES2_SET(set_background_blur, o->blur_iterations, o->blur_sigma);
+        GLES2_SET(set_allow_hdr_display, o->allow_hdr);
+        if (o->background_pixels) {
+            GLES2_SET(set_background_image, o->background_pixels, o->background_width, o->background_height);
+        }
+        result = GLES2_SET(set_surface, o->native_window);
+#undef GLES2_SET
+    } else if (backend == SDL_ANDROID_RENDERER_OPENGL3) {
+        o->gles3 = fs_gles3_renderer_create();
+        if (!o->gles3)
+            return -1;
+        o->gpu = fs_gles3_renderer_get_gpu(o->gles3);
+#define GLES_SET(name, ...) fs_gles3_renderer_##name(o->gles3, __VA_ARGS__)
         GLES_SET(set_scaling_mode, o->scaling_mode);
         GLES_SET(set_rotate_degrees, o->rotation[0], o->rotation[1], o->rotation[2]);
         GLES_SET(set_color_adjust, o->color_adjust[0], o->color_adjust[1], o->color_adjust[2]);
@@ -435,14 +474,15 @@ static int initialize_backend(SDL_Vout_Opaque *o, int backend, int require_ahb)
     o->initialized = 1;
     free(o->background_pixels);
     o->background_pixels = NULL;
-    ALOGI("FSPlayer render backend: %s\n", o->gles ? "OpenGL ES 3" : "Vulkan");
+    const char *name = o->gles2 ? "OpenGL ES 2" : o->gles3 ? "OpenGL ES 3" : "Vulkan";
+    ALOGI("FSPlayer render backend: %s\n", name);
     return 0;
 }
 
 int SDL_VoutAndroid_PrepareRenderer(SDL_Vout *vout, int backend)
 {
     if (!vout || !vout->opaque || backend < SDL_ANDROID_RENDERER_AUTO ||
-        backend > SDL_ANDROID_RENDERER_VULKAN)
+        backend > SDL_ANDROID_RENDERER_OPENGL2)
         return -1;
     SDL_LockMutex(vout->mutex);
     SDL_Vout_Opaque *o = vout->opaque;
@@ -450,7 +490,7 @@ int SDL_VoutAndroid_PrepareRenderer(SDL_Vout *vout, int backend)
     int requested = backend;
     if (o->initialized) {
         /* Retain the context across native stop/reprepare; Java reset creates a new vout. */
-        int actual = o->gles ? SDL_ANDROID_RENDERER_OPENGL : SDL_ANDROID_RENDERER_VULKAN;
+        int actual = o->gles2 ? SDL_ANDROID_RENDERER_OPENGL2 : o->gles3 ? SDL_ANDROID_RENDERER_OPENGL3 : SDL_ANDROID_RENDERER_VULKAN;
         if (backend != SDL_ANDROID_RENDERER_AUTO && backend != actual &&
             backend != o->requested_renderer) {
             ALOGE("video-renderer cannot switch an initialized player; create a new instance\n");
@@ -465,11 +505,13 @@ int SDL_VoutAndroid_PrepareRenderer(SDL_Vout *vout, int backend)
         char debug[PROP_VALUE_MAX] = {0};
         __system_property_get("debug.fsplayer.renderer", debug);
         if (!strcmp(debug, "gles3") || !strcmp(debug, "opengl"))
-            backend = SDL_ANDROID_RENDERER_OPENGL;
+            backend = SDL_ANDROID_RENDERER_OPENGL3;
         else if (!strcmp(debug, "vulkan"))
             backend = SDL_ANDROID_RENDERER_VULKAN;
     }
-    if (backend == SDL_ANDROID_RENDERER_OPENGL) {
+    if (backend == SDL_ANDROID_RENDERER_OPENGL2) {
+        result = initialize_backend(o, SDL_ANDROID_RENDERER_OPENGL2, 0);
+    } else if (backend == SDL_ANDROID_RENDERER_OPENGL3) {
         result = initialize_backend(o, backend, 0);
     } else {
         int api = atoi(sdk);
@@ -485,7 +527,12 @@ int SDL_VoutAndroid_PrepareRenderer(SDL_Vout *vout, int backend)
                           ? "AHB unsupported in auto mode" : "renderer/surface initialization failed",
                       result, requested);
             }
-            result = initialize_backend(o, SDL_ANDROID_RENDERER_OPENGL, 0);
+            result = initialize_backend(o, SDL_ANDROID_RENDERER_OPENGL3, 0);
+        }
+        if (result < 0) {
+            ALOGW("OpenGL ES 3 unavailable, fallback to OpenGL ES 2; error=%d\n", result);
+
+            result = initialize_backend(o, SDL_ANDROID_RENDERER_OPENGL2, 0);
         }
     }
     if (result < 0)
@@ -503,7 +550,15 @@ int SDL_VoutAndroid_GetRendererType(SDL_Vout *vout)
         return 0;
     SDL_LockMutex(vout->mutex);
     SDL_Vout_Opaque *o = vout->opaque;
-    int type = o->initialized ? (o->gles ? SDL_ANDROID_RENDERER_OPENGL : SDL_ANDROID_RENDERER_VULKAN) : 0;
+    int type = 0;
+    if (o->initialized) {
+        if (o->gles2)
+            type = SDL_ANDROID_RENDERER_OPENGL2;
+        else if (o->gles3)
+            type = SDL_ANDROID_RENDERER_OPENGL3;
+        else
+            type = SDL_ANDROID_RENDERER_VULKAN;
+    }
     SDL_UnlockMutex(vout->mutex);
     return type;
 }
@@ -518,10 +573,24 @@ SDL_Vout *SDL_VoutAndroid_CreateForVulkan(void)
     return vout;
 }
 
+SDL_Vout *SDL_VoutAndroid_CreateForOpenGLES2(void)
+{
+    SDL_Vout *vout = SDL_VoutAndroid_CreateForAndroid();
+
+    if (vout &&
+        SDL_VoutAndroid_PrepareRenderer(
+                vout, SDL_ANDROID_RENDERER_OPENGL2) < 0) {
+        vout_free_l(vout);
+        return NULL;
+    }
+
+    return vout;
+}
+
 SDL_Vout *SDL_VoutAndroid_CreateForOpenGLES3(void)
 {
     SDL_Vout *vout = SDL_VoutAndroid_CreateForAndroid();
-    if (vout && SDL_VoutAndroid_PrepareRenderer(vout, SDL_ANDROID_RENDERER_OPENGL) < 0) {
+    if (vout && SDL_VoutAndroid_PrepareRenderer(vout, SDL_ANDROID_RENDERER_OPENGL3) < 0) {
         vout_free_l(vout);
         return NULL;
     }
@@ -545,17 +614,24 @@ void SDL_VoutAndroid_SetAndroidSurface(JNIEnv *env, SDL_Vout *vout, jobject andr
         opaque->native_window = ANativeWindow_fromSurface(env, android_surface);
     }
 
-    if (opaque->gles)
-        fs_gles_renderer_set_surface(opaque->gles, opaque->native_window);
+    if (opaque->gles2) {
+        fs_gles2_renderer_set_surface(opaque->gles2, opaque->native_window);
+    } else if (opaque->gles3)
+        fs_gles3_renderer_set_surface(opaque->gles3, opaque->native_window);
     else if (opaque->renderer)
         fs_vulkan_renderer_set_surface(opaque->renderer, opaque->native_window);
 
     SDL_UnlockMutex(vout->mutex);
 }
 
+int SDL_VoutAndroid_IsOpenGLES2(SDL_Vout *vout)
+{
+    return vout && vout->opaque && vout->opaque->gles2 != NULL;
+}
+
 int SDL_VoutAndroid_IsOpenGLES3(SDL_Vout *vout)
 {
-    return vout && vout->opaque && vout->opaque->gles != NULL;
+    return vout && vout->opaque && vout->opaque->gles3 != NULL;
 }
 
 int SDL_VoutAndroid_IsMediaCodecSupported(SDL_Vout *vout)
@@ -563,11 +639,18 @@ int SDL_VoutAndroid_IsMediaCodecSupported(SDL_Vout *vout)
     if (!vout || !vout->opaque)
         return 0;
 
-    if (vout->opaque->gles) {
-        return fs_gles_renderer_is_mediacodec_supported(vout->opaque->gles);
-    }
+    SDL_Vout_Opaque *o = vout->opaque;
 
-    return fs_vulkan_renderer_is_mediacodec_supported(vout->opaque->renderer);
+    if (o->gles2)
+        return fs_gles2_renderer_is_mediacodec_supported(o->gles2);
+
+    if (o->gles3)
+        return fs_gles3_renderer_is_mediacodec_supported(o->gles3);
+
+    if (o->renderer)
+        return fs_vulkan_renderer_is_mediacodec_supported(o->renderer);
+
+    return 0;
 }
 
 void SDL_VoutAndroid_SetScalingMode(SDL_Vout *vout, int mode)
@@ -577,8 +660,10 @@ void SDL_VoutAndroid_SetScalingMode(SDL_Vout *vout, int mode)
     SDL_LockMutex(vout->mutex);
     SDL_Vout_Opaque *o = vout->opaque;
     o->scaling_mode = mode;
-    if (o->gles)
-        fs_gles_renderer_set_scaling_mode(o->gles, mode);
+    if (o->gles2)
+        fs_gles2_renderer_set_scaling_mode(o->gles2, mode);
+    else if (o->gles3)
+        fs_gles3_renderer_set_scaling_mode(o->gles3, mode);
     else if (o->renderer)
         fs_vulkan_renderer_set_scaling_mode(o->renderer, mode);
     SDL_UnlockMutex(vout->mutex);
@@ -591,8 +676,10 @@ void SDL_VoutAndroid_SetRotateDegrees(SDL_Vout *vout, float x, float y, float z)
     SDL_LockMutex(vout->mutex);
     SDL_Vout_Opaque *o = vout->opaque;
     o->rotation[0] = x; o->rotation[1] = y; o->rotation[2] = z;
-    if (o->gles)
-        fs_gles_renderer_set_rotate_degrees(o->gles, x, y, z);
+    if (o->gles2)
+        fs_gles2_renderer_set_rotate_degrees(o->gles2, x, y, z);
+    else if (o->gles3)
+        fs_gles3_renderer_set_rotate_degrees(o->gles3, x, y, z);
     else if (o->renderer)
         fs_vulkan_renderer_set_rotate_degrees(o->renderer, x, y, z);
     SDL_UnlockMutex(vout->mutex);
@@ -608,8 +695,10 @@ void SDL_VoutAndroid_SetBackgroundImage(SDL_Vout *vout, const void *pixels, int 
         return;
     SDL_LockMutex(vout->mutex);
     SDL_Vout_Opaque *o = vout->opaque;
-    if (o->gles) {
-        fs_gles_renderer_set_background_image(o->gles, pixels, width, height);
+    if (o->gles2) {
+        fs_gles2_renderer_set_background_image(o->gles2, pixels, width, height);
+    } else if (o->gles3) {
+        fs_gles3_renderer_set_background_image(o->gles3, pixels, width, height);
     } else if (o->renderer) {
         fs_vulkan_renderer_set_background_image(o->renderer, pixels, width, height);
     } else {
@@ -640,8 +729,10 @@ void SDL_VoutAndroid_SetBackgroundBlur(SDL_Vout *vout, int iterations, float sig
     SDL_LockMutex(vout->mutex);
     SDL_Vout_Opaque *o = vout->opaque;
     o->blur_iterations = iterations; o->blur_sigma = sigma;
-    if (o->gles)
-        fs_gles_renderer_set_background_blur(o->gles, iterations, sigma);
+    if (o->gles2)
+        fs_gles2_renderer_set_background_blur(o->gles2, iterations, sigma);
+    else if (o->gles3)
+        fs_gles3_renderer_set_background_blur(o->gles3, iterations, sigma);
     else if (o->renderer)
         fs_vulkan_renderer_set_background_blur(o->renderer, iterations, sigma);
     SDL_UnlockMutex(vout->mutex);
@@ -654,8 +745,10 @@ void SDL_VoutAndroid_SetColorAdjust(SDL_Vout *vout, float brightness, float satu
     SDL_LockMutex(vout->mutex);
     SDL_Vout_Opaque *o = vout->opaque;
     o->color_adjust[0] = brightness; o->color_adjust[1] = saturation; o->color_adjust[2] = contrast;
-    if (o->gles)
-        fs_gles_renderer_set_color_adjust(o->gles, brightness, saturation, contrast);
+    if (o->gles2)
+        fs_gles2_renderer_set_color_adjust(o->gles2, brightness, saturation, contrast);
+    else if (o->gles3)
+        fs_gles3_renderer_set_color_adjust(o->gles3, brightness, saturation, contrast);
     else if (o->renderer)
         fs_vulkan_renderer_set_color_adjust(o->renderer, brightness, saturation, contrast);
     SDL_UnlockMutex(vout->mutex);
@@ -668,8 +761,10 @@ void SDL_VoutAndroid_SetBackgroundColor(SDL_Vout *vout, int red, int green, int 
     SDL_LockMutex(vout->mutex);
     SDL_Vout_Opaque *o = vout->opaque;
     o->background_color[0] = red; o->background_color[1] = green; o->background_color[2] = blue;
-    if (o->gles)
-        fs_gles_renderer_set_background_color(o->gles, red, green, blue);
+    if (o->gles2)
+        fs_gles2_renderer_set_background_color(o->gles2, red, green, blue);
+    else if (o->gles3)
+        fs_gles3_renderer_set_background_color(o->gles3, red, green, blue);
     else if (o->renderer)
         fs_vulkan_renderer_set_background_color(o->renderer, red, green, blue);
     SDL_UnlockMutex(vout->mutex);
@@ -682,8 +777,10 @@ void SDL_VoutAndroid_SetAllowHDRDirectDisplay(SDL_Vout *vout, int allow)
     SDL_LockMutex(vout->mutex);
     SDL_Vout_Opaque *o = vout->opaque;
     o->allow_hdr = allow;
-    if (o->gles)
-        fs_gles_renderer_set_allow_hdr_display(o->gles, allow);
+    if (o->gles2)
+        fs_gles2_renderer_set_allow_hdr_display(o->gles2, allow);
+    else if (o->gles3)
+        fs_gles3_renderer_set_allow_hdr_display(o->gles3, allow);
     else if (o->renderer)
         fs_vulkan_renderer_set_allow_hdr_display(o->renderer, allow);
     SDL_UnlockMutex(vout->mutex);
@@ -691,11 +788,15 @@ void SDL_VoutAndroid_SetAllowHDRDirectDisplay(SDL_Vout *vout, int allow)
 
 int SDL_VoutAndroid_IsDirectDisplayHDRSupported(SDL_Vout *vout)
 {
-    if (!vout || !vout->opaque || (!vout->opaque->renderer && !vout->opaque->gles))
+    if (!vout || !vout->opaque || (!vout->opaque->renderer && !vout->opaque->gles2 && !vout->opaque->gles3))
         return 0;
 
-    if (vout->opaque->gles) {
-        return fs_gles_renderer_is_hdr_display_active(vout->opaque->gles);
+    if (vout->opaque->gles2) {
+        return fs_gles2_renderer_is_hdr_display_active(vout->opaque->gles2);
+    }
+
+    if (vout->opaque->gles3) {
+        return fs_gles3_renderer_is_hdr_display_active(vout->opaque->gles3);
     }
 
     return fs_vulkan_renderer_is_hdr_display_active(vout->opaque->renderer);
@@ -703,11 +804,15 @@ int SDL_VoutAndroid_IsDirectDisplayHDRSupported(SDL_Vout *vout)
 
 int SDL_VoutAndroid_IsHDRContent(SDL_Vout *vout)
 {
-    if (!vout || !vout->opaque || (!vout->opaque->renderer && !vout->opaque->gles))
+    if (!vout || !vout->opaque || (!vout->opaque->renderer && !vout->opaque->gles2 && !vout->opaque->gles3))
         return 0;
 
-    if (vout->opaque->gles) {
-        return fs_gles_renderer_is_hdr_content(vout->opaque->gles);
+    if (vout->opaque->gles2) {
+        return fs_gles2_renderer_is_hdr_content(vout->opaque->gles2);
+    }
+
+    if (vout->opaque->gles3) {
+        return fs_gles3_renderer_is_hdr_content(vout->opaque->gles3);
     }
 
     return fs_vulkan_renderer_is_hdr_content(vout->opaque->renderer);
@@ -716,11 +821,16 @@ int SDL_VoutAndroid_IsHDRContent(SDL_Vout *vout)
 int SDL_VoutAndroid_TakeSnapshot(SDL_Vout *vout, int type,
                                  int *out_w, int *out_h, void **out_pixels)
 {
-    if (!vout || !vout->opaque || (!vout->opaque->renderer && !vout->opaque->gles))
+    if (!vout || !vout->opaque || (!vout->opaque->renderer && !vout->opaque->gles2 && !vout->opaque->gles3))
         return -1;
 
-    if (vout->opaque->gles) {
-        return fs_gles_renderer_take_snapshot(vout->opaque->gles, type,
+    if (vout->opaque->gles2) {
+        return fs_gles2_renderer_take_snapshot(vout->opaque->gles2, type,
+                out_w, out_h, out_pixels);
+    }
+
+    if (vout->opaque->gles3) {
+        return fs_gles3_renderer_take_snapshot(vout->opaque->gles3, type,
                                             out_w, out_h, out_pixels);
     }
 
@@ -733,10 +843,18 @@ jobject SDL_VoutAndroid_GetMediaCodecSurface(JNIEnv *env, SDL_Vout *vout)
     if (!vout || !vout->opaque)
         return NULL;
 
-    if (vout->opaque->gles)
-        return fs_gles_renderer_get_mediacodec_surface(env, vout->opaque->gles);
+    SDL_Vout_Opaque *o = vout->opaque;
 
-    return fs_vulkan_renderer_get_mediacodec_surface(env, vout->opaque->renderer);
+    if (o->gles2)
+        return fs_gles2_renderer_get_mediacodec_surface(env, o->gles2);
+
+    if (o->gles3)
+        return fs_gles3_renderer_get_mediacodec_surface(env, o->gles3);
+
+    if (o->renderer)
+        return fs_vulkan_renderer_get_mediacodec_surface(env, o->renderer);
+
+    return NULL;
 }
 
 SDL_GPU *SDL_VoutAndroid_GetGPU(SDL_Vout *vout)

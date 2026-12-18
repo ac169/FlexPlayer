@@ -40,7 +40,8 @@ typedef struct Backend {
     float x,y,z,brightness,saturation,contrast,sigma;
     ANativeWindow *window;
 } Backend;
-typedef Backend FSGLESRenderer;
+typedef Backend FSGLES3Renderer;
+typedef Backend FSGLES2Renderer;
 typedef Backend FSVulkanRenderer;
 typedef struct AVFrame { int width,height; } AVFrame;
 typedef struct SDL_VoutOverlay { int unused; } SDL_VoutOverlay;
@@ -140,7 +141,7 @@ int main(void) {
     pixel[0] = 99;
     assert(SDL_VoutAndroid_GetRendererType(v) == 0);
     int old_vk = vk_creates;
-    assert(SDL_VoutAndroid_PrepareRenderer(v, SDL_ANDROID_RENDERER_OPENGL) == 0);
+    assert(SDL_VoutAndroid_PrepareRenderer(v, SDL_ANDROID_RENDERER_OPENGL3) == 0);
     assert(vk_creates == old_vk); /* Explicit player option beats debug property. */
     assert(SDL_VoutAndroid_GetRendererType(v) == 1);
     Backend *gl = v->opaque->gles;

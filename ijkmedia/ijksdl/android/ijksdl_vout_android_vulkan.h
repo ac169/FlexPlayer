@@ -43,14 +43,16 @@
  * debug.fsplayer.renderer=gles3|vulkan overrides selection for diagnostics. */
 enum {
     SDL_ANDROID_RENDERER_AUTO = 0,
-    SDL_ANDROID_RENDERER_OPENGL = 1,
+    SDL_ANDROID_RENDERER_OPENGL3 = 1,
     SDL_ANDROID_RENDERER_VULKAN = 2,
+    SDL_ANDROID_RENDERER_OPENGL2 = 3
 };
 /* Create an inert per-player wrapper; prepare after applying video-renderer. */
 SDL_Vout *SDL_VoutAndroid_CreateForAndroid(void);
 int SDL_VoutAndroid_PrepareRenderer(SDL_Vout *vout, int backend);
 /* Actual initialized backend, or zero before successful initialization. */
 int SDL_VoutAndroid_GetRendererType(SDL_Vout *vout);
+SDL_Vout *SDL_VoutAndroid_CreateForOpenGLES2(void);
 SDL_Vout *SDL_VoutAndroid_CreateForOpenGLES3(void);
 SDL_Vout *SDL_VoutAndroid_CreateForVulkan(void);
 
@@ -63,6 +65,7 @@ void SDL_VoutAndroid_SetAndroidSurface(JNIEnv *env, SDL_Vout *vout, jobject andr
  */
 int SDL_VoutAndroid_IsMediaCodecSupported(SDL_Vout *vout);
 /* Internal backend query for stream-specific decode capability checks. */
+int SDL_VoutAndroid_IsOpenGLES2(SDL_Vout *vout);
 int SDL_VoutAndroid_IsOpenGLES3(SDL_Vout *vout);
 
 /*

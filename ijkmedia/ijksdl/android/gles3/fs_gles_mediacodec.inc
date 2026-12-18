@@ -64,7 +64,7 @@ static jobject mc_global(JNIEnv *env, jobject local)
     (*env)->DeleteLocalRef(env, local);
     return error ? NULL : global;
 }
-static void mc_cleanup(FSGLESRenderer *r)
+static void mc_cleanup(FSGLES3Renderer *r)
 {
     JNIEnv *env = NULL;
     if (!r->mc_class && !r->mc_helper && !r->mc_surface && !r->mc_matrix)
@@ -85,7 +85,7 @@ static void mc_cleanup(FSGLESRenderer *r)
     r->mc_class = NULL;
     r->mc_matrix = NULL;
 }
-static int mc_init(FSGLESRenderer *r)
+static int mc_init(FSGLES3Renderer *r)
 {
     JNIEnv *env = NULL;
     if (!r->oes || SDL_JNI_SetupThreadEnv(&env) != JNI_OK || !env)
@@ -136,7 +136,7 @@ fail:
     mc_cleanup(r);
     return 0;
 }
-static int mc_upload(FSGLESRenderer *r, const AVFrame *f)
+static int mc_upload(FSGLES3Renderer *r, const AVFrame *f)
 {
     if (!r->mc_surface || r->mc_failed || !f->data[3])
         return -1;
@@ -198,7 +198,7 @@ static int mc_upload(FSGLESRenderer *r, const AVFrame *f)
     return 0;
 }
 #else
-static int mc_init(FSGLESRenderer *r) { (void)r; return 0; }
-static void mc_cleanup(FSGLESRenderer *r) { (void)r; }
-static int mc_upload(FSGLESRenderer *r, const AVFrame *f) { (void)r; (void)f; return -1; }
+static int mc_init(FSGLES3Renderer *r) { (void)r; return 0; }
+static void mc_cleanup(FSGLES3Renderer *r) { (void)r; }
+static int mc_upload(FSGLES3Renderer *r, const AVFrame *f) { (void)r; (void)f; return -1; }
 #endif

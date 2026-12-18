@@ -3512,12 +3512,12 @@ static int ffp_android_mediacodec_init(FFPlayer *ffp, AVCodecContext *avctx, con
 
     /* The external-texture path is SDR RGBA. Preserve HDR precision by using
      * software decode/tone mapping instead of silently sampling it as SDR. */
-    if (SDL_VoutAndroid_IsOpenGLES3(ffp->vout) &&
+    if ((SDL_VoutAndroid_IsOpenGLES2(ffp->vout) || SDL_VoutAndroid_IsOpenGLES3(ffp->vout)) &&
         (avctx->colorspace == AVCOL_SPC_BT2020_NCL ||
          avctx->colorspace == AVCOL_SPC_BT2020_CL ||
          avctx->color_trc == AVCOL_TRC_SMPTE2084 ||
          avctx->color_trc == AVCOL_TRC_ARIB_STD_B67)) {
-        ALOGI("android: ES3 HDR stream uses software tone mapping\n");
+        ALOGI("android: ES2/ES3 HDR stream uses software tone mapping\n");
         return -1;
     }
 

@@ -12,7 +12,7 @@ android {
         // Aura 的正式包名。历史上用过 com.debugly.fsplayer.demo，改名后旧包
         // 无法覆盖升级（会被当成另一个 app 并存），需要手动卸载。
         applicationId "com.debugly.aura"
-        minSdk 21
+        minSdk 19
         targetSdk 35
         // 本地构建使用默认版本，aura-apk workflow 根据 GitHub Release 传入版本。
         versionCode((project.findProperty("versionCode") ?: 107).toInteger())
@@ -73,7 +73,7 @@ dependencies {
 
     // Media3 1.9+ requires API23. Pin the API21-compatible line for Aura;
     // do not override library manifests to force unsupported newer versions.
-    def media3Version = "1.8.1"
+    def media3Version = "1.4.1"
     implementation "androidx.media3:media3-exoplayer:$media3Version"
     implementation "androidx.media3:media3-exoplayer-hls:$media3Version"
     implementation "androidx.media3:media3-exoplayer-dash:$media3Version"

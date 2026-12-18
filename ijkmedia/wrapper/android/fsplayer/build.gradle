@@ -1,15 +1,15 @@
 plugins {
     id 'com.android.library'
-    id 'com.vanniktech.maven.publish' version '0.37.0'
+    id 'com.vanniktech.maven.publish' version '0.30.0'
 }
 
 android {
     namespace 'com.debugly.fsplayer'
-    compileSdk 35
-    ndkVersion "27.3.13750724"
+    compileSdk 34
+    ndkVersion "25.2.9519653"
 
     defaultConfig {
-        minSdk 21
+        minSdk 19
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles "consumer-rules.pro"
@@ -19,12 +19,14 @@ android {
             cmake {
                 cppFlags "-std=c++11"
                 // 默认只编 arm64-v8a；CI 可用 -PabiFilters=arm64-v8a,armeabi-v7a 覆盖
-                abiFilters(*((project.findProperty("abiFilters") ?: "arm64-v8a").split(",")))
+                // abiFilters(*((project.findProperty("abiFilters") ?: "arm64-v8a").split(",")))
+                // abiFilters "arm64-v8a", "armeabi-v7a", "x86_64", "x86"
+                abiFilters(*((project.findProperty("abiFilters") ?: "arm64-v8a,armeabi-v7a,x86_64,x86").toString().split(",")*.trim()))
                 // 排查用（二分定位）：./gradlew :fsplayer:assembleDebug -PfsNoVulkan=1
                 arguments "-DfsNoVulkan=" + (project.findProperty("fsNoVulkan") ?: "0")
             }
         }
-        targetSdk 35
+        targetSdk 34
     }
 
     buildTypes {

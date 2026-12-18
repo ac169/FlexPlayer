@@ -28,27 +28,27 @@
 #ifndef GL_TEXTURE_EXTERNAL_OES
 #define GL_TEXTURE_EXTERNAL_OES 0x8D65
 #endif
-#define LOGI(...) __android_log_print(4, "FSGLESRenderer", __VA_ARGS__)
+#define LOGI(...) __android_log_print(4, "FSGLES3Renderer", __VA_ARGS__)
 
-#define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, "FSGLESRenderer", __VA_ARGS__)
+#define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, "FSGLES3Renderer", __VA_ARGS__)
 #define RING 3
 #define PI 3.14159265358979323846f
 #define U(p, n) glGetUniformLocation((p), (n))
 typedef struct Tex Tex;
 typedef struct Fbo Fbo;
 struct Tex {
-    FSGLESRenderer *r;
+    FSGLES3Renderer *r;
     GLuint id;
     int w, h, flipped;
     uint8_t *a8;
 };
 struct Fbo {
-    FSGLESRenderer *r;
+    FSGLES3Renderer *r;
     GLuint id;
     SDL_TextureOverlay *tex;
     int active;
 };
-struct FSGLESRenderer {
+struct FSGLES3Renderer {
     pthread_mutex_t mutex;
     pthread_cond_t cond;
     int refs, dead, depth;
@@ -93,7 +93,7 @@ struct FSGLESRenderer {
 /* All GL operations use this one recursively locked context. No context is left
  * current after a public call, including on error. We deliberately do not use
  * eglReleaseThread: the embedding application may own EGL thread state. */
-static int enter(FSGLESRenderer *r)
+static int enter(FSGLES3Renderer *r)
 {
     if (!r)
         return 0;
@@ -110,7 +110,7 @@ static int enter(FSGLESRenderer *r)
     r->depth++;
     return 1;
 }
-static void leave(FSGLESRenderer *r)
+static void leave(FSGLES3Renderer *r)
 {
     if (!--r->depth) {
         glFlush();
@@ -118,11 +118,11 @@ static void leave(FSGLESRenderer *r)
     }
     pthread_mutex_unlock(&r->mutex);
 }
-static void ref(FSGLESRenderer *r)
+static void ref(FSGLES3Renderer *r)
 {
     ++r->refs;
 }
-static void unref(FSGLESRenderer *r)
+static void unref(FSGLES3Renderer *r)
 {
     int last;
     pthread_mutex_lock(&r->mutex);
@@ -275,7 +275,7 @@ static GLuint program(const char *fs)
 }
 #include "fs_gles_mediacodec.inc"
 static const float identity[9] = {1, 0, 0, 0, 1, 0, 0, 0, 1};
-static void quad(FSGLESRenderer *r, GLuint p, const float *m, const float *rect, int flip)
+static void quad(FSGLES3Renderer *r, GLuint p, const float *m, const float *rect, int flip)
 {
     glUseProgram(p);
     glBindVertexArray(r->vao);
@@ -283,7 +283,7 @@ static void quad(FSGLESRenderer *r, GLuint p, const float *m, const float *rect,
     glUniform4fv(U(p, "rect"), 1, rect);
     glUniform1i(U(p, "flip"), flip);
 }
-static void draw_rgba(FSGLESRenderer *r, GLuint id, const float *m, const float *rect, int flip)
+static void draw_rgba(FSGLES3Renderer *r, GLuint id, const float *m, const float *rect, int flip)
 {
     quad(r, r->rgba, m, rect, flip);
     glActiveTexture(GL_TEXTURE0);
@@ -300,7 +300,7 @@ static void tex_dealloc(SDL_TextureOverlay *o)
     Tex *t = o->opaque;
     if (!t)
         return;
-    FSGLESRenderer *r = t->r;
+    FSGLES3Renderer *r = t->r;
     if (enter(r)) {
         if (t->id)
             glDeleteTextures(1, &t->id);
@@ -382,7 +382,7 @@ static void tex_clear(SDL_TextureOverlay *o)
     o->dirtyRect = (SDL_Rectangle){0};
     leave(t->r);
 }
-static SDL_TextureOverlay *new_tex(FSGLESRenderer *r, int w, int h, SDL_TEXTURE_FMT fmt,
+static SDL_TextureOverlay *new_tex(FSGLES3Renderer *r, int w, int h, SDL_TEXTURE_FMT fmt,
                                    const void *pixels)
 {
     if (!dimensions(w, h) || (fmt != SDL_TEXTURE_FMT_BRGA && fmt != SDL_TEXTURE_FMT_A8))
@@ -431,7 +431,7 @@ static SDL_TextureOverlay *new_tex(FSGLESRenderer *r, int w, int h, SDL_TEXTURE_
 static SDL_TextureOverlay *gpu_texture(SDL_GPU *g, int w, int h, SDL_TEXTURE_FMT fmt,
                                        const void *pixels)
 {
-    FSGLESRenderer *r = g ? g->opaque : NULL;
+    FSGLES3Renderer *r = g ? g->opaque : NULL;
     if (!enter(r))
         return NULL;
     SDL_TextureOverlay *o = new_tex(r, w, h, fmt, pixels);
@@ -546,7 +546,7 @@ static void fbo_dealloc(SDL_FBOOverlay *o)
     Fbo *f = o ? o->opaque : NULL;
     if (!f)
         return;
-    FSGLESRenderer *r = f->r;
+    FSGLES3Renderer *r = f->r;
     if (enter(r)) {
         glDeleteFramebuffers(1, &f->id);
         leave(r);
@@ -560,7 +560,7 @@ static void fbo_dealloc(SDL_FBOOverlay *o)
 }
 static SDL_FBOOverlay *gpu_fbo(SDL_GPU *g, int w, int h)
 {
-    FSGLESRenderer *r = g ? g->opaque : NULL;
+    FSGLES3Renderer *r = g ? g->opaque : NULL;
     if (!enter(r))
         return NULL;
     SDL_FBOOverlay *o = calloc(1, sizeof(*o));
@@ -605,7 +605,7 @@ fail:
 }
 static void gpu_dealloc(SDL_GPU *g)
 {
-    FSGLESRenderer *r = g ? g->opaque : NULL;
+    FSGLES3Renderer *r = g ? g->opaque : NULL;
     if (!r)
         return;
     pthread_mutex_lock(&r->mutex);
@@ -615,7 +615,7 @@ static void gpu_dealloc(SDL_GPU *g)
     pthread_mutex_unlock(&r->mutex);
     unref(r);
 }
-SDL_GPU *fs_gles_renderer_get_gpu(FSGLESRenderer *r)
+SDL_GPU *fs_gles3_renderer_get_gpu(FSGLES3Renderer *r)
 {
     if (!r)
         return NULL;
@@ -626,7 +626,7 @@ SDL_GPU *fs_gles_renderer_get_gpu(FSGLESRenderer *r)
     pthread_mutex_unlock(&r->mutex);
     return g;
 }
-void fs_gles_renderer_detach_gpu(FSGLESRenderer *r)
+void fs_gles3_renderer_detach_gpu(FSGLES3Renderer *r)
 {
     if (!r)
         return;
@@ -673,9 +673,9 @@ static void display_release(EGLDisplay d)
     }
     pthread_mutex_unlock(&display_mutex);
 }
-FSGLESRenderer *fs_gles_renderer_create(void)
+FSGLES3Renderer *fs_gles3_renderer_create(void)
 {
-    FSGLESRenderer *r = calloc(1, sizeof(*r));
+    FSGLES3Renderer *r = calloc(1, sizeof(*r));
     if (!r)
         return NULL;
     pthread_mutexattr_t attr;
@@ -765,10 +765,10 @@ FSGLESRenderer *fs_gles_renderer_create(void)
     return r;
 fail:
     LOGE("ES3 initialization failed, EGL 0x%x", eglGetError());
-    fs_gles_renderer_destroy(r);
+    fs_gles3_renderer_destroy(r);
     return NULL;
 }
-int fs_gles_renderer_set_surface(FSGLESRenderer *r, ANativeWindow *window)
+int fs_gles3_renderer_set_surface(FSGLES3Renderer *r, ANativeWindow *window)
 {
     if (!enter(r))
         return -1;
@@ -805,7 +805,7 @@ int fs_gles_renderer_set_surface(FSGLESRenderer *r, ANativeWindow *window)
 
 /* Three PBOs, fences polled before reuse. Busy storage is orphaned rather than
  * mapping UNSYNCHRONIZED memory still read by the GPU. No glFinish/frame waits. */
-static int upload(FSGLESRenderer *r, const AVFrame *f)
+static int upload(FSGLES3Renderer *r, const AVFrame *f)
 {
     int nv = f->format == AV_PIX_FMT_NV12, bits = f->format == AV_PIX_FMT_YUV420P10LE ? 10 : 8;
     int count = nv ? 2 : 3, cw = (f->width + 1) / 2, ch = (f->height + 1) / 2;
@@ -881,7 +881,7 @@ static int upload(FSGLESRenderer *r, const AVFrame *f)
         LOGI("software upload: oes_frames=%lu cpu_uploads=%lu", r->oes_frames, r->cpu_uploads);
     return 0;
 }
-static void color_metadata(FSGLESRenderer *r, const AVFrame *f)
+static void color_metadata(FSGLES3Renderer *r, const AVFrame *f)
 {
     float kr = .299f, kb = .114f;
     if (f->colorspace == AVCOL_SPC_BT709) {
@@ -909,7 +909,7 @@ static void color_metadata(FSGLESRenderer *r, const AVFrame *f)
     r->tf =
         f->color_trc == AVCOL_TRC_SMPTE2084 ? 1 : (f->color_trc == AVCOL_TRC_ARIB_STD_B67 ? 2 : 0);
 }
-static void transform(FSGLESRenderer *r, int w, int h, int effects, float m[9])
+static void transform(FSGLES3Renderer *r, int w, int h, int effects, float m[9])
 {
     float x = effects ? r->rotation[0] * PI / 180 : 0, y = effects ? r->rotation[1] * PI / 180 : 0,
           z = effects ? (r->rotation[2] + r->auto_z) * PI / 180 : 0;
@@ -936,7 +936,7 @@ static void transform(FSGLESRenderer *r, int w, int h, int effects, float m[9])
     m[6] = m[7] = 0;
     m[8] = 1;
 }
-static void background_update(FSGLESRenderer *r)
+static void background_update(FSGLES3Renderer *r)
 {
     if (!r->bg_dirty)
         return;
@@ -985,7 +985,7 @@ static void background_update(FSGLESRenderer *r)
     }
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
-static void scene(FSGLESRenderer *r, GLuint fbo, int w, int h, int type)
+static void scene(FSGLES3Renderer *r, GLuint fbo, int w, int h, int type)
 {
     int screen = type == FS_SNAPSHOT_TYPE_SCREEN,
         effects = screen || type == FS_SNAPSHOT_TYPE_EFFECT_SUBTITLE_ORIGIN;
@@ -1046,7 +1046,7 @@ static void scene(FSGLESRenderer *r, GLuint fbo, int w, int h, int type)
         }
     }
 }
-static void snapshot_process(FSGLESRenderer *r)
+static void snapshot_process(FSGLES3Renderer *r)
 {
     if (!r->snap_pending)
         return;
@@ -1129,7 +1129,7 @@ done:
     r->snap_pending = 0;
     pthread_cond_broadcast(&r->cond);
 }
-static void surface_failed(FSGLESRenderer *r, EGLint error)
+static void surface_failed(FSGLES3Renderer *r, EGLint error)
 {
     LOGE("window EGL failure: 0x%x", error);
     if (error == EGL_BAD_SURFACE || error == EGL_BAD_NATIVE_WINDOW) {
@@ -1137,7 +1137,7 @@ static void surface_failed(FSGLESRenderer *r, EGLint error)
         r->surface = EGL_NO_SURFACE;
     }
 }
-static int present(FSGLESRenderer *r)
+static int present(FSGLES3Renderer *r)
 {
     background_update(r);
     snapshot_process(r);
@@ -1173,7 +1173,7 @@ static int present(FSGLESRenderer *r)
         surface_failed(r, error);
     return result;
 }
-int fs_gles_renderer_display(FSGLESRenderer *r, const AVFrame *frame, int dw, int dh, int rotate,
+int fs_gles3_renderer_display(FSGLES3Renderer *r, const AVFrame *frame, int dw, int dh, int rotate,
                              int sn, int sd)
 {
     if (!frame || !dimensions(frame->width, frame->height) || !enter(r))
@@ -1232,7 +1232,7 @@ done:
     leave(r);
     return ret;
 }
-int fs_gles_renderer_display_sub_overlay(FSGLESRenderer *r)
+int fs_gles3_renderer_display_sub_overlay(FSGLES3Renderer *r)
 {
     if (!enter(r))
         return -1;
@@ -1240,7 +1240,7 @@ int fs_gles_renderer_display_sub_overlay(FSGLESRenderer *r)
     leave(r);
     return ret;
 }
-void fs_gles_renderer_set_sub_overlay(FSGLESRenderer *r, SDL_TextureOverlay *o)
+void fs_gles3_renderer_set_sub_overlay(FSGLES3Renderer *r, SDL_TextureOverlay *o)
 {
     if (!r)
         return;
@@ -1252,7 +1252,7 @@ void fs_gles_renderer_set_sub_overlay(FSGLESRenderer *r, SDL_TextureOverlay *o)
     }
     pthread_mutex_unlock(&r->mutex);
 }
-SDL_TextureOverlay *fs_gles_renderer_get_sub_overlay(FSGLESRenderer *r)
+SDL_TextureOverlay *fs_gles3_renderer_get_sub_overlay(FSGLES3Renderer *r)
 {
     if (!r)
         return NULL;
@@ -1261,7 +1261,7 @@ SDL_TextureOverlay *fs_gles_renderer_get_sub_overlay(FSGLESRenderer *r)
     pthread_mutex_unlock(&r->mutex);
     return o;
 }
-int fs_gles_renderer_take_snapshot(FSGLESRenderer *r, int type, int *w, int *h, void **pixels)
+int fs_gles3_renderer_take_snapshot(FSGLES3Renderer *r, int type, int *w, int *h, void **pixels)
 {
     if (!r || !w || !h || !pixels || type < 0 || type > 3)
         return -1;
@@ -1299,7 +1299,7 @@ int fs_gles_renderer_take_snapshot(FSGLESRenderer *r, int type, int *w, int *h, 
     unref(r);
     return ret;
 }
-void fs_gles_renderer_set_background_image(FSGLESRenderer *r, const void *p, int w, int h)
+void fs_gles3_renderer_set_background_image(FSGLES3Renderer *r, const void *p, int w, int h)
 {
     if (!r)
         return;
@@ -1320,7 +1320,7 @@ void fs_gles_renderer_set_background_image(FSGLESRenderer *r, const void *p, int
     r->bg_dirty = 1;
     pthread_mutex_unlock(&r->mutex);
 }
-void fs_gles_renderer_set_background_blur(FSGLESRenderer *r, int count, float sigma)
+void fs_gles3_renderer_set_background_blur(FSGLES3Renderer *r, int count, float sigma)
 {
     if (!r)
         return;
@@ -1330,7 +1330,7 @@ void fs_gles_renderer_set_background_blur(FSGLESRenderer *r, int count, float si
     r->bg_dirty = 1;
     pthread_mutex_unlock(&r->mutex);
 }
-void fs_gles_renderer_set_color_adjust(FSGLESRenderer *r, float b, float s, float c)
+void fs_gles3_renderer_set_color_adjust(FSGLES3Renderer *r, float b, float s, float c)
 {
     if (!r || !isfinite(b) || !isfinite(s) || !isfinite(c))
         return;
@@ -1340,7 +1340,7 @@ void fs_gles_renderer_set_color_adjust(FSGLESRenderer *r, float b, float s, floa
     r->adjust[2] = c;
     pthread_mutex_unlock(&r->mutex);
 }
-void fs_gles_renderer_set_background_color(FSGLESRenderer *r, int red, int green, int blue)
+void fs_gles3_renderer_set_background_color(FSGLES3Renderer *r, int red, int green, int blue)
 {
     if (!r)
         return;
@@ -1350,7 +1350,7 @@ void fs_gles_renderer_set_background_color(FSGLESRenderer *r, int red, int green
         r->background[i] = (v[i] < 0 ? 0 : (v[i] > 255 ? 255 : v[i])) / 255.f;
     pthread_mutex_unlock(&r->mutex);
 }
-void fs_gles_renderer_set_scaling_mode(FSGLESRenderer *r, int mode)
+void fs_gles3_renderer_set_scaling_mode(FSGLES3Renderer *r, int mode)
 {
     if (!r)
         return;
@@ -1358,7 +1358,7 @@ void fs_gles_renderer_set_scaling_mode(FSGLESRenderer *r, int mode)
     r->mode = mode >= 0 && mode <= 2 ? mode : 0;
     pthread_mutex_unlock(&r->mutex);
 }
-int fs_gles_renderer_get_scaling_mode(FSGLESRenderer *r)
+int fs_gles3_renderer_get_scaling_mode(FSGLES3Renderer *r)
 {
     if (!r)
         return 0;
@@ -1367,7 +1367,7 @@ int fs_gles_renderer_get_scaling_mode(FSGLESRenderer *r)
     pthread_mutex_unlock(&r->mutex);
     return mode;
 }
-void fs_gles_renderer_set_rotate_degrees(FSGLESRenderer *r, float x, float y, float z)
+void fs_gles3_renderer_set_rotate_degrees(FSGLES3Renderer *r, float x, float y, float z)
 {
     if (!r || !isfinite(x) || !isfinite(y) || !isfinite(z))
         return;
@@ -1377,7 +1377,7 @@ void fs_gles_renderer_set_rotate_degrees(FSGLESRenderer *r, float x, float y, fl
     r->rotation[2] = fmodf(z, 360.f);
     pthread_mutex_unlock(&r->mutex);
 }
-void fs_gles_renderer_set_allow_hdr_display(FSGLESRenderer *r, int allow)
+void fs_gles3_renderer_set_allow_hdr_display(FSGLES3Renderer *r, int allow)
 {
     if (!r)
         return;
@@ -1385,7 +1385,7 @@ void fs_gles_renderer_set_allow_hdr_display(FSGLESRenderer *r, int allow)
     r->allow_hdr = !!allow;
     pthread_mutex_unlock(&r->mutex);
 }
-int fs_gles_renderer_is_hdr_content(FSGLESRenderer *r)
+int fs_gles3_renderer_is_hdr_content(FSGLES3Renderer *r)
 {
     if (!r)
         return 0;
@@ -1394,12 +1394,12 @@ int fs_gles_renderer_is_hdr_content(FSGLESRenderer *r)
     pthread_mutex_unlock(&r->mutex);
     return hdr;
 }
-int fs_gles_renderer_is_hdr_display_active(FSGLESRenderer *r)
+int fs_gles3_renderer_is_hdr_display_active(FSGLES3Renderer *r)
 {
     (void)r;
     return 0;
 }
-int fs_gles_renderer_is_mediacodec_supported(FSGLESRenderer *r)
+int fs_gles3_renderer_is_mediacodec_supported(FSGLES3Renderer *r)
 {
     int supported = 0;
     if (!r) return 0;
@@ -1410,7 +1410,7 @@ int fs_gles_renderer_is_mediacodec_supported(FSGLESRenderer *r)
     pthread_mutex_unlock(&r->mutex);
     return supported;
 }
-jobject fs_gles_renderer_get_mediacodec_surface(JNIEnv *env, FSGLESRenderer *r)
+jobject fs_gles3_renderer_get_mediacodec_surface(JNIEnv *env, FSGLES3Renderer *r)
 {
     if (!env || !r) return NULL;
     jobject surface = NULL;
@@ -1424,7 +1424,7 @@ jobject fs_gles_renderer_get_mediacodec_surface(JNIEnv *env, FSGLESRenderer *r)
     pthread_mutex_unlock(&r->mutex);
     return surface;
 }
-void fs_gles_renderer_destroy(FSGLESRenderer *r)
+void fs_gles3_renderer_destroy(FSGLES3Renderer *r)
 {
     if (!r)
         return;
@@ -1434,7 +1434,7 @@ void fs_gles_renderer_destroy(FSGLESRenderer *r)
         return;
     }
     SDL_TextureOverlay_Release(&r->subtitle);
-    fs_gles_renderer_detach_gpu(r);
+    fs_gles3_renderer_detach_gpu(r);
     LOGI("renderer totals: oes_frames=%lu cpu_uploads=%lu", r->oes_frames, r->cpu_uploads);
     av_frame_free(&r->mc_last);
     mc_cleanup(r);

@@ -154,7 +154,7 @@ target_link_libraries(fsplayer
     "${YUV_DIR}/lib/libyuv.a"
     ${DAV1D_LIB}
     ${OPUS_LIB}
-    ${UAVS3D_LIB}
+#    ${UAVS3D_LIB}
     ${XML2_LIB}
     ${BLURAY_LIB}
     ${OPENSSL_SSL}
@@ -169,7 +169,7 @@ target_link_libraries(fsplayer
     "-Wl,--end-group"
     ${z-lib}
     ${dl-lib}
-    ${mediandk-lib}
+#    ${mediandk-lib}
     ${log-lib}
     ${android-lib}
     ${egl-lib}

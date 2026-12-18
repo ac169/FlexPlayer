@@ -54,7 +54,7 @@ static void no_current(void)
 static atomic_int running;
 static void *render_loop(void *opaque)
 {
-    FSGLESRenderer *r = opaque;
+    FSGLES3Renderer *r = opaque;
     while (atomic_load(&running)) {
         assert(!fs_gles_renderer_display_sub_overlay(r));
         no_current();
@@ -62,7 +62,7 @@ static void *render_loop(void *opaque)
     }
     return NULL;
 }
-static uint8_t *snapshot(FSGLESRenderer *r, int type, int *w, int *h)
+static uint8_t *snapshot(FSGLES3Renderer *r, int type, int *w, int *h)
 {
     uint8_t *p = NULL;
     assert(!fs_gles_renderer_take_snapshot(r, type, w, h, (void **)&p));
@@ -187,7 +187,7 @@ static void reference_rgb(AVFrame *f, int yv, int uv, int vv, int adjust, int ou
     for (int i = 0; i < 3; i++)
         out[i] = quantize(rgb[i]);
 }
-static void color_tests(FSGLESRenderer *r)
+static void color_tests(FSGLES3Renderer *r)
 {
     int spaces[] = {AVCOL_SPC_SMPTE170M, AVCOL_SPC_BT709, AVCOL_SPC_BT2020_NCL};
     for (int ten = 0; ten < 2; ten++)
@@ -218,7 +218,7 @@ static void color_tests(FSGLESRenderer *r)
     puts("PASS BT.601/709/2020, PQ/HLG tone mapping, 8/10bit full/limited and nonidentity B/S/C "
          "CPU reference");
 }
-static void geometry_tests(FSGLESRenderer *r)
+static void geometry_tests(FSGLES3Renderer *r)
 {
     AVFrame *f = frame(AV_PIX_FMT_YUV420P, 0, 0);
     constant_frame(f, 235, 128, 128);
@@ -271,7 +271,7 @@ static void geometry_tests(FSGLESRenderer *r)
 }
 int main(void)
 {
-    FSGLESRenderer *r = fs_gles_renderer_create();
+    FSGLES3Renderer *r = fs_gles_renderer_create();
     assert(r);
     no_current();
     SDL_GPU *g = fs_gles_renderer_get_gpu(r);
@@ -392,7 +392,7 @@ int main(void)
         free(p);
     }
     /* Creating/destroying another player cannot invalidate this display. */
-    FSGLESRenderer *second = fs_gles_renderer_create();
+    FSGLES3Renderer *second = fs_gles_renderer_create();
     assert(second);
     fs_gles_renderer_destroy(second);
     assert(!fs_gles_renderer_display(r, f, 17, 9, 0, 1, 1));

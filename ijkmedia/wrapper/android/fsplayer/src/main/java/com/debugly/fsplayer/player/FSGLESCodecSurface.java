@@ -2,6 +2,7 @@
 package com.debugly.fsplayer.player;
 
 import android.graphics.SurfaceTexture;
+import android.os.Build;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.view.Surface;
@@ -23,15 +24,57 @@ final class FSGLESCodecSurface {
         SurfaceTexture st = null;
         Surface output = null;
         try {
-            st = new SurfaceTexture(textureName);
-            st.setOnFrameAvailableListener(ignored -> {
-                synchronized (lock) {
-                    if (!closed) {
-                        available++;
-                        lock.notifyAll();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                st = new SurfaceTexture(textureName);
+                st.setOnFrameAvailableListener(ignored -> {
+                    synchronized (lock) {
+                        if (!closed) {
+                            available++;
+                            lock.notifyAll();
+                        }
+                    }
+                }, new Handler(thread.getLooper()));
+            } else {
+                final SurfaceTexture[] holder = new SurfaceTexture[1];
+                final RuntimeException[] errHolder = new RuntimeException[1];
+                final Object initLock = new Object();
+                new Handler(thread.getLooper()).post(() -> {
+                    try {
+                        SurfaceTexture created = new SurfaceTexture(textureName);
+                        created.setOnFrameAvailableListener(ignored -> {
+                            synchronized (lock) {
+                                if (!closed) {
+                                    available++;
+                                    lock.notifyAll();
+                                }
+                            }
+                        });
+                        synchronized (initLock) {
+                            holder[0] = created;
+                            initLock.notifyAll();
+                        }
+                    } catch (RuntimeException e) {
+                        synchronized (initLock) {
+                            errHolder[0] = e;
+                            initLock.notifyAll();
+                        }
+                    }
+                });
+                synchronized (initLock) {
+                    while (holder[0] == null && errHolder[0] == null) {
+                        try {
+                            initLock.wait();
+                        } catch (InterruptedException interrupted) {
+                            Thread.currentThread().interrupt();
+                            throw new RuntimeException("Interrupted while creating SurfaceTexture", interrupted);
+                        }
                     }
                 }
-            }, new Handler(thread.getLooper()));
+                if (errHolder[0] != null) {
+                    throw errHolder[0];
+                }
+                st = holder[0];
+            }
             output = new Surface(st);
         } catch (RuntimeException | Error error) {
             if (output != null) output.release();
@@ -79,7 +122,11 @@ final class FSGLESCodecSurface {
             lock.notifyAll();
         }
         try {
-            texture.setOnFrameAvailableListener(null, null);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                texture.setOnFrameAvailableListener(null, null);
+            } else {
+                texture.setOnFrameAvailableListener(null);
+            }
         } finally {
             try {
                 surface.release();

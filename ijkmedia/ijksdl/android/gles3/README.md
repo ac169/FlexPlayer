@@ -193,7 +193,7 @@ rejected, not silently overwritten. Returned RGBA is top-down, tightly packed,
   the hardware capability is disabled until renderer recreation. This avoids
   associating a late callback with a later released frame. There is no silent
   runtime reconfiguration of a live MediaCodec decoder.
-- `FSGLESRenderer` logs `OES setup` once per renderer (extension flags, actual shader
+- `FSGLES3Renderer` logs `OES setup` once per renderer (extension flags, actual shader
   version 100/300, and Java capability), then actual `oes_frames` and `cpu_uploads`
   on the first/each 300th frame and at destruction. Actual hardware verification
   requires growing `oes_frames` with `cpu_uploads=0`, decoded MediaCodec selection,

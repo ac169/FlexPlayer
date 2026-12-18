@@ -23,7 +23,13 @@
  */
 
 #include "libavformat/avformat.h"
+//#include "libavformat/demux.h"
+#if IS_FFMPEG_7
 #include "libavformat/demux.h"
+#else
+#include "libavformat/internal.h"
+#endif
+
 #include "libavformat/url.h"
 #include "libavformat/version.h"
 #include "../ff_version.h"
