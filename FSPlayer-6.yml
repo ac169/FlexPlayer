@@ -48,24 +48,24 @@ targets:
         - "$(inherited)"
         - "${MY_PROJECT_DIR}/ijkmedia"
         - "${MY_PROJECT_DIR}/ijkmedia/ijkplayer"
-        - "${MY_PROJECT_DIR}/FFToolChain/build/product/macos/universal/ffmpeg/include"
-        - "${MY_PROJECT_DIR}/FFToolChain/build/product/macos/universal/ass/include"
+        - "${MY_PROJECT_DIR}/flexffmpeg/build/product/macos/universal/ffmpeg/include"
+        - "${MY_PROJECT_DIR}/flexffmpeg/build/product/macos/universal/ass/include"
       LIBRARY_SEARCH_PATHS:
         - "$(inherited)"
-        - "${MY_PROJECT_DIR}/FFToolChain/build/product/macos/universal/ass/lib"
-        - "${MY_PROJECT_DIR}/FFToolChain/build/product/macos/universal/bluray/lib"
-        - "${MY_PROJECT_DIR}/FFToolChain/build/product/macos/universal/dav1d/lib"
-        - "${MY_PROJECT_DIR}/FFToolChain/build/product/macos/universal/dvdread/lib"
-        - "${MY_PROJECT_DIR}/FFToolChain/build/product/macos/universal/ffmpeg/lib"
-        - "${MY_PROJECT_DIR}/FFToolChain/build/product/macos/universal/freetype/lib"
-        - "${MY_PROJECT_DIR}/FFToolChain/build/product/macos/universal/fribidi/lib"
-        - "${MY_PROJECT_DIR}/FFToolChain/build/product/macos/universal/harfbuzz/lib"
-        - "${MY_PROJECT_DIR}/FFToolChain/build/product/macos/universal/openssl/lib"
-        - "${MY_PROJECT_DIR}/FFToolChain/build/product/macos/universal/opus/lib"
-        - "${MY_PROJECT_DIR}/FFToolChain/build/product/macos/universal/smb2/lib"
-        - "${MY_PROJECT_DIR}/FFToolChain/build/product/macos/universal/uavs3d/lib"
-        - "${MY_PROJECT_DIR}/FFToolChain/build/product/macos/universal/unibreak/lib"
-        - "${MY_PROJECT_DIR}/FFToolChain/build/product/macos/universal/xml2/lib"
+        - "${MY_PROJECT_DIR}/flexffmpeg/build/product/macos/universal/ass/lib"
+        - "${MY_PROJECT_DIR}/flexffmpeg/build/product/macos/universal/bluray/lib"
+        - "${MY_PROJECT_DIR}/flexffmpeg/build/product/macos/universal/dav1d/lib"
+        - "${MY_PROJECT_DIR}/flexffmpeg/build/product/macos/universal/dvdread/lib"
+        - "${MY_PROJECT_DIR}/flexffmpeg/build/product/macos/universal/ffmpeg/lib"
+        - "${MY_PROJECT_DIR}/flexffmpeg/build/product/macos/universal/freetype/lib"
+        - "${MY_PROJECT_DIR}/flexffmpeg/build/product/macos/universal/fribidi/lib"
+        - "${MY_PROJECT_DIR}/flexffmpeg/build/product/macos/universal/harfbuzz/lib"
+        - "${MY_PROJECT_DIR}/flexffmpeg/build/product/macos/universal/openssl/lib"
+        - "${MY_PROJECT_DIR}/flexffmpeg/build/product/macos/universal/opus/lib"
+        - "${MY_PROJECT_DIR}/flexffmpeg/build/product/macos/universal/smb2/lib"
+        - "${MY_PROJECT_DIR}/flexffmpeg/build/product/macos/universal/uavs3d/lib"
+        - "${MY_PROJECT_DIR}/flexffmpeg/build/product/macos/universal/unibreak/lib"
+        - "${MY_PROJECT_DIR}/flexffmpeg/build/product/macos/universal/xml2/lib"
     dependencies:
       - sdk: AppKit.framework
       - sdk: CoreAudio.framework
@@ -82,9 +82,9 @@ targets:
       - sdk: libbz2.tbd
       - sdk: libiconv.tbd
       - sdk: liblzma.tbd
-      - sdk: ../../FFToolChain/build/product/macos/universal/ass/lib/libass.a
-      - sdk: ../../FFToolChain/build/product/macos/universal/bluray/lib/libbluray.a
-      - sdk: ../../FFToolChain/build/product/macos/universal/dav1d/lib/libdav1d.a
+      - sdk: ../../flexffmpeg/build/product/macos/universal/ass/lib/libass.a
+      - sdk: ../../flexffmpeg/build/product/macos/universal/bluray/lib/libbluray.a
+      - sdk: ../../flexffmpeg/build/product/macos/universal/dav1d/lib/libdav1d.a
       - sdk: ../../FFToolChain/build/product/macos/universal/dvdread/lib/libdvdread.a
       - sdk: ../../FFToolChain/build/product/macos/universal/ffmpeg/lib/libavcodec.a
       - sdk: ../../FFToolChain/build/product/macos/universal/ffmpeg/lib/libavdevice.a

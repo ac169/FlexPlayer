@@ -1,55 +1,45 @@
-[简体中文](README_zh-CN.md) · **English**
-
 <div align="center">
 
-<img src="./doc/banner.jpg" width="480" alt="FSPlayer">
-
-## FSPlayer
-
-[Apple Integration Guide](doc/getting-started-apple_en-US.md) · [Android Integration Guide](doc/getting-started-android_en-US.md) · [Changelog](CHANGELOG.md) · [Report an Issue](https://github.com/debugly/fsplayer/issues)
+## FlexMediaPlayer
 
 [![FSPlayer Version](https://img.shields.io/github/v/release/debugly/fsplayer?filter=%21Aura-%2A&sort=semver&color=green)](https://github.com/debugly/fsplayer/releases)
 ![iOS 12.0](https://img.shields.io/badge/iOS-12.0-blue)
 ![macOS 10.14](https://img.shields.io/badge/macOS-10.14-blue)
 ![tvOS 12.0](https://img.shields.io/badge/tvOS-12.0-blue)
-![Android 5.0](https://img.shields.io/badge/Android-5.0-blue)
+![Android 5.0](https://img.shields.io/badge/Android-4.4-blue)
 ![GitHub License](https://img.shields.io/github/license/debugly/fsplayer)
 
 </div>
 
-## Why FSPlayer
+## Why FlexMediaPlayer
 
-FSPlayer builds on [ijkplayer](https://github.com/bilibili/ijkplayer) with native ASS subtitle effects, 4K and HDR playback, and picture-in-picture. Hardware decoding is enabled by default on all supported platforms to reduce stutter and heat. The rendering backends support zero-copy texture uploads when hardware decoding is available.
+**FlexMediaPlayer** is a cross-platform media player engine derived from [debugly/fsplayer](https://github.com/debugly/fsplayer) (`v1.1.3`) and [ijkplayer](https://github.com). While preserving upstream capabilities such as FFmpeg 8 decoding, ASS subtitle rendering, and 4K/HDR playback, this project focuses on **Android runtime resilience and legacy device compatibility**.
 
-FSPlayer is open source under the LGPL, actively maintained, and free to use.
+### Key Enhancements (Compared to Upstream v1.1.3)
+
+- **Automatic Runtime MediaCodec Fallback**: Monitors hardware decoding at runtime (1500ms first-frame watchdog, consecutive `EAGAIN` deadlock detection, decode errors, and zero-copy display failures) and seamlessly reloads the video stream into FFmpeg software decoding without interrupting audio.
+- **OpenGL ES 2 Rendering Backend**: Adds a complete OpenGL ES 2 renderer with YUV software upload and OES external texture support for devices lacking Vulkan or OpenGL ES 3.
+- **Android 4.4 (API 19) Compatibility**: Lowers minimum Android API requirements to API 19 and fixes `SurfaceTexture` GL-thread creation on pre-Lollipop devices.
 
 ## Features
 
-| Feature | Support |
-| --- | --- |
-| FFmpeg | Based on FFmpeg 8.1.2 with hardware acceleration enabled and ongoing upgrades. |
-| iOS | iOS 12 or later. The Xcode 27 configuration requires iOS 15 or later. |
-| macOS | macOS 10.14 or later. The Xcode 27 configuration requires macOS 12 or later. |
-| tvOS | tvOS 12 or later. The Xcode 27 configuration requires tvOS 15 or later. |
-| Android | Android 5.0 (API 21) or later，supports 16 KB memory page sizes. |
-| Rendering backends | Metal on Apple platforms. Android uses Vulkan when available and falls back to OpenGL ES 3. |
+| Feature | Support                                                                                                                                                                                                                                     |
+| --- |---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| FFmpeg | Based on FFmpeg 8.1.2 with hardware acceleration enabled and ongoing upgrades.                                                                                                                                                              |
+| iOS | iOS 12 or later. The Xcode 27 configuration requires iOS 15 or later.                                                                                                                                                                       |
+| macOS | macOS 10.14 or later. The Xcode 27 configuration requires macOS 12 or later.                                                                                                                                                                |
+| tvOS | tvOS 12 or later. The Xcode 27 configuration requires tvOS 15 or later.                                                                                                                                                                     |
+| Android | Android 4.4 (API 19) or later，supports 16 KB memory page sizes.                                                                                                                                                                             |
+| Rendering backends | Metal on Apple platforms. Android uses Vulkan when available and falls back to OpenGL ES 3 / 2.                                                                                                                                             |
 | Decoding and rendering | Supports 4K, HDR, AV1, and AVS3. Hardware decoding and HDR output depend on the platform and device. Supports switching between hardware and software decoding, video filters, deinterlacing with software decoding, and transparent video. |
-| Subtitles and audio tracks | Supports embedded and external subtitles, including SRT, WebVTT, ASS, and bitmap formats such as PGS. Subtitle styling, subtitle delay, and audio delay are adjustable. |
-| Local and network playback | Plays local files, live and on-demand HLS, and streams over HTTP(S), RTSP, RTMP, and SMB. Plays Blu-ray ISO images and BDMV folders over the network. |
-| Playback controls | Supports accurate seeking, looping, variable playback speed, and multiple player instances. Reports download speed, buffering progress, and first-frame decode and render timings. |
-| Video and output | Supports scaling, rotation, mirroring, brightness and contrast adjustments, frame capture, recording, and real-time PCM output. Some APIs vary by platform. |
+| Subtitles and audio tracks | Supports embedded and external subtitles, including SRT, WebVTT, ASS, and bitmap formats such as PGS. Subtitle styling, subtitle delay, and audio delay are adjustable.                                                                     |
+| Local and network playback | Plays local files, live and on-demand HLS, and streams over HTTP(S), RTSP, RTMP, and SMB. Plays Blu-ray ISO images and BDMV folders over the network.                                                                                       |
+| Playback controls | Supports accurate seeking, looping, variable playback speed, and multiple player instances. Reports download speed, buffering progress, and first-frame decode and render timings.                                                          |
+| Video and output | Supports scaling, rotation, mirroring, brightness and contrast adjustments, frame capture, recording, and real-time PCM output. Some APIs vary by platform.                                                                                 |
 
 [Full feature list](doc/all-feature_en-US.md)
 
 ## Quick Start
-
-### Try FSPlayer with Aura
-
-Aura is a sample player built with FSPlayer. It is available for macOS and Android.
-
-- [Download the Android APK](https://github.com/debugly/fsplayer/releases?q=Aura+Android&expanded=true)
-- [Download the macOS app](https://github.com/debugly/fsplayer/releases?q=Aura+macOS&expanded=true)
-- [Install on macOS with Homebrew](https://github.com/debugly/homebrew-aura)
 
 ### Integration Examples
 
@@ -87,15 +77,3 @@ player.prepareAsync();
 
 - [Full integration guide for iOS, macOS, and tvOS](doc/getting-started-apple_en-US.md)
 - [Full integration guide for Android](doc/getting-started-android_en-US.md)
-
-## License
-
-FSPlayer is released under the [LGPL-2.1-or-later](COPYING.LGPLv2.1). Third-party components retain their respective licenses and copyright notices. [Distribution notices](NOTICE)
-
-## Contributors
-
-[![contrib.rocks](https://contrib.rocks/image?repo=debugly/fsplayer&max=1000)](https://contrib.rocks/image?repo=debugly/fsplayer&max=1000)
-
-## FSPlayer-Pro
-
-FSPlayer-Pro is available as a dynamic library. It adds Dolby Vision Profile 5, caching during HLS on-demand playback, seamless switching between audio tracks and quality levels, and faster first-frame startup and seeking for network ISO and BDMV playback. [Contact by email](mailto:debugly@icloud.com)

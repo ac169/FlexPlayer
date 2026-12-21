@@ -19,17 +19,17 @@ cd fsplayer
 
 ```bash
 # 运行 iOS 端配套 App
-./FFToolChain/main.sh install -p ios -l 'ass ffmpeg'
+./flexffmpeg/main.sh install -p ios -l 'ass ffmpeg'
 ./generate-proj.sh
 open ./examples/ios/FSPlayerDemo.xcworkspace
 
 # 运行 macOS 端配套 App
-./FFToolChain/main.sh install -p macos -l 'ass ffmpeg'
+./flexffmpeg/main.sh install -p macos -l 'ass ffmpeg'
 ./generate-proj.sh
 open ./examples/macos/AuraPlayer.xcworkspace
 
 # 运行 tvOS 端配套 App
-./FFToolChain/main.sh install -p tvos -l 'ass ffmpeg'
+./flexffmpeg/main.sh install -p tvos -l 'ass ffmpeg'
 ./generate-proj.sh
 open ./examples/tvos/FSPlayerTVDemo.xcworkspace
 ```
@@ -40,7 +40,7 @@ open ./examples/tvos/FSPlayerTVDemo.xcworkspace
 
 ```bash
 # 安装依赖库
-./FFToolChain/main.sh install -p android -l 'ass yuv ffmpeg'
+./flexffmpeg/main.sh install -p android -l 'ass yuv ffmpeg'
 
 #打包 FSPlayer AAR
 (cd ijkmedia/wrapper/android && ./gradlew :fsplayer:assembleRelease)

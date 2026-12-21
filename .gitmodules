@@ -1,3 +1,3 @@
-[submodule "FFToolChain"]
-	path = FFToolChain
-	url = https://github.com/debugly/MRFFToolChainBuildShell.git
+[submodule "flexffmpeg"]
+	path = flexffmpeg
+	url = https://github.com/ac169/FlexFFmpeg.git
