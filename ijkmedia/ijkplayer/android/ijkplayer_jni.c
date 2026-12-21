@@ -975,6 +975,10 @@ static void message_loop_n(JNIEnv *env, IjkMediaPlayer *mp)
             MPTRACE("FFP_MSG_VIDEO_DECODER_OPEN: %d\n", msg.arg1);
             post_event(env, weak_thiz, MEDIA_INFO, MEDIA_INFO_VIDEO_DECODER_OPEN, msg.arg1);
             break;
+        case FFP_REQ_RELOAD_VIDEO:
+            MPTRACE("FFP_REQ_RELOAD_VIDEO: fallback to software decoder\n");
+            ijkmp_reload_video_stream(mp);
+            break;
         case FFP_MSG_AUDIO_SEEK_RENDERING_START:
             MPTRACE("FFP_MSG_AUDIO_SEEK_RENDERING_START:\n");
             post_event(env, weak_thiz, MEDIA_INFO, MEDIA_INFO_AUDIO_SEEK_RENDERING_START, msg.arg1);

@@ -174,7 +174,7 @@ static const char *external_shader_100 =
         "uniform mat4 uTexMatrix;\n"
         "uniform vec3 uAdjust;\n"
         "void main() {\n"
-        "  vec2 coord = (uTexMatrix * vec4(vTexCoord.x, vTexCoord.y, 0.0, 1.0)).xy;\n"
+        "  vec2 coord = (uTexMatrix * vec4(vTexCoord.x, 1.0 - vTexCoord.y, 0.0, 1.0)).xy;\n"
         "  vec3 rgb = texture2D(uImage, coord).rgb;\n"
         "  rgb = (rgb - vec3(0.5)) * uAdjust.z + vec3(0.5);\n"
         "  rgb += vec3((0.75 * uAdjust.x - 0.5) / 2.5 - 0.1);\n"
@@ -1724,6 +1724,8 @@ int fs_gles2_renderer_display(FSGLES2Renderer *r, const AVFrame *frame,
     r->sar_den = sar_den > 0 ? sar_den : 1;
 
     if (frame->format == AV_PIX_FMT_MEDIACODEC) {
+        LOGI("[GLES2] display received MEDIACODEC frame: %dx%d data[3]=%p",
+             frame->width, frame->height, frame->data[3]);
         if (mc2_upload(r, frame) < 0) {
             renderer_leave(r);
             return -1;

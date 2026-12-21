@@ -589,6 +589,10 @@ typedef struct FFPlayer {
     int mediacodec_handle_resolution_change;
     int mediacodec_auto_rotate;
 
+    int mediacodec_runtime_fallback;
+    int mediacodec_consecutive_errors;
+    int64_t mediacodec_open_time_ms;
+
     int opensles;
     int soundtouch_enable;
 
@@ -759,6 +763,10 @@ inline static void ffp_reset_internal(FFPlayer *ffp)
     ffp->mediacodec_mpeg2               = 0; // option
     ffp->mediacodec_handle_resolution_change = 0; // option
     ffp->mediacodec_auto_rotate         = 0; // option
+
+    ffp->mediacodec_runtime_fallback    = 0;
+    ffp->mediacodec_consecutive_errors  = 0;
+    ffp->mediacodec_open_time_ms        = 0;
 
     ffp->opensles                       = 0; // option
     ffp->soundtouch_enable              = 0; // option

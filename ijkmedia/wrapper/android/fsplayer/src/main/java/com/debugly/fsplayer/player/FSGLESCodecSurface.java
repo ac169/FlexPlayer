@@ -19,12 +19,13 @@ final class FSGLESCodecSurface {
 
     // Must be constructed with the owning GLES context current.
     FSGLESCodecSurface(int textureName) {
-        HandlerThread thread = new HandlerThread("FSGLES-frame");
-        thread.start();
+        HandlerThread thread = null;
         SurfaceTexture st = null;
         Surface output = null;
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                thread = new HandlerThread("FSGLES-frame");
+                thread.start();
                 st = new SurfaceTexture(textureName);
                 st.setOnFrameAvailableListener(ignored -> {
                     synchronized (lock) {
@@ -35,51 +36,21 @@ final class FSGLESCodecSurface {
                     }
                 }, new Handler(thread.getLooper()));
             } else {
-                final SurfaceTexture[] holder = new SurfaceTexture[1];
-                final RuntimeException[] errHolder = new RuntimeException[1];
-                final Object initLock = new Object();
-                new Handler(thread.getLooper()).post(() -> {
-                    try {
-                        SurfaceTexture created = new SurfaceTexture(textureName);
-                        created.setOnFrameAvailableListener(ignored -> {
-                            synchronized (lock) {
-                                if (!closed) {
-                                    available++;
-                                    lock.notifyAll();
-                                }
-                            }
-                        });
-                        synchronized (initLock) {
-                            holder[0] = created;
-                            initLock.notifyAll();
-                        }
-                    } catch (RuntimeException e) {
-                        synchronized (initLock) {
-                            errHolder[0] = e;
-                            initLock.notifyAll();
+                st = new SurfaceTexture(textureName);
+                st.setOnFrameAvailableListener(ignored -> {
+                    synchronized (lock) {
+                        if (!closed) {
+                            available++;
+                            lock.notifyAll();
                         }
                     }
                 });
-                synchronized (initLock) {
-                    while (holder[0] == null && errHolder[0] == null) {
-                        try {
-                            initLock.wait();
-                        } catch (InterruptedException interrupted) {
-                            Thread.currentThread().interrupt();
-                            throw new RuntimeException("Interrupted while creating SurfaceTexture", interrupted);
-                        }
-                    }
-                }
-                if (errHolder[0] != null) {
-                    throw errHolder[0];
-                }
-                st = holder[0];
             }
             output = new Surface(st);
         } catch (RuntimeException | Error error) {
             if (output != null) output.release();
             if (st != null) st.release();
-            thread.quitSafely();
+            if (thread != null) thread.quitSafely();
             throw error;
         }
         callbacks = thread;
@@ -134,7 +105,9 @@ final class FSGLESCodecSurface {
                 try {
                     texture.release();
                 } finally {
-                    callbacks.quitSafely();
+                    if (callbacks != null) {
+                        callbacks.quitSafely();
+                    }
                 }
             }
         }

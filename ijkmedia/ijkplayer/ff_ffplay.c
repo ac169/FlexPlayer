@@ -273,6 +273,23 @@ static int decoder_replay_cached_keyframe(Decoder *d)
 }
 #endif
 
+#if defined(__ANDROID__)
+static void ffp_android_request_mediacodec_fallback(FFPlayer *ffp, const char *reason)
+{
+    if (!ffp || ffp->mediacodec_runtime_fallback)
+        return;
+
+    av_log(ffp, AV_LOG_WARNING,
+           "android: MediaCodec runtime failed (%s), requesting fallback to software decoder\n",
+           reason ? reason : "unknown");
+    ffp->mediacodec_runtime_fallback = 1;
+    ffp->mediacodec_consecutive_errors = 0;
+    ffp->mediacodec_open_time_ms = 0;
+    /* 投递给 message_loop_n 线程执行 ijkmp_reload_video_stream，避免当前线程自等待死锁 */
+    ffp_notify_msg1(ffp, FFP_REQ_RELOAD_VIDEO);
+}
+#endif
+
 static int decoder_decode_frame(FFPlayer *ffp, Decoder *d, AVFrame *frame, AVSubtitle *sub) {
     
     int status = 0;
@@ -300,6 +317,10 @@ static int decoder_decode_frame(FFPlayer *ffp, Decoder *d, AVFrame *frame, AVSub
                     case AVMEDIA_TYPE_VIDEO:
                         ret = avcodec_receive_frame(d->avctx, frame);
                         if (ret >= 0) {
+#if defined(__ANDROID__)
+                            ffp->mediacodec_consecutive_errors = 0;
+                            ffp->mediacodec_open_time_ms = 0;
+#endif
                             int vdec_type = (frame->format == AV_PIX_FMT_VIDEOTOOLBOX ||
                                              frame->format == AV_PIX_FMT_MEDIACODEC)
                                                 ? FFP_PROPV_DECODER_AVCODEC_HW
@@ -367,6 +388,17 @@ static int decoder_decode_frame(FFPlayer *ffp, Decoder *d, AVFrame *frame, AVSub
                                 }
                             }
                         }
+#if defined(__ANDROID__)
+                        else if (ret != AVERROR(EAGAIN) && ret != AVERROR_EOF &&
+                                 d->avctx->hw_device_ctx && !ffp->mediacodec_runtime_fallback) {
+                            /* avcodec_receive_frame 阶段驱动返回解码错误 */
+                            if (++ffp->mediacodec_consecutive_errors >= 3) {
+                               ffp_android_request_mediacodec_fallback(ffp, "avcodec_receive_frame error");
+                                status = -1;
+                                goto abort_end;
+                            }
+                        }
+#endif
                         break;
                     case AVMEDIA_TYPE_AUDIO:
                         ret = avcodec_receive_frame(d->avctx, frame);
@@ -542,6 +574,17 @@ static int decoder_decode_frame(FFPlayer *ffp, Decoder *d, AVFrame *frame, AVSub
             if (send == AVERROR(EAGAIN)) {
                 av_log(d->avctx, AV_LOG_ERROR, "Receive_frame and send_packet both returned EAGAIN, which is an API violation.\n");
                 d->packet_pending = 1;
+#if defined(__ANDROID__)
+                /* 芯片驱动输入缓冲已满且拒绝吐出任何帧，直接计入异常并快速熔断 */
+                if (d->avctx->codec_type == AVMEDIA_TYPE_VIDEO &&
+                    d->avctx->hw_device_ctx && !ffp->mediacodec_runtime_fallback) {
+                    if (++ffp->mediacodec_consecutive_errors >= 5) {
+                        ffp_android_request_mediacodec_fallback(ffp, "MediaCodec send/receive EAGAIN deadlock");
+                        status = -1;
+                        goto abort_end;
+                    }
+                }
+#endif
             } else {
                 av_packet_unref(d->pkt);
                 
@@ -572,6 +615,16 @@ static int decoder_decode_frame(FFPlayer *ffp, Decoder *d, AVFrame *frame, AVSub
                         d->kpkt_replay_total = 0;
                         if (!decoder_replay_cached_keyframe(d) && d->hw_failed_count > 2)
                             ffp_notify_msg2(ffp, FFP_MSG_VIDEO_DECODER_FATAL, send);
+                    }
+#elif defined(__ANDROID__)
+                    if (d->avctx->hw_device_ctx && ++d->hw_failed_count > 2) {
+                        if (!ffp->mediacodec_runtime_fallback) {
+                            /* avcodec_send_packet 阶段硬解持续报错 */
+                            ffp_android_request_mediacodec_fallback(ffp, "avcodec_send_packet error");
+                            status = -1;
+                            goto abort_end;
+                        }
+                        ffp_notify_msg2(ffp, FFP_MSG_VIDEO_DECODER_FATAL, send);
                     }
 #else
                     if (d->avctx->hw_device_ctx && ++d->hw_failed_count > 2)
@@ -673,7 +726,18 @@ static void video_image_display2(FFPlayer *ffp)
                 SDL_Delay(20);
             }
         }
-        SDL_VoutDisplayYUVOverlay(ffp->vout, vp, sub_overlay);
+        int disp_ret = SDL_VoutDisplayYUVOverlay(ffp->vout, vp, sub_overlay);
+#if defined(__ANDROID__)
+        /* 零拷贝渲染器返回失败（SurfaceTexture 500ms 超时或 AHB 导入异常） */
+        if (disp_ret < 0 && vp->frame && vp->frame->format == AV_PIX_FMT_MEDIACODEC &&
+            !ffp->mediacodec_runtime_fallback) {
+            if (++ffp->mediacodec_consecutive_errors >= 2) {
+                ffp_android_request_mediacodec_fallback(ffp, "zero-copy renderer display failed");
+            }
+        } else if (disp_ret == 0) {
+            ffp->mediacodec_consecutive_errors = 0;
+        }
+#endif
         SDL_TextureOverlay_Release(&sub_overlay);
         
         ffp->stat.vfps = SDL_SpeedSamplerAdd(&ffp->vfps_sampler, FFP_SHOW_VFPS_FFPLAY, "vfps[ffplay]");
@@ -718,8 +782,18 @@ static void stream_component_close(FFPlayer *ffp, int stream_index)
         is->audio_buf = NULL;
         break;
     case AVMEDIA_TYPE_VIDEO:
-        decoder_abort(&is->viddec, &is->pictq);
-        decoder_destroy(&is->viddec);
+#if defined(__ANDROID__)
+        if (ffp->mediacodec_runtime_fallback && is->viddec.avctx && is->viddec.avctx->hw_device_ctx) {
+            if (is->viddec.decoder_tid) {
+                SDL_DetachThread(is->viddec.decoder_tid);
+            }
+            memset(&is->viddec, 0, sizeof(Decoder));
+       } else
+#endif
+        {
+            decoder_abort(&is->viddec, &is->pictq);
+            decoder_destroy(&is->viddec);
+        }
         ffpipenode_free_p(&ffp->node_vdec);
 #if FFP_APPLE_MOBILE_HWDEC_RECOVERY
         __atomic_store_n(&is->video_restart_from_keyframe_req, 0, memory_order_release);
@@ -3457,7 +3531,7 @@ static const char *ffp_android_mediacodec_decoder_name(enum AVCodecID id)
 /* 该 codec 是否被用户打开硬解（对应 ijkplayer 的 mediacodec-* 选项语义）。 */
 static int ffp_android_mediacodec_wanted(FFPlayer *ffp, enum AVCodecID id)
 {
-    if (!ffp || !ffp_android_mediacodec_decoder_name(id))
+    if (!ffp || ffp->mediacodec_runtime_fallback || !ffp_android_mediacodec_decoder_name(id))
         return 0;
     if (ffp->mediacodec_all_videos)
         return 1;
@@ -4046,7 +4120,9 @@ retry_android_software:
          */
         if (strstr(codec->name, "_mediacodec"))
             decoder_bsf_init(&is->viddec, avctx, st);
-
+#if defined(__ANDROID__)
+        ffp->mediacodec_open_time_ms = avctx->hw_device_ctx ? (av_gettime_relative() / 1000) : 0;
+#endif
         if ((ret = decoder_start(&is->viddec, video_thread, ffp, "ff_video_dec")) < 0)
             goto out;
 
@@ -5091,6 +5167,18 @@ static int video_refresh_thread(void *arg)
     while (!is->abort_request) {
         if (remaining_time > 0.0)
             av_usleep((int)(int64_t)(remaining_time * 1000000.0));
+#if defined(__ANDROID__)
+        /* 外部渲染线程看门狗：防止 RK/MTK 等芯片 MediaCodec 塞满输入槽后阻塞在驱动内部不出首帧。
+         * 仅读取原子性的时间戳与状态标量，不跨线程访问 avctx 指针，避免竞争。 */
+        if (!ffp->mediacodec_runtime_fallback && ffp->mediacodec_open_time_ms > 0 &&
+            is->video_stream >= 0 && !is->paused && !is->viddec.first_frame_decoded &&
+            (is->videoq.nb_packets > 0 || ffp->stat.video_cache.packets > 0)) {
+            int64_t elapsed_ms = (av_gettime_relative() / 1000) - ffp->mediacodec_open_time_ms;
+            if (elapsed_ms >= 1500) {
+                ffp_android_request_mediacodec_fallback(ffp, "MediaCodec first frame decode timeout (1500ms)");
+            }
+        }
+#endif
         remaining_time = REFRESH_RATE;
         if (is->show_mode != SHOW_MODE_NONE && (!is->paused || is->force_refresh || is->step_on_seeking || is->force_refresh_sub_changed || is->force_refresh_pic))
             video_refresh(ffp, &remaining_time);
@@ -5505,6 +5593,10 @@ int ffp_prepare_async_l(FFPlayer *ffp, const char *file_name)
     assert(ffp);
     assert(!ffp->is);
     assert(file_name);
+
+    ffp->mediacodec_runtime_fallback = 0;
+    ffp->mediacodec_consecutive_errors = 0;
+    ffp->mediacodec_open_time_ms = 0;
 
     if (av_stristart(file_name, "rtmp", NULL) ||
         av_stristart(file_name, "rtsp", NULL)) {

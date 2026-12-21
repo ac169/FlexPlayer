@@ -150,6 +150,7 @@ struct FSVulkanRenderer {
     int instance_11;                        /* instance 是否为 Vulkan 1.1 */
     int has_ahb;                            /* physical-device AHB extension availability */
     int mc_supported;                       /* 设备是否支持硬解零拷贝 */
+    int mc_failed;                          /* 运行期硬解零拷贝失败熔断标志 */
     SDL_AndroidImageReader *mc_reader;      /* 硬解输出目标的硬件 buffer 队列 */
     PFN_vkGetAndroidHardwareBufferPropertiesANDROID_t mcGetAHBProps;
     PFN_vkCreateSamplerYcbcrConversion_t   mcCreateYcbcr;
@@ -3058,7 +3059,7 @@ static int fs_vulkan_renderer_sync_surface(FSVulkanRenderer *r)
  */
 static int display_mc_frame(FSVulkanRenderer *r, const AVFrame *frame)
 {
-    if (!r->mc_supported || !r->surface_ready || !r->mc_reader)
+    if (!r->mc_supported || r->mc_failed || !r->surface_ready || !r->mc_reader)
         return -1;
 
     AVMediaCodecBuffer *buffer = (AVMediaCodecBuffer *) frame->data[3];
@@ -3073,13 +3074,16 @@ static int display_mc_frame(FSVulkanRenderer *r, const AVFrame *frame)
 
     /* 让 MediaCodec 把这一帧渲染到 AImageReader 的输出 Surface */
     int err = av_mediacodec_release_buffer(buffer, 1);
-    if (err != 0)
+    if (err != 0) {
         ALOGW("FSVulkanRenderer: av_mediacodec_release_buffer err=%d\n", err);
+        r->mc_failed = 1;
+    }
 
     void *ahb = NULL;
     int w = 0, h = 0;
     if (SDL_AndroidImageReader_acquireLatest(r->mc_reader, &ahb, &w, &h, 100) != 0 || !ahb) {
         ALOGW("FSVulkanRenderer: acquire latest image failed\n");
+        r->mc_failed = 1;
         return -1;
     }
 
@@ -3094,18 +3098,21 @@ static int display_mc_frame(FSVulkanRenderer *r, const AVFrame *frame)
 
     if (r->mcGetAHBProps(r->device, (AHardwareBuffer *) ahb, &props) != VK_SUCCESS) {
         ALOGE("FSVulkanRenderer: vkGetAndroidHardwareBufferPropertiesANDROID failed\n");
+        r->mc_failed = 1;
         SDL_AndroidImageReader_releaseImage(r->mc_reader);
         return -1;
     }
 
     if (!r->mc_pipeline || r->mc_external_format != fmt_props.externalFormat) {
         if (create_mc_pipeline(r, &fmt_props) != VK_SUCCESS) {
+            r->mc_failed = 1;
             SDL_AndroidImageReader_releaseImage(r->mc_reader);
             return -1;
         }
     }
 
     if (import_hardware_buffer(r, (AHardwareBuffer *) ahb, &props, w, h) != 0) {
+        r->mc_failed = 1;
         SDL_AndroidImageReader_releaseImage(r->mc_reader);
         return -1;
     }
@@ -3410,7 +3417,7 @@ int fs_vulkan_renderer_is_ahb_supported(FSVulkanRenderer *r)
 
 int fs_vulkan_renderer_is_mediacodec_supported(FSVulkanRenderer *r)
 {
-    return r && r->mc_supported && r->mc_reader;
+    return r && r->mc_supported && !r->mc_failed && r->mc_reader;
 }
 
 jobject fs_vulkan_renderer_get_mediacodec_surface(JNIEnv *env, FSVulkanRenderer *r)
