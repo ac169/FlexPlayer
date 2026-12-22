@@ -40,7 +40,7 @@ def main():
         'ANDROID_HOME', str(Path.home() / 'Library/Android/sdk'))))
     parser.add_argument('--ndk', type=Path)
     args = parser.parse_args()
-    ndk = args.ndk or args.sdk / 'ndk/27.3.13750724'
+    ndk = args.ndk or args.sdk / 'ndk/25.2.9519653'
     toolchain = ndk / 'toolchains/llvm/prebuilt/darwin-x86_64'
     readelf = str(toolchain / 'bin/llvm-readelf')
     aapt = str(sorted((args.sdk / 'build-tools').glob('*/aapt'))[-1])

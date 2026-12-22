@@ -1,6 +1,6 @@
 //
-//  FSMetalTextureUtils.h
-//  FSPlayer
+//  FLMetalTextureUtils.h
+//  FlexPlayer
 //
 //  Created by debugly on 2026/6/18.
 //
@@ -13,7 +13,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// 支持 planar YUV（NV12 / YUV420P 等）和单平面格式。
 /// 是否零拷贝由调用方决定：传入 textureCache 则 wrap IOSurface，
 /// 传 NULL 或 wrap 失败则回退 CPU 上传。
-@interface FSMetalTextureUtils : NSObject
+@interface FLMetalTextureUtils : NSObject
 
 /// 新建可用于渲染和计算的 BGRA8 私有离屏纹理；尺寸向上取整且至少为 1。
 + (nullable id<MTLTexture>)makeBGRATextureWithSize:(CGSize)size
@@ -29,7 +29,7 @@ NS_ASSUME_NONNULL_BEGIN
                                                  device:(id<MTLDevice>)device;
 
 /// 从 pixelBuffer 生成 Metal 纹理，同时通过 outCVTextures 输出包裹了 CVPixelBuffer 的 CVMetalTextureRef 引用。
-/// 获得 outCVTextures 后由调用方（如 FSMetalRenderFrame）负责在合适时机执行 CFRelease。
+/// 获得 outCVTextures 后由调用方（如 FLMetalRenderFrame）负责在合适时机执行 CFRelease。
 + (nullable NSArray<id<MTLTexture>> *)doGenerateTexture:(CVPixelBufferRef)pixelBuffer
                                            textureCache:(nullable CVMetalTextureCacheRef)textureCache
                                                  device:(id<MTLDevice>)device

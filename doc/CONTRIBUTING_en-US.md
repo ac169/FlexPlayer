@@ -36,7 +36,7 @@ open ./examples/tvos/FSPlayerTVDemo.xcworkspace
 
 ### Android AAR and Aura APK
 
-Install JDK 17, Android NDK `27.3.13750724`, CMake `3.22.1`, and Android SDK Platform 35.
+Install JDK 17, Android NDK `25.2.9519653`, CMake `3.22.1`, and Android SDK Platform 35.
 
 ```bash
 # Install the native dependencies

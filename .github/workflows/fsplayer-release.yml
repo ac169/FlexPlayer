@@ -75,9 +75,9 @@ jobs:
 
     # install 本身不吃平台列表，逐个平台调用最省事。
     #
-    # 用不带版本号的 ffmpeg，不是 ffmpeg8：configs/libs/ffmpeg.sh 是一个滚动别名，
-    # 指向 FFToolChain 当前默认的 FFmpeg。升级到 ffmpeg9 时只需要改那个文件，这里
-    # 不用跟着动。ass 是 FFmpeg 的字体渲染依赖，要带上；其余依赖 FFToolChain 会
+    # 用不带版本号的 ffmpeg，不是 ffmpeg6：configs/libs/ffmpeg.sh 是一个滚动别名，
+    # 指向 FlexFFmpeg 当前默认的 FFmpeg。升级到 ffmpeg9 时只需要改那个文件，这里
+    # 不用跟着动。ass 是 FFmpeg 的字体渲染依赖，要带上；其余依赖 FlexFFmpeg 会
     # 按 FFmpeg 的配置自动带齐。
     - name: Download Pre Compiled Dependencies
       run: |

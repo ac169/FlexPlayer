@@ -1,12 +1,12 @@
 //
-//  FSDisplayLinkWrapper.h
-//  FSPlayer
+//  FLDisplayLinkWrapper.h
+//  FlexPlayer
 //
 //  Created by debugly on 2026/03/31.
-//  Copyright © 2026 FSPlayer. All rights reserved.
+//  Copyright © 2026 FlexPlayer. All rights reserved.
 //
 
-#import "FSDisplayLinkWrapper.h"
+#import "FLDisplayLinkWrapper.h"
 
 #if TARGET_OS_OSX
 #import <CoreVideo/CVDisplayLink.h>
@@ -15,7 +15,7 @@
 #import <QuartzCore/QuartzCore.h>
 #endif
 
-@interface FSDisplayLinkWrapper ()
+@interface FLDisplayLinkWrapper ()
 
 #if TARGET_OS_OSX
 @property (nonatomic, assign) CVDisplayLinkRef displayLink;
@@ -33,7 +33,7 @@ static CVReturn MyDisplayLinkCallback(CVDisplayLinkRef displayLink,
                                       CVOptionFlags *flagsOut,
                                       void *displayLinkContext) {
     @autoreleasepool {
-        FSDisplayLinkWrapper *wrapper = (__bridge FSDisplayLinkWrapper *)displayLinkContext;
+        FLDisplayLinkWrapper *wrapper = (__bridge FLDisplayLinkWrapper *)displayLinkContext;
         CFTimeInterval timestamp = inOutputTime->hostTime / CVGetHostClockFrequency();
         if (wrapper.callback) {
             wrapper.callback(timestamp);
@@ -43,9 +43,9 @@ static CVReturn MyDisplayLinkCallback(CVDisplayLinkRef displayLink,
 }
 #endif
 
-@implementation FSDisplayLinkWrapper
+@implementation FLDisplayLinkWrapper
 
-- (instancetype)initWithCallback:(FSDisplayLinkCallback)callback {
+- (instancetype)initWithCallback:(FLDisplayLinkCallback)callback {
     self = [super init];
     if (self) {
         _callback = [callback copy];
@@ -72,7 +72,7 @@ static CVReturn MyDisplayLinkCallback(CVDisplayLinkRef displayLink,
 
 #if !TARGET_OS_OSX
 - (void)displayLinkFired:(CADisplayLink *)displayLink {
-    // FSDisplayLinkWrapper already wraps the callback in an autoreleasepool
+    // FLDisplayLinkWrapper already wraps the callback in an autoreleasepool
     // (CVDisplayLink on macOS) / runs it on the main runloop (CADisplayLink
     // on iOS/tvOS), so no per-frame pool is needed here.
     if (self.callback) {

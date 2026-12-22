@@ -1,12 +1,12 @@
 //
-//  FSMetalView.m
+//  FLMetalView.m
 //  FFmpegTutorial-macOS
 //
 //  Created by debugly on 2022/11/22.
 //  Copyright © 2022 debugly's Awesome FFmpeg Tutorial. All rights reserved.
 //
 
-#import "FSMetalView.h"
+#import "FLMetalView.h"
 #import <AVFoundation/AVFoundation.h>
 #import <AVFoundation/AVUtilities.h>
 #import <CoreImage/CIContext.h>
@@ -14,16 +14,16 @@
 
 // Header shared between C code here, which executes Metal API commands, and .metal files, which
 // uses these types as inputs to the shaders.
-#import "FSMetalShaderTypes.h"
-#import "FSMetalRenderer.h"
-#import "FSMetalSubtitlePipeline.h"
-#import "FSMetalOffscreenRendering.h"
-#import "FSMetalPipelineMeta.h"
-#import "FSMetalBlurFilter.h"
-#import "FSMetalTileGridPipeline.h"
-#import "FSMediaPlayback.h"
-#import "FSDisplayLinkWrapper.h"
-#import "FSMetalTextureUtils.h"
+#import "FLMetalShaderTypes.h"
+#import "FLMetalRenderer.h"
+#import "FLMetalSubtitlePipeline.h"
+#import "FLMetalOffscreenRendering.h"
+#import "FLMetalPipelineMeta.h"
+#import "FLMetalBlurFilter.h"
+#import "FLMetalTileGridPipeline.h"
+#import "FLMediaPlayback.h"
+#import "FLDisplayLinkWrapper.h"
+#import "FLMetalTextureUtils.h"
 #import "../apple/ijk_cvpixelbuffer.h"
 #import "ijksdl/ijksdl_gpu.h"
 
@@ -31,8 +31,8 @@
 typedef CGRect NSRect;
 #endif
 
-// 每个 FSMetalView 独立持有转换结果和绘制状态；不持有原始输入 attach。
-@interface FSMetalRenderFrame : NSObject <FSVideoRenderFrame>
+// 每个 FLMetalView 独立持有转换结果和绘制状态；不持有原始输入 attach。
+@interface FLMetalRenderFrame : NSObject <FLVideoRenderFrame>
 @property(nonatomic) CVPixelBufferRef videoPicture; // owned
 @property(nonatomic, strong) NSArray *videoTextures;
 @property(nonatomic, strong) NSArray *videoCVTextures; // owns +1 CVMetalTexture refs
@@ -47,15 +47,15 @@ typedef CGRect NSRect;
 @property(nonatomic) int autoZRotate;
 @property(nonatomic) BOOL hasAlpha;
 @property(nonatomic, readonly) id subTexture;
-- (instancetype)initWithSource:(FSOverlayAttach *)source;
+- (instancetype)initWithSource:(FLOverlayAttach *)source;
 // Caller serializes preparation with rendering/snapshots; cache is borrowed.
 - (BOOL)prepareTexturesWithDevice:(id<MTLDevice>)device
                      textureCache:(CVMetalTextureCacheRef)textureCache;
 @end
 
-@implementation FSMetalRenderFrame
+@implementation FLMetalRenderFrame
 
-- (instancetype)initWithSource:(FSOverlayAttach *)source
+- (instancetype)initWithSource:(FLOverlayAttach *)source
 {
     if ((self = [super init])) {
         _w = source.w;
@@ -76,7 +76,7 @@ typedef CGRect NSRect;
         return YES;
     }
     NSMutableArray *cvTextures = nil;
-    NSArray *textures = [FSMetalTextureUtils doGenerateTexture:self.videoPicture
+    NSArray *textures = [FLMetalTextureUtils doGenerateTexture:self.videoPicture
                                                   textureCache:textureCache
                                                         device:device
                                                  outCVTextures:&cvTextures];
@@ -102,26 +102,26 @@ typedef CGRect NSRect;
 
 @end
 
-@interface FSMetalView ()
+@interface FLMetalView ()
 
 // The command queue used to pass commands to the device.
 @property (nonatomic, strong) id<MTLCommandQueue>commandQueue;
 @property (nonatomic, assign) CVMetalTextureCacheRef pictureTextureCache;
-@property (nonatomic, strong) FSMetalPipelineMeta *pipelineMeta;
-@property (atomic, strong) FSMetalRenderer *picturePipeline;
-// HEIC tile-grid 合成管线：结果缓存于本视图的 FSMetalRenderFrame。
-@property (atomic, strong) FSMetalTileGridPipeline *tileGridPipeline;
-@property (atomic, strong) FSMetalSubtitlePipeline *subPipeline;
-@property (nonatomic, strong) FSMetalOffscreenRendering *offscreenRendering;
-@property (atomic, strong) FSMetalRenderFrame *currentFrame;
-@property (nonatomic, strong) FSMetalRenderFrame *drawingFrame;
+@property (nonatomic, strong) FLMetalPipelineMeta *pipelineMeta;
+@property (atomic, strong) FLMetalRenderer *picturePipeline;
+// HEIC tile-grid 合成管线：结果缓存于本视图的 FLMetalRenderFrame。
+@property (atomic, strong) FLMetalTileGridPipeline *tileGridPipeline;
+@property (atomic, strong) FLMetalSubtitlePipeline *subPipeline;
+@property (nonatomic, strong) FLMetalOffscreenRendering *offscreenRendering;
+@property (atomic, strong) FLMetalRenderFrame *currentFrame;
+@property (nonatomic, strong) FLMetalRenderFrame *drawingFrame;
 @property (atomic, strong) NSLock *renderSnapshotLock;
 @property (assign) BOOL needCleanBackgroundColor;
 @property (nonatomic, copy) dispatch_block_t refreshCurrentPicBlock;
 #if TARGET_OS_IOS || TARGET_OS_TV
 @property (atomic, assign) BOOL isEnterBackground;
 #endif
-@property (nonatomic, strong) FSDisplayLinkWrapper *displayLinkWrapper;
+@property (nonatomic, strong) FLDisplayLinkWrapper *displayLinkWrapper;
 @property (atomic, assign) long previousTag;
 // YES when the current display supports EDR/HDR and HDR content is rendered natively
 // (no tone-mapping to SDR). Updated automatically when the display changes.
@@ -130,8 +130,8 @@ typedef CGRect NSRect;
 // Whether the current display supports EDR/HDR and we have switched to HDR rendering mode.
 @property (nonatomic, assign) BOOL hdrDirectDisplayActive HDR_API_AVAILABLE;
 // 高斯模糊背景：复用字幕管线（BGRA/DIRECT）把模糊后的纹理铺满整个视图。
-@property (atomic, strong) FSMetalSubtitlePipeline *backgroundPipeline;
-@property (atomic, strong) FSMetalBlurFilter *blurFilter;
+@property (atomic, strong) FLMetalSubtitlePipeline *backgroundPipeline;
+@property (atomic, strong) FLMetalBlurFilter *blurFilter;
 @property (atomic, strong) id<MTLTexture> backgroundTexture;
 @property (atomic, assign) BOOL needRebuildBackgroundTexture;
 @property (nonatomic, assign) BOOL screenSupportsHDR;
@@ -154,17 +154,17 @@ typedef CGRect NSRect;
 // 预热帧计数：prepare 之后先喂几帧让 layer 有内容（层此时 opacity=0，不可见），
 // 之后只在画中画真正运行时持续喂帧，避免白白占用 GPU 合成。
 @property (nonatomic, assign) NSUInteger pictureInPictureWarmFrames;
-// 内容层的播放时间轴：AVKit 用它推算画中画窗口里的当前进度/时长。由 FSPlayer 在
+// 内容层的播放时间轴：AVKit 用它推算画中画窗口里的当前进度/时长。由 FlexPlayer 在
 // 播放/暂停/seek/结束时通过 -updatePictureInPictureTimebaseWithTime:rate: 驱动。
 @property (nonatomic, assign) CMTimebaseRef pictureInPictureTimebase;
 #endif
 @end
 
-@implementation FSMetalView
+@implementation FLMetalView
 {
     // Pool reused when converting software-decoded AVFrames into CVPixelBuffers on the
     // render thread (moved here from the retired SDL_VoutOverlay conversion).
-    FSSwPixelBufferPool _swPixelBufferPool;
+    FLSwPixelBufferPool _swPixelBufferPool;
 }
 
 @synthesize scalingMode = _scalingMode;
@@ -224,7 +224,7 @@ typedef CGRect NSRect;
         _pictureTextureCache = NULL;
     }
     if (_swPixelBufferPool.pool) {
-        FSSwPixelBufferPoolRelease(&_swPixelBufferPool);
+        FLSwPixelBufferPoolRelease(&_swPixelBufferPool);
     }
 }
 
@@ -233,8 +233,8 @@ typedef CGRect NSRect;
     _xRotateDegrees     = 0.0;
     _yRotateDegrees     = 0.0;
     _zRotateDegrees     = 0.0;
-    _colorPreference    = (FSColorConvertPreference){1.0, 1.0, 1.0};
-    _darPreference      = (FSDARPreference){0.0};
+    _colorPreference    = (FLColorConvertPreference){1.0, 1.0, 1.0};
+    _darPreference      = (FLDARPreference){0.0};
     _backgroundBlurIterations = 3;
     _backgroundBlurSigma = 30.0;
     _renderSnapshotLock = [[NSLock alloc]init];
@@ -313,7 +313,7 @@ typedef CGRect NSRect;
         return;
     }
     __weak typeof(self) weakSelf = self;
-    _displayLinkWrapper = [[FSDisplayLinkWrapper alloc] initWithCallback:^(CFTimeInterval timestamp) {
+    _displayLinkWrapper = [[FLDisplayLinkWrapper alloc] initWithCallback:^(CFTimeInterval timestamp) {
         __strong typeof(weakSelf) self = weakSelf;
         if (!self) return;
         // 每帧独立的自动释放池：本次回调里生成的 CVMetalTexture/MTLTexture 等自动释放对象
@@ -391,9 +391,9 @@ typedef CGRect NSRect;
     if (activeReady) {
         return;
     } else {
-        [[NSNotificationCenter defaultCenter] postNotificationName:FSPlayerDirectDisplayHDRSupporttedDidChangeNotification
+        [[NSNotificationCenter defaultCenter] postNotificationName:FlexPlayerDirectDisplayHDRSupporttedDidChangeNotification
                                                             object:self
-                                                          userInfo:@{FSPlayerDirectDisplayHDRSupporttedDidChangeUserInfoKey : @(supportsHDR)}];
+                                                          userInfo:@{FlexPlayerDirectDisplayHDRSupporttedDidChangeUserInfoKey : @(supportsHDR)}];
     }
 
     void (^updateBlock)(void) = ^{
@@ -480,9 +480,9 @@ typedef CGRect NSRect;
 }
 #endif
 
-- (CGSize)computeNormalizedVerticesRatio:(FSMetalRenderFrame *)frame drawableSize:(CGSize)drawableSize
+- (CGSize)computeNormalizedVerticesRatio:(FLMetalRenderFrame *)frame drawableSize:(CGSize)drawableSize
 {
-    if (_scalingMode == FSScalingModeFill) {
+    if (_scalingMode == FLScalingModeFill) {
         return CGSizeMake(1.0, 1.0);
     }
 
@@ -525,9 +525,9 @@ typedef CGRect NSRect;
     float hRatio = drawableSize.height / frameHeight;
     float ratio  = 1.0f;
     
-    if (_scalingMode == FSScalingModeAspectFit) {
+    if (_scalingMode == FLScalingModeAspectFit) {
         ratio = FFMIN(wRatio, hRatio);
-    } else if (_scalingMode == FSScalingModeAspectFill) {
+    } else if (_scalingMode == FLScalingModeAspectFill) {
         ratio = FFMAX(wRatio, hRatio);
     }
     float nW = (frameWidth * ratio / drawableSize.width);
@@ -562,7 +562,7 @@ typedef CGRect NSRect;
         return;
     }
     if (!self.blurFilter) {
-        self.blurFilter = [[FSMetalBlurFilter alloc] initWithDevice:self.device];
+        self.blurFilter = [[FLMetalBlurFilter alloc] initWithDevice:self.device];
     }
     CGImageRef cgImage = [self cgImageFromBackgroundImage:image];
     self.backgroundTexture = [self.blurFilter blurredTextureFromImage:cgImage
@@ -580,9 +580,9 @@ typedef CGRect NSRect;
         return YES;
     }
     
-    FSMetalSubtitlePipeline *pipeline = [[FSMetalSubtitlePipeline alloc] initWithDevice:self.device
-                                                                               inFormat:FSMetalSubtitleInFormatBRGA
-                                                                              outFormat:FSMetalSubtitleOutFormatDIRECT
+    FLMetalSubtitlePipeline *pipeline = [[FLMetalSubtitlePipeline alloc] initWithDevice:self.device
+                                                                               inFormat:FLMetalSubtitleInFormatBRGA
+                                                                              outFormat:FLMetalSubtitleOutFormatDIRECT
                                                                        colorPixelFormat:self.colorPixelFormat];
     if (![pipeline createRenderPipelineIfNeed]) {
         ALOGE("create backgroundRenderPipeline failed.");
@@ -609,7 +609,7 @@ typedef CGRect NSRect;
         return YES;
     }
     
-    FSMetalSubtitlePipeline *subPipeline = [[FSMetalSubtitlePipeline alloc] initWithDevice:self.device inFormat:FSMetalSubtitleInFormatBRGA outFormat:FSMetalSubtitleOutFormatDIRECT];
+    FLMetalSubtitlePipeline *subPipeline = [[FLMetalSubtitlePipeline alloc] initWithDevice:self.device inFormat:FLMetalSubtitleInFormatBRGA outFormat:FLMetalSubtitleOutFormatDIRECT];
     
     BOOL created = [subPipeline createRenderPipelineIfNeed];
     
@@ -636,13 +636,13 @@ typedef CGRect NSRect;
         ALOGI("pixel format not match,need rebuild pipeline");
     }
     
-    FSMetalRenderer *picturePipeline = [[FSMetalRenderer alloc] initWithDevice:self.device colorPixelFormat:self.colorPixelFormat];
+    FLMetalRenderer *picturePipeline = [[FLMetalRenderer alloc] initWithDevice:self.device colorPixelFormat:self.colorPixelFormat];
 #if !TARGET_OS_TV
     if (@available(iOS 16.0, macOS 10.11, *)) {
         picturePipeline.hdrDisplay = self.hdrDirectDisplayActive;
     }
 #endif
-    FSMetalPipelineMeta *meta = [FSMetalPipelineMeta createWithCVPixelbuffer:pixelBuffer];
+    FLMetalPipelineMeta *meta = [FLMetalPipelineMeta createWithCVPixelbuffer:pixelBuffer];
     BOOL created = [picturePipeline createRenderPipelineIfNeed:meta blend:blend];
 
     if (!created) {
@@ -655,7 +655,7 @@ typedef CGRect NSRect;
     return picturePipeline != nil;
 }
 
-- (void)encodePicture:(FSMetalRenderFrame *)frame
+- (void)encodePicture:(FLMetalRenderFrame *)frame
         renderEncoder:(id<MTLRenderCommandEncoder>)renderEncoder
          drawableSize:(CGSize)drawableSize
                 ratio:(CGSize)ratio
@@ -709,11 +709,11 @@ typedef CGRect NSRect;
     [self.subPipeline drawTexture:subTexture encoder:renderEncoder];
 }
 
-// 合成成一张 BGRA 纹理，由当前视图的 FSMetalRenderFrame 持有。
-// 合成交给 FSMetalTileGridPipeline；之后旋转/缩放/调色/快照都走单帧路径作用于整张图，
+// 合成成一张 BGRA 纹理，由当前视图的 FLMetalRenderFrame 持有。
+// 合成交给 FLMetalTileGridPipeline；之后旋转/缩放/调色/快照都走单帧路径作用于整张图，
 // 避免逐 tile 旋转导致画面错乱；输入 tilePieces 保持不变。
 // 注意：必须在持有 renderSnapshotLock 时调用（与显示/快照共用纹理缓存，需串行）。
-- (BOOL)ensureTileGridComposited:(FSMetalRenderFrame *)frame attach:(FSOverlayAttach *)attach
+- (BOOL)ensureTileGridComposited:(FLMetalRenderFrame *)frame attach:(FLOverlayAttach *)attach
 {
     if (frame.videoPicture || attach.tilePieces.count == 0) {
         // 已合成过，或本就不是 tile-grid。
@@ -721,7 +721,7 @@ typedef CGRect NSRect;
     }
 
     if (!self.tileGridPipeline) {
-        self.tileGridPipeline = [[FSMetalTileGridPipeline alloc] initWithDevice:self.device];
+        self.tileGridPipeline = [[FLMetalTileGridPipeline alloc] initWithDevice:self.device];
     }
 
     // 合成（或命中缓存）后直接拿到可显示的纹理，不再每帧重新生成纹理。
@@ -737,7 +737,7 @@ typedef CGRect NSRect;
     // 转成普通单帧：直接用合成纹理；videoPicture 仅用于建立 BGRA 显示管线（按像素格式选 shader）。
     // 合成结果即显示尺寸，pixelW/H 与 w/h 相等（采样时无需裁剪）。
     frame.videoTextures = @[texture];
-    frame.videoPicture = CVPixelBufferRetain(self.tileGridPipeline.compositedPixelBuffer); // 由 FSMetalRenderFrame dealloc 释放
+    frame.videoPicture = CVPixelBufferRetain(self.tileGridPipeline.compositedPixelBuffer); // 由 FLMetalRenderFrame dealloc 释放
     frame.pixelW = frame.w;
     frame.pixelH = frame.h;
     return YES;
@@ -762,7 +762,7 @@ typedef CGRect NSRect;
 - (BOOL)refreshAttach:(SDL_TextureOverlay *)overlay
 {
     [self.renderSnapshotLock lock];
-    FSMetalRenderFrame *frame = self.currentFrame;
+    FLMetalRenderFrame *frame = self.currentFrame;
     if (!frame.videoPicture) {
         [self.renderSnapshotLock unlock];
         return NO;
@@ -779,7 +779,7 @@ typedef CGRect NSRect;
 
 // Produce a +1 retained CVPixelBuffer from a decoded AVFrame. VideoToolbox frames
 // already carry the buffer in data[3] (zero copy, just retained); software frames are
-// converted via the shared FSCVPixelBufferCreateFromAVFrame, reusing a per-view pool
+// converted via the shared FLCVPixelBufferCreateFromAVFrame, reusing a per-view pool
 // (recreated on dimension/format change) to avoid a per-frame allocation.
 // Returns NULL on unsupported formats. Caller owns the returned buffer.
 - (CVPixelBufferRef)pixelBufferFromAVFrame:(struct AVFrame *)frame CF_RETURNS_RETAINED
@@ -796,14 +796,14 @@ typedef CGRect NSRect;
         return NULL;
     }
 
-    CVPixelBufferPoolRef pool = FSSwPixelBufferPoolEnsure(&_swPixelBufferPool,
+    CVPixelBufferPoolRef pool = FLSwPixelBufferPoolEnsure(&_swPixelBufferPool,
                                                           frame->width, frame->height, frame->format);
-    return FSCVPixelBufferCreateFromAVFrame(frame, pool);
+    return FLCVPixelBufferCreateFromAVFrame(frame, pool);
 }
 
-- (BOOL)displayAttach:(FSOverlayAttach *)source
+- (BOOL)displayAttach:(FLOverlayAttach *)source
 {
-    FSMetalRenderFrame *frame = [[FSMetalRenderFrame alloc] initWithSource:source];
+    FLMetalRenderFrame *frame = [[FLMetalRenderFrame alloc] initWithSource:source];
     //call form (ff_vout thread)
 
     frame.tag = self.previousTag + 1;
@@ -811,7 +811,7 @@ typedef CGRect NSRect;
     // HEIC tile-grid 模式允许 videoPicture 为 nil，只要 tilePieces 非空
     if (source.tilePieces.count > 0) {
         [self.renderSnapshotLock lock];
-        // 将 tile-grid 合成单帧（BGRA），转换结果仅保存在本视图的 FSMetalRenderFrame。
+        // 将 tile-grid 合成单帧（BGRA），转换结果仅保存在本视图的 FLMetalRenderFrame。
         BOOL composited = [self ensureTileGridComposited:frame attach:source];
         [self.renderSnapshotLock unlock];
         if (!composited) {
@@ -819,7 +819,7 @@ typedef CGRect NSRect;
             goto end;
         }
     } else if (!source.avframe && !frame.videoPicture) {
-        ALOGD("FSMetalView: displayAttach nil frame\n");
+        ALOGD("FLMetalView: displayAttach nil frame\n");
         frame = nil;
         goto end;
     }
@@ -832,7 +832,7 @@ typedef CGRect NSRect;
     if (!frame.videoPicture && source.avframe) {
         CVPixelBufferRef pb = [self pixelBufferFromAVFrame:source.avframe];
         if (pb) {
-            frame.videoPicture = pb; // +1 retained; balanced by FSMetalRenderFrame dealloc
+            frame.videoPicture = pb; // +1 retained; balanced by FLMetalRenderFrame dealloc
             // Derive pixelW/H from the actual buffer, not frame->width: VideoToolbox
             // buffers are padded to coded width, and the crop calc in the picture
             // pipeline needs the buffer's real (padded) dimensions.
@@ -892,7 +892,7 @@ end:
     }
 #endif
     [self.renderSnapshotLock lock];
-    FSMetalRenderFrame *currentAttach = self.currentFrame;
+    FLMetalRenderFrame *currentAttach = self.currentFrame;
 
     if (!currentAttach || currentAttach.tag == self.previousTag) {
         [self.renderSnapshotLock unlock];
@@ -911,7 +911,7 @@ end:
     }
 
 #if !TARGET_OS_TV
-    BOOL isHDRContent = [FSMetalPipelineMeta isHDRContentWithPixelBuffer:currentAttach.videoPicture];
+    BOOL isHDRContent = [FLMetalPipelineMeta isHDRContentWithPixelBuffer:currentAttach.videoPicture];
     // 内部可能同步到主线程并再次获取 renderSnapshotLock，必须在锁外调用。
     if (@available(iOS 16.0, macOS 10.11, *)) {
         [self updateHDRDisplayModeForHDRContent:isHDRContent];
@@ -957,8 +957,8 @@ end:
         layer.backgroundColor = [UIColor clearColor].CGColor;
         layer.opacity = 0.0;
         // 给内容层挂一个 controlTimebase：AVKit 据此推算画中画窗口的当前进度与总时长
-        // （配合 FSPlayer 返回的 timeRangeForPlayback）。没有它时画中画窗口不显示时长/进度条。
-        // 时间与速率由 FSPlayer 通过 -updatePictureInPictureTimebaseWithTime:rate: 驱动。
+        // （配合 FlexPlayer 返回的 timeRangeForPlayback）。没有它时画中画窗口不显示时长/进度条。
+        // 时间与速率由 FlexPlayer 通过 -updatePictureInPictureTimebaseWithTime:rate: 驱动。
         if (!self.pictureInPictureTimebase) {
             CMTimebaseRef timebase = NULL;
             if (CMTimebaseCreateWithSourceClock(kCFAllocatorDefault, CMClockGetHostTimeClock(), &timebase) == noErr && timebase) {
@@ -989,7 +989,7 @@ end:
         // 先喂一帧“当前画面”：AVKit 建 host view 时要靠这一帧拿到视频尺寸算几何，
         // 内容层完全没画面时它算出的是 NaN，AppKit 校验几何直接崩。
         [self.renderSnapshotLock lock];
-        FSMetalRenderFrame *lastRenderFrame = self.currentFrame;
+        FLMetalRenderFrame *lastRenderFrame = self.currentFrame;
         CVPixelBufferRef lastFrame = lastRenderFrame.videoPicture;
         int lastW = lastRenderFrame ? lastRenderFrame.w : 0;
         int lastH = lastRenderFrame ? lastRenderFrame.h : 0;
@@ -1005,10 +1005,10 @@ end:
         }
         // 再喂几帧，让内容层进入可渲染状态，画中画启动时才不会黑屏。
         self.pictureInPictureWarmFrames = 3;
-        ALOGI("FSMetalView: picture in picture content layer prepared, size:%.0fx%.0f\n", self.bounds.size.width, self.bounds.size.height);
+        ALOGI("FLMetalView: picture in picture content layer prepared, size:%.0fx%.0f\n", self.bounds.size.width, self.bounds.size.height);
         return YES;
     }
-    ALOGW("FSMetalView: picture in picture requires iOS 15.0/macOS 12.0 or later\n");
+    ALOGW("FLMetalView: picture in picture requires iOS 15.0/macOS 12.0 or later\n");
     return NO;
 }
 
@@ -1041,7 +1041,7 @@ end:
         // 再补一帧：启动瞬间画中画窗口立刻有画面
         self.pictureInPictureWarmFrames = 1;
     }
-    // PiP 激活时，隐藏渲染层的 opacity，避免挡住 AVKit 占位图，但保留 FSMetalView 存活状态以持续喂帧
+    // PiP 激活时，隐藏渲染层的 opacity，避免挡住 AVKit 占位图，但保留 FLMetalView 存活状态以持续喂帧
     [CATransaction begin];
     [CATransaction setDisableActions:YES];
     layer.opacity = pictureInPictureActive ? 1.0 : 0.0;
@@ -1071,7 +1071,7 @@ end:
         [self.pictureInPictureHiddenPlaceholders removeAllObjects];
     }
 #endif
-    ALOGI("FSMetalView: picture in picture %s\n", pictureInPictureActive ? "activated" : "deactivated");
+    ALOGI("FLMetalView: picture in picture %s\n", pictureInPictureActive ? "activated" : "deactivated");
 }
 
 - (void)pictureInPictureWillStop
@@ -1508,7 +1508,7 @@ end:
         return;
     }
     if (layer.status == AVQueuedSampleBufferRenderingStatusFailed) {
-        ALOGW("FSMetalView: picture in picture layer failed:%@, flush\n", layer.error);
+        ALOGW("FLMetalView: picture in picture layer failed:%@, flush\n", layer.error);
         [layer flush];
     }
 
@@ -1542,7 +1542,7 @@ end:
     CMVideoFormatDescriptionRef formatDesc = NULL;
     OSStatus status = CMVideoFormatDescriptionCreateForImageBuffer(kCFAllocatorDefault, pixelBuffer, &formatDesc);
     if (status != noErr || formatDesc == NULL) {
-        ALOGW("FSMetalView: picture in picture create format desc failed:%d\n", (int)status);
+        ALOGW("FLMetalView: picture in picture create format desc failed:%d\n", (int)status);
         return;
     }
     CMSampleTimingInfo timing = {
@@ -1561,7 +1561,7 @@ end:
         [layer enqueueSampleBuffer:sampleBuffer];
         CFRelease(sampleBuffer);
     } else {
-        ALOGW("FSMetalView: picture in picture create sample buffer failed:%d\n", (int)status);
+        ALOGW("FLMetalView: picture in picture create sample buffer failed:%d\n", (int)status);
     }
     CFRelease(formatDesc);
 }
@@ -1589,7 +1589,7 @@ end:
         return;
     }
 
-    FSMetalRenderFrame *currentFrame = self.drawingFrame;
+    FLMetalRenderFrame *currentFrame = self.drawingFrame;
 
     [self rebuildBackgroundTextureIfNeed];
 
@@ -1652,7 +1652,7 @@ end:
     
     //先铺高斯模糊背景，视频画面随后绘制在其上，黑边区域即显示模糊背景。
     //只有 AspectFit 会留出黑边，其它模式视频铺满全屏，无需绘制背景。
-    if (self.backgroundTexture && _scalingMode == FSScalingModeAspectFit) {
+    if (self.backgroundTexture && _scalingMode == FLScalingModeAspectFit) {
         [self encodeBackground:renderEncoder drawableSize:drawableSize];
     }
     
@@ -1672,7 +1672,7 @@ end:
     // Extend the lifetime of currentAttach until the GPU finishes rendering.
     // This prevents the underlying CVPixelBuffer from being returned to the pool
     // and recycled/overwritten by the decoder too early, especially at high playback speeds.
-    __block FSMetalRenderFrame *keepAliveAttach = currentFrame;
+    __block FLMetalRenderFrame *keepAliveAttach = currentFrame;
     [commandBuffer addCompletedHandler:^(id<MTLCommandBuffer> _Nonnull buf) {
         keepAliveAttach = nil;
     }];
@@ -1689,7 +1689,7 @@ end:
 {
     [self.renderSnapshotLock lock];
 
-    FSMetalRenderFrame *currentFrame = self.currentFrame;
+    FLMetalRenderFrame *currentFrame = self.currentFrame;
     CVPixelBufferRef pixelBuffer = currentFrame.videoPicture;
     if (!pixelBuffer) {
         [self.renderSnapshotLock unlock];
@@ -1697,7 +1697,7 @@ end:
     }
     
     if (!self.offscreenRendering) {
-        self.offscreenRendering = [FSMetalOffscreenRendering alloc];
+        self.offscreenRendering = [FLMetalOffscreenRendering alloc];
     }
     float width  = currentFrame.w;
     float height = currentFrame.h;
@@ -1739,16 +1739,16 @@ end:
         return NULL;
     }
 
-    // FSMetalFBO render target is always BGRA8Unorm; HDR pipelines use RGBA16Float.
+    // FLMetalFBO render target is always BGRA8Unorm; HDR pipelines use RGBA16Float.
     // Use a temporary SDR pipeline for the snapshot so pixel formats match.
     // (Snapshots are saved as SDR image files, so tone-mapping is correct here.)
-    FSMetalRenderer *savedPipeline = nil;
+    FLMetalRenderer *savedPipeline = nil;
 #if !TARGET_OS_TV
     if (@available(iOS 16.0, *)) {
         if (self.directDisplayHDRSupported) {
             savedPipeline = self.picturePipeline;
-            FSMetalRenderer *sdrPipeline = [[FSMetalRenderer alloc] initWithDevice:self.device colorPixelFormat:MTLPixelFormatBGRA8Unorm];
-            FSMetalPipelineMeta *meta = [FSMetalPipelineMeta createWithCVPixelbuffer:currentFrame.videoPicture];
+            FLMetalRenderer *sdrPipeline = [[FLMetalRenderer alloc] initWithDevice:self.device colorPixelFormat:MTLPixelFormatBGRA8Unorm];
+            FLMetalPipelineMeta *meta = [FLMetalPipelineMeta createWithCVPixelbuffer:currentFrame.videoPicture];
             if (![sdrPipeline createRenderPipelineIfNeed:meta blend:currentFrame.hasAlpha]) {
                 [self.renderSnapshotLock unlock];
                 return NULL;
@@ -1783,7 +1783,7 @@ end:
 }
 
 //not support heic tile grid
-- (CGImageRef)_snapshotOrigin:(FSMetalRenderFrame *)attach
+- (CGImageRef)_snapshotOrigin:(FLMetalRenderFrame *)attach
 {
     if (!attach.videoPicture) {
         return NULL;
@@ -1811,7 +1811,7 @@ end:
 {
     [self.renderSnapshotLock lock];
 
-    FSMetalRenderFrame *currentFrame = self.currentFrame;
+    FLMetalRenderFrame *currentFrame = self.currentFrame;
     CVPixelBufferRef pixelBuffer = currentFrame.videoPicture;
     if (!pixelBuffer) {
         [self.renderSnapshotLock unlock];
@@ -1824,7 +1824,7 @@ end:
     }
 
     if (!self.offscreenRendering) {
-        self.offscreenRendering = [FSMetalOffscreenRendering alloc];
+        self.offscreenRendering = [FLMetalOffscreenRendering alloc];
     }
 
     if (![self setupPipelineIfNeed:currentFrame.videoPicture blend:currentFrame.hasAlpha]) {
@@ -1837,15 +1837,15 @@ end:
         return NULL;
     }
 
-    // FSMetalFBO render target is always BGRA8Unorm; HDR pipelines use RGBA16Float.
+    // FLMetalFBO render target is always BGRA8Unorm; HDR pipelines use RGBA16Float.
     // Use a temporary SDR pipeline for the snapshot so pixel formats match.
-    FSMetalRenderer *savedPipeline = nil;
+    FLMetalRenderer *savedPipeline = nil;
 #if !TARGET_OS_TV
     if (@available(iOS 16.0, *)) {
         if (self.directDisplayHDRSupported) {
             savedPipeline = self.picturePipeline;
-            FSMetalRenderer *sdrPipeline = [[FSMetalRenderer alloc] initWithDevice:self.device colorPixelFormat:MTLPixelFormatBGRA8Unorm];
-            FSMetalPipelineMeta *meta = [FSMetalPipelineMeta createWithCVPixelbuffer:currentFrame.videoPicture];
+            FLMetalRenderer *sdrPipeline = [[FLMetalRenderer alloc] initWithDevice:self.device colorPixelFormat:MTLPixelFormatBGRA8Unorm];
+            FLMetalPipelineMeta *meta = [FLMetalPipelineMeta createWithCVPixelbuffer:currentFrame.videoPicture];
             if (![sdrPipeline createRenderPipelineIfNeed:meta  blend:currentFrame.hasAlpha]) {
                 [self.renderSnapshotLock unlock];
                 return NULL;
@@ -1880,16 +1880,16 @@ end:
     return result;
 }
 
-- (CGImageRef)snapshot:(FSSnapshotType)aType
+- (CGImageRef)snapshot:(FLSnapshotType)aType
 {
     switch (aType) {
-        case FSSnapshotTypeOrigin:
+        case FLSnapshotTypeOrigin:
             return [self _snapshotOrigin:self.currentFrame];
-        case FSSnapshotTypeScreen:
+        case FLSnapshotTypeScreen:
             return [self _snapshotScreen];
-        case FSSnapshotTypeEffect_Origin:
+        case FLSnapshotTypeEffect_Origin:
             return [self _snapshotWithSubtitle:NO];
-        case FSSnapshotTypeEffect_Subtitle_Origin:
+        case FLSnapshotTypeEffect_Subtitle_Origin:
             return [self _snapshotWithSubtitle:YES];
     }
 }
@@ -1897,14 +1897,14 @@ end:
 #if TARGET_OS_IOS || TARGET_OS_TV
 - (UIImage *)snapshot
 {
-    CGImageRef cgImg = [self snapshot:FSSnapshotTypeScreen];
+    CGImageRef cgImg = [self snapshot:FLSnapshotTypeScreen];
     return [[UIImage alloc]initWithCGImage:cgImg];
 }
 #endif
 
 #pragma mark - Property Setters & Informational Getters
 
-- (void)setScalingMode:(FSScalingMode)scalingMode
+- (void)setScalingMode:(FLScalingMode)scalingMode
 {
     if (_scalingMode != scalingMode) {
         _scalingMode = scalingMode;
@@ -1936,7 +1936,7 @@ end:
     }
 }
 
-- (void)setColorPreference:(FSColorConvertPreference)colorPreference
+- (void)setColorPreference:(FLColorConvertPreference)colorPreference
 {
     if (_colorPreference.brightness != colorPreference.brightness || _colorPreference.saturation != colorPreference.saturation || _colorPreference.contrast != colorPreference.contrast) {
         _colorPreference = colorPreference;
@@ -1944,7 +1944,7 @@ end:
     }
 }
 
-- (void)setDarPreference:(FSDARPreference)darPreference
+- (void)setDarPreference:(FLDARPreference)darPreference
 {
     if (_darPreference.ratio != darPreference.ratio) {
         _darPreference = darPreference;
@@ -1961,7 +1961,7 @@ end:
 {
     [self.renderSnapshotLock lock];
     _requestedBackgroundColor = (MTLClearColor){r/255.0, g/255.0, b/255.0, transparent ? 0.0 : 1.0};
-    FSMetalRenderFrame *frame = self.currentFrame;
+    FLMetalRenderFrame *frame = self.currentFrame;
     [self.renderSnapshotLock unlock];
     [self updateBackgroundTransparencyForFrame:frame force:YES];
     [self setNeedsRefreshCurrentPic];
@@ -1972,14 +1972,14 @@ end:
     [self.renderSnapshotLock lock];
     BOOL changed = _autoTransparentBackgroundColor != enabled;
     _autoTransparentBackgroundColor = enabled;
-    FSMetalRenderFrame *frame = self.currentFrame;
+    FLMetalRenderFrame *frame = self.currentFrame;
     [self.renderSnapshotLock unlock];
     if (!changed) return;
     [self updateBackgroundTransparencyForFrame:frame force:NO];
     [self setNeedsRefreshCurrentPic];
 }
 
-- (void)updateBackgroundTransparencyForFrame:(FSMetalRenderFrame *)frame force:(BOOL)force
+- (void)updateBackgroundTransparencyForFrame:(FLMetalRenderFrame *)frame force:(BOOL)force
 {
     [self.renderSnapshotLock lock];
     BOOL automatic = _autoTransparentBackgroundColor && frame.hasAlpha;

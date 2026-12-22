@@ -6,8 +6,8 @@ from pathlib import Path
 import subprocess
 import tempfile
 here = Path(__file__).resolve().parent
-source = (here.parent/'fs_gles_mediacodec.inc').read_text()
-source = source[source.index('static int has_extension'):source.index('#ifdef FS_GLES_ANDROID_CODEC')]
+source = (here.parent/'fl_gles_mediacodec.inc').read_text()
+source = source[source.index('static int has_extension'):source.index('#ifdef FL_GLES_ANDROID_CODEC')]
 prelude = r'''
 #include <assert.h>
 #include <stdio.h>
@@ -47,7 +47,7 @@ int main(void){
 '''
 scratch = Path.home()/'.hermes/cache/scratch'
 scratch.mkdir(parents=True,exist_ok=True)
-build = Path(tempfile.mkdtemp(prefix='fs-gles-ext-',dir=scratch))
+build = Path(tempfile.mkdtemp(prefix='fl-gles-ext-',dir=scratch))
 p=build/'extension.c';p.write_text(prelude+source+postlude)
 subprocess.run(['clang','-std=c11','-Wall','-Wextra','-Wno-unused-function',str(p),'-o',str(build/'test')],check=True)
 subprocess.run([str(build/'test')],check=True)

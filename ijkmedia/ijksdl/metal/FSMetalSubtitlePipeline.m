@@ -1,19 +1,19 @@
 //
-//  FSMetalSubtitlePipeline.m
-//  FSPlayer
+//  FLMetalSubtitlePipeline.m
+//  FlexPlayer
 //
 //  Created by debugly on 2022/12/23.
 //
 
-#import "FSMetalSubtitlePipeline.h"
-#import "FSMathUtilities.h"
-#import "FSMetalShaderTypes.h"
+#import "FLMetalSubtitlePipeline.h"
+#import "FLMathUtilities.h"
+#import "FLMetalShaderTypes.h"
 
-@interface FSMetalSubtitlePipeline()
+@interface FLMetalSubtitlePipeline()
 {
     id<MTLDevice> _device;
-    FSMetalSubtitleOutFormat _outFormat;
-    FSMetalSubtitleInFormat _inFormat;
+    FLMetalSubtitleOutFormat _outFormat;
+    FLMetalSubtitleInFormat _inFormat;
     MTLPixelFormat _colorPixelFormat;
 }
 
@@ -25,11 +25,11 @@
 
 @end
 
-@implementation FSMetalSubtitlePipeline
+@implementation FLMetalSubtitlePipeline
 
 - (instancetype)initWithDevice:(id<MTLDevice>)device
-                      inFormat:(FSMetalSubtitleInFormat)inFormat
-                     outFormat:(FSMetalSubtitleOutFormat)outFormat
+                      inFormat:(FLMetalSubtitleInFormat)inFormat
+                     outFormat:(FLMetalSubtitleOutFormat)outFormat
 {
     return [self initWithDevice:device
                        inFormat:inFormat
@@ -38,8 +38,8 @@
 }
 
 - (instancetype)initWithDevice:(id<MTLDevice>)device
-                      inFormat:(FSMetalSubtitleInFormat)inFormat
-                     outFormat:(FSMetalSubtitleOutFormat)outFormat
+                      inFormat:(FLMetalSubtitleInFormat)inFormat
+                     outFormat:(FLMetalSubtitleOutFormat)outFormat
               colorPixelFormat:(MTLPixelFormat)colorPixelFormat
 {
     self = [super init];
@@ -71,22 +71,22 @@
     //id<MTLLibrary> defaultLibrary = [device newDefaultLibrary];
     id<MTLFunction> vertexFunction = [defaultLibrary newFunctionWithName:@"subVertexShader"];
     NSAssert(vertexFunction, @"can't find subVertexShader Function!");
-    NSString *fsh = nil;
-    if (_inFormat == FSMetalSubtitleInFormatBRGA) {
-        if (_outFormat == FSMetalSubtitleOutFormatDIRECT) {
-            fsh = @"subtileDIRECTFragment";
-        } else if (_outFormat == FSMetalSubtitleOutFormatSWAP_RB) {
-            fsh = @"subtileSWAPRGFragment";
+    NSString *flh = nil;
+    if (_inFormat == FLMetalSubtitleInFormatBRGA) {
+        if (_outFormat == FLMetalSubtitleOutFormatDIRECT) {
+            flh = @"subtileDIRECTFragment";
+        } else if (_outFormat == FLMetalSubtitleOutFormatSWAP_RB) {
+            flh = @"subtileSWAPRGFragment";
         } else {
-            NSAssert(fsh, @"FSMetalSubtitleOutFormat is wrong!");
+            NSAssert(flh, @"FLMetalSubtitleOutFormat is wrong!");
         }
-    } else if (_inFormat == FSMetalSubtitleInFormatA8) {
-        fsh = @"subtilePaletteA8Fragment";
+    } else if (_inFormat == FLMetalSubtitleInFormatA8) {
+        flh = @"subtilePaletteA8Fragment";
     } else {
-        NSAssert(fsh, @"FSMetalSubtitle OutFormat or InFormat is wrong!");
+        NSAssert(flh, @"FLMetalSubtitle OutFormat or InFormat is wrong!");
     }
     
-    id<MTLFunction> fragmentFunction = [defaultLibrary newFunctionWithName:fsh];
+    id<MTLFunction> fragmentFunction = [defaultLibrary newFunctionWithName:flh];
     NSAssert(vertexFunction, @"can't find subtileRGBAFragment Function!");
     
     // Configure a pipeline descriptor that is used to create a pipeline state.
@@ -97,7 +97,7 @@
     //important! set subtitle need blending.
     //https://developer.apple.com/documentation/metal/mtlblendfactor/oneminussourcealpha
     pipelineStateDescriptor.colorAttachments[0].blendingEnabled = YES;
-    MTLBlendFactor bfactor = _inFormat == FSMetalSubtitleInFormatA8 ? MTLBlendFactorSourceAlpha : MTLBlendFactorOne;
+    MTLBlendFactor bfactor = _inFormat == FLMetalSubtitleInFormatA8 ? MTLBlendFactorSourceAlpha : MTLBlendFactorOne;
     bfactor = MTLBlendFactorOne;
     //ass字幕已经做了预乘，所以这里选择 MTLBlendFactorOne，而不是 MTLBlendFactorSourceAlpha
     pipelineStateDescriptor.colorAttachments[0].sourceRGBBlendFactor = bfactor;
@@ -138,7 +138,7 @@
      -->V2V3V4
      */
 
-    FSVertex quadVertices[4] =
+    FLVertex quadVertices[4] =
     {   //顶点坐标；          纹理坐标；
         { { x,     y },     { 0.f, 1.f } },
         { { x + w, y },     { 1.f, 1.f } },
@@ -153,12 +153,12 @@
 
 - (void)drawTexture:(id)subTexture encoder:(id<MTLRenderCommandEncoder>)encoder
 {
-    [encoder setFragmentTexture:subTexture atIndex:FSFragmentTextureIndexTextureY];
+    [encoder setFragmentTexture:subTexture atIndex:FLFragmentTextureIndexTextureY];
 
     // Pass in the parameter data.
     [encoder setVertexBuffer:self.vertices
                       offset:0
-                     atIndex:FSVertexInputIndexVertices];
+                     atIndex:FLVertexInputIndexVertices];
  
     // 设置渲染管道，以保证顶点和片元两个shader会被调用
     [encoder setRenderPipelineState:self.renderPipeline];

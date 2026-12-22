@@ -3,20 +3,20 @@
  * Copyright (c) 2016 Raymond Zheng <raymondzheng1412@gmail.com>
  * Copyright (c) 2019 debugly <qianlongxu@gmail.com>
  *
- * This file is part of FSPlayer.
+ * This file is part of FlexPlayer.
  *
- * FSPlayer is free software; you can redistribute it and/or
+ * FlexPlayer is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
  *
- * FSPlayer is distributed in the hope that it will be useful,
+ * FlexPlayer is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public
- * License along with FSPlayer; if not, write to the Free Software
+ * License along with FlexPlayer; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
@@ -150,7 +150,7 @@ void ijkio_manager_destroy(IjkIOManagerContext *h)
         h->ijkio_app_ctx->cache_info_map = NULL;
 
         if (h->ijkio_app_ctx->threadpool_ctx) {
-            ijk_threadpool_destroy(h->ijkio_app_ctx->threadpool_ctx, FS_IMMEDIATE_SHUTDOWN);
+            ijk_threadpool_destroy(h->ijkio_app_ctx->threadpool_ctx, FL_IMMEDIATE_SHUTDOWN);
         }
 
         if (0 != strlen(h->ijkio_app_ctx->cache_file_path)) {
@@ -200,7 +200,7 @@ static void ijkio_manager_set_all_ctx_pause(IjkIOManagerContext *h) {
 
         if (url_ctx->prot->url_pause)
             url_ctx->prot->url_pause(url_ctx);
-        url_ctx->state = FSURL_PAUSED;
+        url_ctx->state = FLURL_PAUSED;
     }
 }
 
@@ -396,22 +396,22 @@ int ijkio_manager_io_open(IjkIOManagerContext *h, const char *url, int flags, Ij
     }
 
     IjkAVDictionaryEntry *t = NULL;
-    t = ijk_av_dict_get(*options, "cache_file_path", NULL, FS_AV_DICT_MATCH_CASE);
+    t = ijk_av_dict_get(*options, "cache_file_path", NULL, FL_AV_DICT_MATCH_CASE);
     if (t) {
         strcpy(h->ijkio_app_ctx->cache_file_path, t->value);
     }
 
-    t = ijk_av_dict_get(*options, "cache_map_path", NULL, FS_AV_DICT_MATCH_CASE);
+    t = ijk_av_dict_get(*options, "cache_map_path", NULL, FL_AV_DICT_MATCH_CASE);
     if (t) {
         strcpy(h->cache_map_path, t->value);
 
-        t = ijk_av_dict_get(*options, "auto_save_map", NULL, FS_AV_DICT_MATCH_CASE);
+        t = ijk_av_dict_get(*options, "auto_save_map", NULL, FL_AV_DICT_MATCH_CASE);
         if (t) {
             h->auto_save_map = (int)strtol(t->value, NULL, 10);
         }
 
         if (h->ijkio_app_ctx->cache_info_map && !ijk_map_size(h->ijkio_app_ctx->cache_info_map)) {
-            t = ijk_av_dict_get(*options, "parse_cache_map", NULL, FS_AV_DICT_MATCH_CASE);
+            t = ijk_av_dict_get(*options, "parse_cache_map", NULL, FL_AV_DICT_MATCH_CASE);
             if (t) {
                 parse_cache_map_file = (int)strtol(t->value, NULL, 10);
                 if (parse_cache_map_file) {
@@ -429,7 +429,7 @@ int ijkio_manager_io_open(IjkIOManagerContext *h, const char *url, int flags, Ij
         inner->ijkio_app_ctx = h->ijkio_app_ctx;
         if (h->ijk_ctx_map) {
             ijkio_manager_set_all_ctx_pause(h);
-            inner->state = FSURL_STARTED;
+            inner->state = FLURL_STARTED;
             ijk_map_put(h->ijk_ctx_map, (int64_t)(intptr_t)h->cur_ffmpeg_ctx, inner);
         }
         ret = inner->prot->url_open2(inner, url, flags, options);
@@ -460,14 +460,14 @@ int ijkio_manager_io_read(IjkIOManagerContext *h, unsigned char *buf, int size) 
 
     IjkURLContext *inner = ijk_map_get(h->ijk_ctx_map, (int64_t)(intptr_t)h->cur_ffmpeg_ctx);
     if (inner && inner->prot && inner->prot->url_read) {
-        if (inner->state == FSURL_PAUSED) {
+        if (inner->state == FLURL_PAUSED) {
             if (inner->prot->url_resume) {
                 ret = inner->prot->url_resume(inner);
                 if (ret != 0) {
                     return ret;
                 }
             }
-            inner->state = FSURL_STARTED;
+            inner->state = FLURL_STARTED;
         }
         ret = inner->prot->url_read(inner, buf, size);
     }
@@ -483,14 +483,14 @@ int64_t ijkio_manager_io_seek(IjkIOManagerContext *h, int64_t offset, int whence
 
     IjkURLContext *inner = ijk_map_get(h->ijk_ctx_map, (int64_t)(intptr_t)h->cur_ffmpeg_ctx);
     if (inner && inner->prot && inner->prot->url_seek) {
-        if (inner->state == FSURL_PAUSED) {
+        if (inner->state == FLURL_PAUSED) {
             if (inner->prot->url_resume) {
                 ret = (int64_t)inner->prot->url_resume(inner);
                 if (ret < 0) {
                     return ret;
                 }
             }
-            inner->state = FSURL_STARTED;
+            inner->state = FLURL_STARTED;
         }
         ret = inner->prot->url_seek(inner, offset, whence & ~AVSEEK_FORCE);
     }

@@ -3,27 +3,27 @@
  *
  * Copyright (c) 2024 debugly <qianlongxu@gmail.com>
  *
- * This file is part of FSPlayer.
+ * This file is part of FlexPlayer.
  *
- * FSPlayer is free software; you can redistribute it and/or
+ * FlexPlayer is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
  *
- * FSPlayer is distributed in the hope that it will be useful,
+ * FlexPlayer is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public
- * License along with FSPlayer; if not, write to the Free Software
+ * License along with FlexPlayer; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
 #import "ijksdl_gpu_metal.h"
 #import <MetalKit/MetalKit.h>
-#import "FSMetalFBO.h"
-#import "FSMetalSubtitlePipeline.h"
+#import "FLMetalFBO.h"
+#import "FLMetalSubtitlePipeline.h"
 #import "ijksdl_gpu.h"
 #include <libavutil/mem.h>
 #import "ijksdl_vout_metal.h"
@@ -39,12 +39,12 @@ typedef struct SDL_TextureOverlay_Opaque_Metal {
 
 typedef struct SDL_FBOOverlay_Opaque_Metal {
     SDL_TextureOverlay *texture;
-    FSMetalFBO* fbo;
+    FLMetalFBO* fbo;
     id<MTLCommandQueue>commandQueue;
     id<MTLRenderCommandEncoder> renderEncoder;
     id<MTLParallelRenderCommandEncoder> parallelRenderEncoder;
     id<MTLCommandBuffer> commandBuffer;
-    FSMetalSubtitlePipeline*subPipeline;
+    FLMetalSubtitlePipeline*subPipeline;
 } SDL_FBOOverlay_Opaque_Metal;
 
 static void* getTexture(SDL_TextureOverlay *overlay);
@@ -245,7 +245,7 @@ static SDL_FBOOverlay *createMetalFBO(id<MTLDevice> device, int w, int h)
         }
     }
     if (!opaque->fbo) {
-        opaque->fbo = [[FSMetalFBO alloc] init:device size:size];
+        opaque->fbo = [[FLMetalFBO alloc] init:device size:size];
     }
     opaque->commandQueue = [device newCommandQueue];
     overlay->opaque = (void *)opaque;
@@ -266,7 +266,7 @@ static void beginDraw_fbo(SDL_GPU *gpu, SDL_FBOOverlay *overlay, int ass)
         
     } else {
         if (!fop->subPipeline) {
-            FSMetalSubtitlePipeline *subPipeline = [[FSMetalSubtitlePipeline alloc] initWithDevice:gop->device inFormat:FSMetalSubtitleInFormatA8 outFormat:FSMetalSubtitleOutFormatDIRECT];
+            FLMetalSubtitlePipeline *subPipeline = [[FLMetalSubtitlePipeline alloc] initWithDevice:gop->device inFormat:FLMetalSubtitleInFormatA8 outFormat:FLMetalSubtitleOutFormatDIRECT];
             if ([subPipeline createRenderPipelineIfNeed]) {
                 fop->subPipeline = subPipeline;
             }
@@ -294,7 +294,7 @@ static void drawTexture_fbo(SDL_GPU *gpu, SDL_FBOOverlay *foverlay, SDL_TextureO
     
     SDL_FBOOverlay_Opaque_Metal *fop = foverlay->opaque;
     CGSize viewport = [fop->fbo size];
-    CGRect rect = FSSDL_make_metal_NDC(frame, toverlay->scale, viewport);
+    CGRect rect = FLSDL_make_metal_NDC(frame, toverlay->scale, viewport);
     [fop->subPipeline updateSubtitleVertexIfNeed:rect];
     id<MTLTexture>texture = (__bridge id<MTLTexture>)toverlay->getTexture(toverlay);
     [fop->subPipeline drawTexture:texture encoder:fop->renderEncoder colors:toverlay->palette];

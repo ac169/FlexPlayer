@@ -2,7 +2,7 @@
 """Static hardware-path safety regression, NOT a hardware/zero-copy execution test."""
 from pathlib import Path
 directory = Path(__file__).resolve().parent.parent
-source = (directory/'fs_gles_renderer.c').read_text() + (directory/'fs_gles_mediacodec.inc').read_text()
+source = (directory/'fl_gles_renderer.c').read_text() + (directory/'fl_gles_mediacodec.inc').read_text()
 assert 'samplerExternalOES' in source, 'missing real GLES external-texture shader'
 assert 'GL_OES_EGL_image_external :' in source and 'glBindAttribLocation' in source, 'missing ES3-context legacy OES shader fallback with fixed attribute location'
 assert 'GL_OES_EGL_image_external_essl3' in source, 'ESSL3 capability must be gated'

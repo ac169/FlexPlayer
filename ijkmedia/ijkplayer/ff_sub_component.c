@@ -3,20 +3,20 @@
  *
  * Copyright (c) 2022 debugly <qianlongxu@gmail.com>
  *
- * This file is part of FSPlayer.
+ * This file is part of FlexPlayer.
  *
- * FSPlayer is free software; you can redistribute it and/or
+ * FlexPlayer is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
  *
- * FSPlayer is distributed in the hope that it will be useful,
+ * FlexPlayer is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public
- * License along with FSPlayer; if not, write to the Free Software
+ * License along with FlexPlayer; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
@@ -42,7 +42,7 @@ typedef struct FFSubComponent{
     int video_width, video_height;
     int sub_width, sub_height;
     FFSubtitleBufferPacket sub_buffer_array;
-    FSSubtitlePreference sp;
+    FLSubtitlePreference sp;
     int sp_changed;
     double startTime;
     double previous_uploading;
@@ -685,7 +685,7 @@ int subComponent_open(FFSubComponent **cp, int stream_index, AVStream* stream, P
     com->retry_callback = callback;
     com->retry_opaque = opaque;
     com->st_idx = stream_index;
-    com->sp = fs_subtitle_default_preference();
+    com->sp = fl_subtitle_default_preference();
     com->previous_uploading = -1;
     com->pre_loading = -1;
     com->startTime = startTime;
@@ -741,13 +741,13 @@ int subComponent_get_stream(FFSubComponent *com)
     return -1;
 }
 
-void subComponent_update_preference(FFSubComponent *com, FSSubtitlePreference* sp)
+void subComponent_update_preference(FFSubComponent *com, FLSubtitlePreference* sp)
 {
     if (!com) {
         return;
     }
     
-    if (!FSSubtitlePreferenceIsEqual(&com->sp, sp)) {
+    if (!FLSubtitlePreferenceIsEqual(&com->sp, sp)) {
         com->sp = *sp;
         com->sp_changed = 1;
     }

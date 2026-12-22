@@ -71,13 +71,13 @@
  * one anonymous toplevel variant for this, to maintain the structure.
  */
 
-enum FS_KeyType {
+enum FL_KeyType {
     KEY_NONE,
     KEY_AES_128,
     KEY_SAMPLE_AES
 };
 
-struct fs_segment {
+struct fl_segment {
     int64_t previous_duration;
     int64_t start_time;
     int64_t duration;
@@ -85,15 +85,15 @@ struct fs_segment {
     int64_t size;
     char *url;
     char *key;
-    enum FS_KeyType key_type;
+    enum FL_KeyType key_type;
     uint8_t iv[16];
     /* associated Media Initialization Section, treated as a segment */
-    struct fs_segment *init_section;
+    struct fl_segment *init_section;
 };
 
-struct fs_rendition;
+struct fl_rendition;
 
-enum FS_PlaylistType {
+enum FL_PlaylistType {
     PLS_TYPE_UNSPECIFIED,
     PLS_TYPE_EVENT,
     PLS_TYPE_VOD
@@ -104,7 +104,7 @@ enum FS_PlaylistType {
  * it has an open AVIOContext too, and potentially an AVPacket
  * containing the next packet from this stream.
  */
-struct fs_playlist {
+struct fl_playlist {
     char url[MAX_URL_SIZE];
     FFIOContext pb;
     uint8_t* read_buffer;
@@ -124,13 +124,13 @@ struct fs_playlist {
     int n_main_streams;
 
     int finished;
-    enum FS_PlaylistType type;
+    enum FL_PlaylistType type;
     int64_t target_duration;
     int64_t start_seq_no;
     int time_offset_flag;
     int64_t start_time_offset;
     int n_segments;
-    struct fs_segment **segments;
+    struct fl_segment **segments;
     int needed;
     int broken;
     int64_t cur_seq_no;
@@ -140,7 +140,7 @@ struct fs_playlist {
     int64_t last_load_time;
 
     /* Currently active Media Initialization Section */
-    struct fs_segment *cur_init_section;
+    struct fl_segment *cur_init_section;
     uint8_t *init_sec_buf;
     unsigned int init_sec_buf_size;
     unsigned int init_sec_data_len;
@@ -172,12 +172,12 @@ struct fs_playlist {
      * with them, and variant main Media Playlists may have
      * multiple (playlist-less) renditions associated with them. */
     int n_renditions;
-    struct fs_rendition **renditions;
+    struct fl_rendition **renditions;
 
     /* Media Initialization Sections (EXT-X-MAP) associated with this
      * playlist, if any. */
     int n_init_sections;
-    struct fs_segment **init_sections;
+    struct fl_segment **init_sections;
 };
 
 /*
@@ -186,36 +186,36 @@ struct fs_playlist {
  * contained in the main Media Playlist of the variant (in which case
  * playlist is NULL).
  */
-struct fs_rendition {
+struct fl_rendition {
     enum AVMediaType type;
-    struct fs_playlist *playlist;
+    struct fl_playlist *playlist;
     char group_id[MAX_FIELD_LEN];
     char language[MAX_FIELD_LEN];
     char name[MAX_FIELD_LEN];
     int disposition;
 };
 
-struct fs_variant {
+struct fl_variant {
     int bandwidth;
 
     /* every variant contains at least the main Media Playlist in index 0 */
     int n_playlists;
-    struct fs_playlist **playlists;
+    struct fl_playlist **playlists;
 
     char audio_group[MAX_FIELD_LEN];
     char video_group[MAX_FIELD_LEN];
     char subtitles_group[MAX_FIELD_LEN];
 };
 
-typedef struct FS_HLSContext {
+typedef struct FL_HLSContext {
     AVClass *class;
     AVFormatContext *ctx;
     int n_variants;
-    struct fs_variant **variants;
+    struct fl_variant **variants;
     int n_playlists;
-    struct fs_playlist **playlists;
+    struct fl_playlist **playlists;
     int n_renditions;
-    struct fs_rendition **renditions;
+    struct fl_rendition **renditions;
 
     int64_t cur_seq_no;
     int m3u8_hold_counters;
@@ -238,9 +238,9 @@ typedef struct FS_HLSContext {
     AVIOContext *playlist_pb;
     HLSCryptoContext  crypto_ctx;
     char *seg_inherit_opts;
-} FS_HLSContext;
+} FL_HLSContext;
 
-static void free_segment_dynarray(struct fs_segment **segments, int n_segments)
+static void free_segment_dynarray(struct fl_segment **segments, int n_segments)
 {
     int i;
     for (i = 0; i < n_segments; i++) {
@@ -250,14 +250,14 @@ static void free_segment_dynarray(struct fs_segment **segments, int n_segments)
     }
 }
 
-static void free_segment_list(struct fs_playlist *pls)
+static void free_segment_list(struct fl_playlist *pls)
 {
     free_segment_dynarray(pls->segments, pls->n_segments);
     av_freep(&pls->segments);
     pls->n_segments = 0;
 }
 
-static void free_init_section_list(struct fs_playlist *pls)
+static void free_init_section_list(struct fl_playlist *pls)
 {
     int i;
     for (i = 0; i < pls->n_init_sections; i++) {
@@ -269,11 +269,11 @@ static void free_init_section_list(struct fs_playlist *pls)
     pls->n_init_sections = 0;
 }
 
-static void free_playlist_list(FS_HLSContext *c)
+static void free_playlist_list(FL_HLSContext *c)
 {
     int i;
     for (i = 0; i < c->n_playlists; i++) {
-        struct fs_playlist *pls = c->playlists[i];
+        struct fl_playlist *pls = c->playlists[i];
         free_segment_list(pls);
         free_init_section_list(pls);
         av_freep(&pls->main_streams);
@@ -298,11 +298,11 @@ static void free_playlist_list(FS_HLSContext *c)
     c->n_playlists = 0;
 }
 
-static void free_variant_list(FS_HLSContext *c)
+static void free_variant_list(FL_HLSContext *c)
 {
     int i;
     for (i = 0; i < c->n_variants; i++) {
-        struct fs_variant *var = c->variants[i];
+        struct fl_variant *var = c->variants[i];
         av_freep(&var->playlists);
         av_free(var);
     }
@@ -310,7 +310,7 @@ static void free_variant_list(FS_HLSContext *c)
     c->n_variants = 0;
 }
 
-static void free_rendition_list(FS_HLSContext *c)
+static void free_rendition_list(FL_HLSContext *c)
 {
     int i;
     for (i = 0; i < c->n_renditions; i++)
@@ -319,10 +319,10 @@ static void free_rendition_list(FS_HLSContext *c)
     c->n_renditions = 0;
 }
 
-static struct fs_playlist *new_playlist(FS_HLSContext *c, const char *url,
+static struct fl_playlist *new_playlist(FL_HLSContext *c, const char *url,
                                      const char *base)
 {
-    struct fs_playlist *pls = av_mallocz(sizeof(struct fs_playlist));
+    struct fl_playlist *pls = av_mallocz(sizeof(struct fl_playlist));
     if (!pls)
         return NULL;
     pls->pkt = av_packet_alloc();
@@ -353,17 +353,17 @@ struct variant_info {
     char subtitles[MAX_FIELD_LEN];
 };
 
-static struct fs_variant *new_variant(FS_HLSContext *c, struct variant_info *info,
+static struct fl_variant *new_variant(FL_HLSContext *c, struct variant_info *info,
                                    const char *url, const char *base)
 {
-    struct fs_variant *var;
-    struct fs_playlist *pls;
+    struct fl_variant *var;
+    struct fl_playlist *pls;
 
     pls = new_playlist(c, url, base);
     if (!pls)
         return NULL;
 
-    var = av_mallocz(sizeof(struct fs_variant));
+    var = av_mallocz(sizeof(struct fl_variant));
     if (!var)
         return NULL;
 
@@ -423,11 +423,11 @@ struct init_section_info {
     char byterange[32];
 };
 
-static struct fs_segment *new_init_section(struct fs_playlist *pls,
+static struct fl_segment *new_init_section(struct fl_playlist *pls,
                                         struct init_section_info *info,
                                         const char *url_base)
 {
-    struct fs_segment *sec;
+    struct fl_segment *sec;
     char tmp_str[MAX_URL_SIZE], *ptr = tmp_str;
 
     if (!info->uri[0])
@@ -491,10 +491,10 @@ struct rendition_info {
     char characteristics[MAX_CHARACTERISTICS_LEN];
 };
 
-static struct fs_rendition *new_rendition(FS_HLSContext *c, struct rendition_info *info,
+static struct fl_rendition *new_rendition(FL_HLSContext *c, struct rendition_info *info,
                                       const char *url_base)
 {
-    struct fs_rendition *rend;
+    struct fl_rendition *rend;
     enum AVMediaType type = AVMEDIA_TYPE_UNKNOWN;
     char *characteristic;
     char *chr_ptr;
@@ -529,7 +529,7 @@ static struct fs_rendition *new_rendition(FS_HLSContext *c, struct rendition_inf
             return NULL;
         }
 
-    rend = av_mallocz(sizeof(struct fs_rendition));
+    rend = av_mallocz(sizeof(struct fl_rendition));
     if (!rend)
         return NULL;
 
@@ -624,7 +624,7 @@ static void handle_rendition_args(struct rendition_info *info, const char *key,
  * allocated the variant and playlist already)
  * *pls == NULL  => Master Playlist or parentless Media Playlist
  * *pls != NULL => parented Media Playlist, playlist+variant allocated */
-static int ensure_playlist(FS_HLSContext *c, struct fs_playlist **pls, const char *url)
+static int ensure_playlist(FL_HLSContext *c, struct fl_playlist **pls, const char *url)
 {
     if (*pls)
         return 0;
@@ -655,7 +655,7 @@ static int open_url_keepalive(AVFormatContext *s, AVIOContext **pb,
 static int open_url(AVFormatContext *s, AVIOContext **pb, const char *url,
                     AVDictionary **opts, AVDictionary *opts2, int *is_http_out)
 {
-    FS_HLSContext *c = s->priv_data;
+    FL_HLSContext *c = s->priv_data;
     AVDictionary *tmp = NULL;
     const char *proto_name = NULL;
     int ret;
@@ -739,9 +739,9 @@ static int open_url(AVFormatContext *s, AVIOContext **pb, const char *url,
     return ret;
 }
 
-static int test_segment(AVFormatContext *s, const AVInputFormat *in_fmt, struct fs_playlist *pls, struct fs_segment *seg)
+static int test_segment(AVFormatContext *s, const AVInputFormat *in_fmt, struct fl_playlist *pls, struct fl_segment *seg)
 {
-    FS_HLSContext *c = s->priv_data;
+    FL_HLSContext *c = s->priv_data;
     int matchA = 3;
     int matchF = 0;
 
@@ -783,14 +783,14 @@ static int test_segment(AVFormatContext *s, const AVInputFormat *in_fmt, struct 
     return 0;
 }
 
-static int parse_playlist(FS_HLSContext *c, const char *url,
-                          struct fs_playlist *pls, AVIOContext *in)
+static int parse_playlist(FL_HLSContext *c, const char *url,
+                          struct fl_playlist *pls, AVIOContext *in)
 {
     int64_t previous_duration1 = 0, previous_duration = 0, total_duration = 0;
 
     int ret = 0, is_segment = 0, is_variant = 0;
     int64_t duration = 0;
-    enum FS_KeyType key_type = KEY_NONE;
+    enum FL_KeyType key_type = KEY_NONE;
     uint8_t iv[16] = "";
     int has_iv = 0;
     char key[MAX_URL_SIZE] = "";
@@ -802,9 +802,9 @@ static int parse_playlist(FS_HLSContext *c, const char *url,
     uint8_t *new_url = NULL;
     struct variant_info variant_info;
     char tmp_str[MAX_URL_SIZE];
-    struct fs_segment *cur_init_section = NULL;
+    struct fl_segment *cur_init_section = NULL;
     int is_http = av_strstart(url, "http", NULL);
-    struct fs_segment **prev_segments = NULL;
+    struct fl_segment **prev_segments = NULL;
     int prev_n_segments = 0;
     int64_t prev_start_seq_no = -1;
 
@@ -1000,11 +1000,11 @@ static int parse_playlist(FS_HLSContext *c, const char *url,
                 is_variant = 0;
             }
             if (is_segment) {
-                struct fs_segment *seg;
+                struct fl_segment *seg;
                 ret = ensure_playlist(c, &pls, url);
                 if (ret < 0)
                     goto fail;
-                seg = av_malloc(sizeof(struct fs_segment));
+                seg = av_malloc(sizeof(struct fl_segment));
                 if (!seg) {
                     ret = AVERROR(ENOMEM);
                     goto fail;
@@ -1121,7 +1121,7 @@ fail:
     return ret;
 }
 
-static struct fs_segment *current_segment(struct fs_playlist *pls)
+static struct fl_segment *current_segment(struct fl_playlist *pls)
 {
     int64_t n = pls->cur_seq_no - pls->start_seq_no;
     if (n >= pls->n_segments)
@@ -1129,7 +1129,7 @@ static struct fs_segment *current_segment(struct fs_playlist *pls)
     return pls->segments[n];
 }
 
-static struct fs_segment *next_segment(struct fs_playlist *pls)
+static struct fl_segment *next_segment(struct fl_playlist *pls)
 {
     int64_t n = pls->cur_seq_no - pls->start_seq_no + 1;
     if (n >= pls->n_segments)
@@ -1137,7 +1137,7 @@ static struct fs_segment *next_segment(struct fs_playlist *pls)
     return pls->segments[n];
 }
 
-static int read_from_url(struct fs_playlist *pls, struct fs_segment *seg,
+static int read_from_url(struct fl_playlist *pls, struct fl_segment *seg,
                          uint8_t *buf, int buf_size)
 {
     int ret;
@@ -1183,7 +1183,7 @@ static void parse_id3(AVFormatContext *s, AVIOContext *pb,
 }
 
 /* Check if the ID3 metadata contents have changed */
-static int id3_has_changed_values(struct fs_playlist *pls, AVDictionary *metadata,
+static int id3_has_changed_values(struct fl_playlist *pls, AVDictionary *metadata,
                                   ID3v2ExtraMetaAPIC *apic)
 {
     const AVDictionaryEntry *entry = NULL;
@@ -1216,7 +1216,7 @@ static int id3_has_changed_values(struct fs_playlist *pls, AVDictionary *metadat
 }
 
 /* Parse ID3 data and handle the found data */
-static void handle_id3(AVIOContext *pb, struct fs_playlist *pls)
+static void handle_id3(AVIOContext *pb, struct fl_playlist *pls)
 {
     AVDictionary *metadata = NULL;
     ID3v2ExtraMetaAPIC *apic = NULL;
@@ -1258,7 +1258,7 @@ static void handle_id3(AVIOContext *pb, struct fs_playlist *pls)
         ff_id3v2_free_extra_meta(&extra_meta);
 }
 
-static void intercept_id3(struct fs_playlist *pls, uint8_t *buf,
+static void intercept_id3(struct fl_playlist *pls, uint8_t *buf,
                          int buf_size, int *len)
 {
     /* intercept id3 tags, we do not want to pass them to the raw
@@ -1266,7 +1266,7 @@ static void intercept_id3(struct fs_playlist *pls, uint8_t *buf,
     int bytes;
     int id3_buf_pos = 0;
     int fill_buf = 0;
-    struct fs_segment *seg = current_segment(pls);
+    struct fl_segment *seg = current_segment(pls);
 
     /* gather all the id3 tags */
     while (1) {
@@ -1358,7 +1358,7 @@ static void intercept_id3(struct fs_playlist *pls, uint8_t *buf,
         pls->is_id3_timestamped = (pls->id3_mpegts_timestamp != AV_NOPTS_VALUE);
 }
 
-static int open_input(FS_HLSContext *c, struct fs_playlist *pls, struct fs_segment *seg, AVIOContext **in)
+static int open_input(FL_HLSContext *c, struct fl_playlist *pls, struct fl_segment *seg, AVIOContext **in)
 {
     AVDictionary *opts = NULL;
     int ret;
@@ -1441,10 +1441,10 @@ cleanup:
     return ret;
 }
 
-static int update_init_section(struct fs_playlist *pls, struct fs_segment *seg)
+static int update_init_section(struct fl_playlist *pls, struct fl_segment *seg)
 {
     static const int max_init_section_size = 1024*1024;
-    FS_HLSContext *c = pls->parent->priv_data;
+    FL_HLSContext *c = pls->parent->priv_data;
     int64_t sec_size;
     int64_t urlsize;
     int ret;
@@ -1498,14 +1498,14 @@ static int update_init_section(struct fs_playlist *pls, struct fs_segment *seg)
     return 0;
 }
 
-static int64_t default_reload_interval(struct fs_playlist *pls)
+static int64_t default_reload_interval(struct fl_playlist *pls)
 {
     return pls->n_segments > 0 ?
                           pls->segments[pls->n_segments - 1]->duration :
                           pls->target_duration;
 }
 
-static int playlist_needed(struct fs_playlist *pls)
+static int playlist_needed(struct fl_playlist *pls)
 {
     AVFormatContext *s = pls->parent;
     int i, j;
@@ -1553,13 +1553,13 @@ static int playlist_needed(struct fs_playlist *pls)
 
 static int read_data(void *opaque, uint8_t *buf, int buf_size)
 {
-    struct fs_playlist *v = opaque;
-    FS_HLSContext *c = v->parent->priv_data;
+    struct fl_playlist *v = opaque;
+    FL_HLSContext *c = v->parent->priv_data;
     int ret;
     int just_opened = 0;
     int reload_count = 0;
     int segment_retries = 0;
-    struct fs_segment *seg;
+    struct fl_segment *seg;
 
 restart:
     if (!v->needed)
@@ -1721,13 +1721,13 @@ reload:
     goto restart;
 }
 
-static void add_renditions_to_variant(FS_HLSContext *c, struct fs_variant *var,
+static void add_renditions_to_variant(FL_HLSContext *c, struct fl_variant *var,
                                       enum AVMediaType type, const char *group_id)
 {
     int i;
 
     for (i = 0; i < c->n_renditions; i++) {
-        struct fs_rendition *rend = c->renditions[i];
+        struct fl_rendition *rend = c->renditions[i];
 
         if (rend->type == type && !strcmp(rend->group_id, group_id)) {
 
@@ -1745,7 +1745,7 @@ static void add_renditions_to_variant(FS_HLSContext *c, struct fs_variant *var,
     }
 }
 
-static void add_metadata_from_renditions(AVFormatContext *s, struct fs_playlist *pls,
+static void add_metadata_from_renditions(AVFormatContext *s, struct fl_playlist *pls,
                                          enum AVMediaType type)
 {
     int rend_idx = 0;
@@ -1758,7 +1758,7 @@ static void add_metadata_from_renditions(AVFormatContext *s, struct fs_playlist 
             continue;
 
         for (; rend_idx < pls->n_renditions; rend_idx++) {
-            struct fs_rendition *rend = pls->renditions[rend_idx];
+            struct fl_rendition *rend = pls->renditions[rend_idx];
 
             if (rend->type != type)
                 continue;
@@ -1777,7 +1777,7 @@ static void add_metadata_from_renditions(AVFormatContext *s, struct fs_playlist 
 
 /* if timestamp was in valid range: returns 1 and sets seq_no
  * if not: returns 0 and sets seq_no to closest segment */
-static int find_timestamp_in_playlist(FS_HLSContext *c, struct fs_playlist *pls,
+static int find_timestamp_in_playlist(FL_HLSContext *c, struct fl_playlist *pls,
                                       int64_t timestamp, int64_t *seq_no,
                                       int64_t *seg_start_ts)
 {
@@ -1810,7 +1810,7 @@ static int find_timestamp_in_playlist(FS_HLSContext *c, struct fs_playlist *pls,
     return 0;
 }
 
-static int64_t select_cur_seq_no(FS_HLSContext *c, struct fs_playlist *pls)
+static int64_t select_cur_seq_no(FL_HLSContext *c, struct fl_playlist *pls)
 {
     int64_t seq_no;
 
@@ -1895,14 +1895,14 @@ static int nested_io_open(AVFormatContext *s, AVIOContext **pb, const char *url,
     return AVERROR(EPERM);
 }
 
-static void add_stream_to_programs(AVFormatContext *s, struct fs_playlist *pls, AVStream *stream)
+static void add_stream_to_programs(AVFormatContext *s, struct fl_playlist *pls, AVStream *stream)
 {
-    FS_HLSContext *c = s->priv_data;
+    FL_HLSContext *c = s->priv_data;
     int i, j;
     int bandwidth = -1;
 
     for (i = 0; i < c->n_variants; i++) {
-        struct fs_variant *v = c->variants[i];
+        struct fl_variant *v = c->variants[i];
 
         for (j = 0; j < v->n_playlists; j++) {
             if (v->playlists[j] != pls)
@@ -1921,7 +1921,7 @@ static void add_stream_to_programs(AVFormatContext *s, struct fs_playlist *pls, 
         av_dict_set_int(&stream->metadata, "variant_bitrate", bandwidth, 0);
 }
 
-static int set_stream_info_from_input_stream(AVStream *st, struct fs_playlist *pls, AVStream *ist)
+static int set_stream_info_from_input_stream(AVStream *st, struct fl_playlist *pls, AVStream *ist)
 {
     int err;
 
@@ -1945,7 +1945,7 @@ static int set_stream_info_from_input_stream(AVStream *st, struct fs_playlist *p
 }
 
 /* add new subdemuxer streams to our context, if any */
-static int update_streams_from_subdemuxer(AVFormatContext *s, struct fs_playlist *pls)
+static int update_streams_from_subdemuxer(AVFormatContext *s, struct fl_playlist *pls)
 {
     int err;
 
@@ -1972,12 +1972,12 @@ static int update_streams_from_subdemuxer(AVFormatContext *s, struct fs_playlist
 
 static void update_noheader_flag(AVFormatContext *s)
 {
-    FS_HLSContext *c = s->priv_data;
+    FL_HLSContext *c = s->priv_data;
     int flag_needed = 0;
     int i;
 
     for (i = 0; i < c->n_playlists; i++) {
-        struct fs_playlist *pls = c->playlists[i];
+        struct fl_playlist *pls = c->playlists[i];
 
         if (pls->has_noheader_flag) {
             flag_needed = 1;
@@ -1993,7 +1993,7 @@ static void update_noheader_flag(AVFormatContext *s)
 
 static int hls_close(AVFormatContext *s)
 {
-    FS_HLSContext *c = s->priv_data;
+    FL_HLSContext *c = s->priv_data;
 
     free_playlist_list(c);
     free_variant_list(c);
@@ -2035,7 +2035,7 @@ static int copy_hls_headers_for_http(AVDictionary **dst, const AVDictionary *src
 
 static int hls_read_header2(AVFormatContext *s, AVDictionary **a_options)
 {
-    FS_HLSContext *c = s->priv_data;
+    FL_HLSContext *c = s->priv_data;
     int ret = 0, i;
     int64_t highest_cur_seq_no = 0;
 
@@ -2076,7 +2076,7 @@ static int hls_read_header2(AVFormatContext *s, AVDictionary **a_options)
      * parse each individual playlist. */
     if (c->n_playlists > 1 || c->playlists[0]->n_segments == 0) {
         for (i = 0; i < c->n_playlists; i++) {
-            struct fs_playlist *pls = c->playlists[i];
+            struct fl_playlist *pls = c->playlists[i];
             pls->m3u8_hold_counters = 0;
             if ((ret = parse_playlist(c, pls->url, pls, NULL)) < 0) {
                 av_log(s, AV_LOG_WARNING, "parse_playlist error %s [%s]\n", av_err2str(ret), pls->url);
@@ -2106,7 +2106,7 @@ static int hls_read_header2(AVFormatContext *s, AVDictionary **a_options)
 
     /* Associate renditions with variants */
     for (i = 0; i < c->n_variants; i++) {
-        struct fs_variant *var = c->variants[i];
+        struct fl_variant *var = c->variants[i];
 
         if (var->audio_group[0])
             add_renditions_to_variant(c, var, AVMEDIA_TYPE_AUDIO, var->audio_group);
@@ -2118,7 +2118,7 @@ static int hls_read_header2(AVFormatContext *s, AVDictionary **a_options)
 
     /* Create a program for each variant */
     for (i = 0; i < c->n_variants; i++) {
-        struct fs_variant *v = c->variants[i];
+        struct fl_variant *v = c->variants[i];
         AVProgram *program;
 
         program = av_new_program(s, i);
@@ -2129,7 +2129,7 @@ static int hls_read_header2(AVFormatContext *s, AVDictionary **a_options)
 
     /* Select the starting segments */
     for (i = 0; i < c->n_playlists; i++) {
-        struct fs_playlist *pls = c->playlists[i];
+        struct fl_playlist *pls = c->playlists[i];
 
         if (pls->n_segments == 0)
             continue;
@@ -2140,11 +2140,11 @@ static int hls_read_header2(AVFormatContext *s, AVDictionary **a_options)
 
     /* Open the demuxer for each playlist */
     for (i = 0; i < c->n_playlists; i++) {
-        struct fs_playlist *pls = c->playlists[i];
+        struct fl_playlist *pls = c->playlists[i];
         const AVInputFormat *in_fmt = NULL;
         char *url;
         AVDictionary *options = NULL;
-        struct fs_segment *seg = NULL;
+        struct fl_segment *seg = NULL;
 
         if (!(pls->ctx = avformat_alloc_context()))
             return AVERROR(ENOMEM);
@@ -2333,13 +2333,13 @@ static int hls_read_header2(AVFormatContext *s, AVDictionary **a_options)
 
 static int recheck_discard_flags(AVFormatContext *s, int first)
 {
-    FS_HLSContext *c = s->priv_data;
+    FL_HLSContext *c = s->priv_data;
     int i, changed = 0;
     int cur_needed;
 
     /* Check if any new streams are needed */
     for (i = 0; i < c->n_playlists; i++) {
-        struct fs_playlist *pls = c->playlists[i];
+        struct fl_playlist *pls = c->playlists[i];
 
         cur_needed = playlist_needed(c->playlists[i]);
 
@@ -2371,7 +2371,7 @@ static int recheck_discard_flags(AVFormatContext *s, int first)
     return changed;
 }
 
-static void fill_timing_for_id3_timestamped_stream(struct fs_playlist *pls)
+static void fill_timing_for_id3_timestamped_stream(struct fl_playlist *pls)
 {
     if (pls->id3_offset >= 0) {
         pls->pkt->dts = pls->id3_mpegts_timestamp +
@@ -2396,7 +2396,7 @@ static void fill_timing_for_id3_timestamped_stream(struct fs_playlist *pls)
     pls->pkt->pts = AV_NOPTS_VALUE;
 }
 
-static AVRational get_timebase(struct fs_playlist *pls)
+static AVRational get_timebase(struct fl_playlist *pls)
 {
     if (pls->is_id3_timestamped)
         return MPEG_TIME_BASE_Q;
@@ -2404,8 +2404,8 @@ static AVRational get_timebase(struct fs_playlist *pls)
     return pls->ctx->streams[pls->pkt->stream_index]->time_base;
 }
 
-static int compare_ts_with_wrapdetect(int64_t ts_a, struct fs_playlist *pls_a,
-                                      int64_t ts_b, struct fs_playlist *pls_b)
+static int compare_ts_with_wrapdetect(int64_t ts_a, struct fl_playlist *pls_a,
+                                      int64_t ts_b, struct fl_playlist *pls_b)
 {
     int64_t scaled_ts_a = av_rescale_q(ts_a, get_timebase(pls_a), MPEG_TIME_BASE_Q);
     int64_t scaled_ts_b = av_rescale_q(ts_b, get_timebase(pls_b), MPEG_TIME_BASE_Q);
@@ -2415,14 +2415,14 @@ static int compare_ts_with_wrapdetect(int64_t ts_a, struct fs_playlist *pls_a,
 
 static int hls_read_packet(AVFormatContext *s, AVPacket *pkt)
 {
-    FS_HLSContext *c = s->priv_data;
+    FL_HLSContext *c = s->priv_data;
     int ret, i, minplaylist = -1;
 
     recheck_discard_flags(s, c->first_packet);
     c->first_packet = 0;
 
     for (i = 0; i < c->n_playlists; i++) {
-        struct fs_playlist *pls = c->playlists[i];
+        struct fl_playlist *pls = c->playlists[i];
         /* Make sure we've got one buffered packet from each open playlist
          * stream */
         if (pls->needed && !pls->pkt->data) {
@@ -2430,7 +2430,7 @@ static int hls_read_packet(AVFormatContext *s, AVPacket *pkt)
                 int64_t pkt_ts = AV_NOPTS_VALUE;
                 int64_t ts_diff;
                 AVRational tb;
-                struct fs_segment *seg = NULL;
+                struct fl_segment *seg = NULL;
                 ret = av_read_frame(pls->ctx, pls->pkt);
                 if (ret < 0) {
                     if (!avio_feof(&pls->pb.pub) && ret != AVERROR_EOF)
@@ -2446,7 +2446,7 @@ static int hls_read_packet(AVFormatContext *s, AVPacket *pkt)
                         if (pls->finished) {
                             int seq_no = (int)(pls->cur_seq_no - pls->start_seq_no);
                             if (seq_no < pls->n_segments && s->streams[pkt->stream_index]) {
-                                struct fs_segment *seg = pls->segments[seq_no];
+                                struct fl_segment *seg = pls->segments[seq_no];
                                 if (seg->previous_duration > 0) {
                                     int64_t pred = av_rescale_q(seg->previous_duration,
                                                             AV_TIME_BASE_Q,
@@ -2511,7 +2511,7 @@ static int hls_read_packet(AVFormatContext *s, AVPacket *pkt)
         }
         /* Check if this stream has the packet with the lowest dts */
         if (pls->pkt->data) {
-            struct fs_playlist *minpls = minplaylist < 0 ?
+            struct fl_playlist *minpls = minplaylist < 0 ?
                                      NULL : c->playlists[minplaylist];
             if (minplaylist < 0) {
                 minplaylist = i;
@@ -2528,7 +2528,7 @@ static int hls_read_packet(AVFormatContext *s, AVPacket *pkt)
 
     /* If we got a packet, return it */
     if (minplaylist >= 0) {
-        struct fs_playlist *pls = c->playlists[minplaylist];
+        struct fl_playlist *pls = c->playlists[minplaylist];
         AVStream *ist;
         AVStream *st;
 
@@ -2590,8 +2590,8 @@ static int hls_read_packet(AVFormatContext *s, AVPacket *pkt)
 static int hls_read_seek(AVFormatContext *s, int stream_index,
                                int64_t timestamp, int flags)
 {
-    FS_HLSContext *c = s->priv_data;
-    struct fs_playlist *seek_pls = NULL;
+    FL_HLSContext *c = s->priv_data;
+    struct fl_playlist *seek_pls = NULL;
     int i, j;
     int stream_subdemuxer_index = 0;
     int64_t first_timestamp, seek_timestamp, duration;
@@ -2615,7 +2615,7 @@ static int hls_read_seek(AVFormatContext *s, int stream_index,
 
     /* find the playlist with the specified stream */
     for (i = 0; i < c->n_playlists; i++) {
-        struct fs_playlist *pls = c->playlists[i];
+        struct fl_playlist *pls = c->playlists[i];
         for (j = 0; j < pls->n_main_streams; j++) {
             if (pls->main_streams[j] == s->streams[stream_index]) {
                 seek_pls = pls;
@@ -2642,7 +2642,7 @@ static int hls_read_seek(AVFormatContext *s, int stream_index,
 
     for (i = 0; i < c->n_playlists; i++) {
         /* Reset reading */
-        struct fs_playlist *pls = c->playlists[i];
+        struct fl_playlist *pls = c->playlists[i];
         AVIOContext *const pb = &pls->pb.pub;
         ff_format_io_close(pls->parent, &pls->input);
         pls->input_read_done = 0;
@@ -2715,9 +2715,9 @@ static int hls_probe(const AVProbeData *p)
     return 0;
 }
 
-#define OFFSET(x) offsetof(FS_HLSContext, x)
+#define OFFSET(x) offsetof(FL_HLSContext, x)
 #define FLAGS AV_OPT_FLAG_DECODING_PARAM
-static const AVOption fs_hls_options[] = {
+static const AVOption fl_hls_options[] = {
     {"live_start_index", "segment index to start live streams at (negative values are from the end)",
         OFFSET(live_start_index), AV_OPT_TYPE_INT, {.i64 = -3}, INT_MIN, INT_MAX, FLAGS},
     {"prefer_x_start", "prefer to use #EXT-X-START if it's in playlist instead of live_start_index",
@@ -2759,10 +2759,10 @@ static const AVOption fs_hls_options[] = {
     {NULL}
 };
 
-static const AVClass fs_hls_class = {
+static const AVClass fl_hls_class = {
     .class_name = "hls demuxer",
     .item_name  = av_default_item_name,
-    .option     = fs_hls_options,
+    .option     = fl_hls_options,
     .version    = LIBAVUTIL_VERSION_INT,
 };
 
@@ -2770,11 +2770,11 @@ static const AVClass fs_hls_class = {
 
 #if IS_FFMPEG_7
 const FFInputFormat ijkff_ijkplaceholder1_demuxer = {
-    .p.name         = "fs_hls",
-    .p.long_name    = NULL_IF_CONFIG_SMALL("FSPlayer HLS"),
-    .p.priv_class   = &fs_hls_class,
+    .p.name         = "fl_hls",
+    .p.long_name    = NULL_IF_CONFIG_SMALL("FlexPlayer HLS"),
+    .p.priv_class   = &fl_hls_class,
     .p.flags        = AVFMT_NOGENSEARCH | AVFMT_TS_DISCONT | AVFMT_NO_BYTE_SEEK,
-    .priv_data_size = sizeof(FS_HLSContext),
+    .priv_data_size = sizeof(FL_HLSContext),
     .flags_internal = FF_INFMT_FLAG_INIT_CLEANUP,
     .read_probe     = hls_probe,
     .read_header2   = hls_read_header2,
@@ -2786,10 +2786,10 @@ const FFInputFormat ijkff_ijkplaceholder1_demuxer = {
 #elif IS_FFMPEG_6
 
 const AVInputFormat ijkff_ijkplaceholder1_demuxer = {
-    .name           = "fs_hls",
-    .long_name      = NULL_IF_CONFIG_SMALL("FSPlayer HLS"),
-    .priv_class     = &fs_hls_class,
-    .priv_data_size = sizeof(FS_HLSContext),
+    .name           = "fl_hls",
+    .long_name      = NULL_IF_CONFIG_SMALL("FlexPlayer HLS"),
+    .priv_class     = &fl_hls_class,
+    .priv_data_size = sizeof(FL_HLSContext),
     .flags          = AVFMT_NOGENSEARCH | AVFMT_TS_DISCONT | AVFMT_NO_BYTE_SEEK,
     .flags_internal = FF_FMT_INIT_CLEANUP,
     .read_probe     = hls_probe,

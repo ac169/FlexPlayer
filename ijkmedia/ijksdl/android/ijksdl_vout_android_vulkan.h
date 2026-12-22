@@ -4,20 +4,20 @@
  *
  * Copyright (c) 2019 debugly <qianlongxu@gmail.com>
  *
- * This file is part of FSPlayer.
+ * This file is part of FlexPlayer.
  *
- * FSPlayer is free software; you can redistribute it and/or
+ * FlexPlayer is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
  *
- * FSPlayer is distributed in the hope that it will be useful,
+ * FlexPlayer is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public
- * License along with FSPlayer; if not, write to the Free Software
+ * License along with FlexPlayer; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
@@ -40,7 +40,7 @@
  */
 
 /* Auto: Vulkan on API 24+, ES3 on API 23 / unavailable Vulkan loader.
- * debug.fsplayer.renderer=gles3|vulkan overrides selection for diagnostics. */
+ * debug.flexplayer.renderer=gles3|vulkan overrides selection for diagnostics. */
 enum {
     SDL_ANDROID_RENDERER_AUTO = 0,
     SDL_ANDROID_RENDERER_OPENGL3 = 1,
@@ -85,14 +85,14 @@ SDL_GPU *SDL_VoutAndroid_GetGPU(SDL_Vout *vout);
 
 /*
  * 设置画面缩放模式：0 等比完整显示（默认）1 等比铺满 2 非等比拉伸，
- * 取值见 vulkan/fs_vulkan_renderer.h 的 FSScalingMode（对齐 iOS 的 FSScalingMode）。
+ * 取值见 vulkan/fl_vulkan_renderer.h 的 FLScalingMode（对齐 iOS 的 FLScalingMode）。
  * 播放中随时可调用，下一帧生效。
  */
 void SDL_VoutAndroid_SetScalingMode(SDL_Vout *vout, int mode);
 
 /*
  * 设置画面手动三轴旋转（度），语义对齐 iOS 的 xRotateDegrees/yRotateDegrees/
- * zRotateDegrees（FSVideoRenderingProtocol.h）：三轴都是 0 时与原行为完全一致。
+ * zRotateDegrees（FLVideoRenderingProtocol.h）：三轴都是 0 时与原行为完全一致。
  * 播放中随时可调用，下一帧生效。
  */
 void SDL_VoutAndroid_SetRotateDegrees(SDL_Vout *vout, float x, float y, float z);
@@ -125,7 +125,7 @@ int  SDL_VoutAndroid_IsHDRContent(SDL_Vout *vout);
 
 /*
  * 取一张快照：在渲染线程上把当前帧重画到离屏图像再回读。
- * type 见 vulkan/fs_vulkan_renderer.h 的 FSSnapshotType（对齐 iOS 的 FSSnapshotType）。
+ * type 见 vulkan/fl_vulkan_renderer.h 的 FLSnapshotType（对齐 iOS 的 FLSnapshotType）。
  * 成功返回 0，*out_pixels 是 malloc 出来的 RGBA8888（宽*高*4，行紧凑），调用方 free。
  * 会阻塞等待渲染线程，最长约 5 秒。
  */

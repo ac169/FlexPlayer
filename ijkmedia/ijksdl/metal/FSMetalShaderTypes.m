@@ -1,12 +1,12 @@
 //
-//  FSMetalPixelTypes.h
+//  FLMetalPixelTypes.h
 //  FFmpegTutorial-macOS
 //
 //  Created by debugly on 2022/11/23.
 //  Copyright © 2022 debugly's Awesome FFmpeg Tutorial. All rights reserved.
 //
 
-#import "FSMetalShaderTypes.h"
+#import "FLMetalShaderTypes.h"
 #import <CoreVideo/CVPixelBuffer.h>
 #import <Metal/MTLPixelFormat.h>
 
@@ -137,11 +137,11 @@ mp_format * mp_get_metal_format(uint32_t cvpixfmt)
 }
 
 //https://developer.apple.com/library/archive/samplecode/AVBasicVideoOutput/Listings/AVBasicVideoOutput_APLEAGLView_m.html
-FSConvertMatrix ijk_metal_create_color_matrix(FSYUV2RGBColorMatrixType matrixType, int fullRange)
+FLConvertMatrix ijk_metal_create_color_matrix(FLYUV2RGBColorMatrixType matrixType, int fullRange)
 {
-    FSConvertMatrix matrix = {0.0};
+    FLConvertMatrix matrix = {0.0};
     switch (matrixType) {
-        case FSYUV2RGBColorMatrixBT601:
+        case FLYUV2RGBColorMatrixBT601:
         {
             matrix.colorMatrix = (matrix_float3x3){
                 (simd_float3){1.164,  1.164, 1.164},
@@ -150,7 +150,7 @@ FSConvertMatrix ijk_metal_create_color_matrix(FSYUV2RGBColorMatrixType matrixTyp
             };
         }
             break;
-        case FSYUV2RGBColorMatrixBT709:
+        case FLYUV2RGBColorMatrixBT709:
         {
             matrix.colorMatrix = (matrix_float3x3){
                 (simd_float3){1.164,  1.164, 1.164},
@@ -159,7 +159,7 @@ FSConvertMatrix ijk_metal_create_color_matrix(FSYUV2RGBColorMatrixType matrixTyp
             };
         }
             break;
-        case FSYUV2RGBColorMatrixBT2020:
+        case FLYUV2RGBColorMatrixBT2020:
         {
             matrix.colorMatrix = (matrix_float3x3){
                 (simd_float3){1.164384, 1.164384 , 1.164384},
@@ -168,7 +168,7 @@ FSConvertMatrix ijk_metal_create_color_matrix(FSYUV2RGBColorMatrixType matrixTyp
             };
         }
             break;
-        case FSYUV2RGBColorMatrixNone:
+        case FLYUV2RGBColorMatrixNone:
         {
             break;
         }

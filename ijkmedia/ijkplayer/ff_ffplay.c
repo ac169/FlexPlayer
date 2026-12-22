@@ -4,20 +4,20 @@
  * Copyright (c) 2013 Zhang Rui <bbcallen@gmail.com>
  * Copyright (c) 2019 debugly <qianlongxu@gmail.com>
  *
- * This file is part of FSPlayer.
+ * This file is part of FlexPlayer.
  *
- * FSPlayer is free software; you can redistribute it and/or
+ * FlexPlayer is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
  *
- * FSPlayer is distributed in the hope that it will be useful,
+ * FlexPlayer is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public
- * License along with FSPlayer; if not, write to the Free Software
+ * License along with FlexPlayer; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
@@ -111,9 +111,9 @@
 #include "ff_muxer.h"
 #include "ff_recorder.h"
 
-#define FSVERSION_GET_MAJOR(x)     ((x >> 16) & 0xFF)
-#define FSVERSION_GET_MINOR(x)     ((x >>  8) & 0xFF)
-#define FSVERSION_GET_MICRO(x)     ((x      ) & 0xFF)
+#define FLVERSION_GET_MAJOR(x)     ((x >> 16) & 0xFF)
+#define FLVERSION_GET_MINOR(x)     ((x >>  8) & 0xFF)
+#define FLVERSION_GET_MICRO(x)     ((x      ) & 0xFF)
 
 #if CONFIG_AUDIO_AVFILTER
 static inline
@@ -170,33 +170,33 @@ static int packet_queue_get_or_buffering(FFPlayer *ffp, PacketQueue *q, AVPacket
 /*
  fix crash by xql: seek continually beyound duration.
  * thread #36, stop reason = EXC_BAD_ACCESS (code=1, address=0x3948cffd0)
-   * frame #0: 0x000000010650e31c FSPlayer`av_freep(arg=0x00000003948cffd0) at mem.c:231:5 [opt]
-     frame #1: 0x0000000106335878 FSPlayer`ff_videotoolbox_uninit(avctx=<unavailable>) at videotoolbox.c:439:9 [opt]
-     frame #2: 0x0000000106335a30 FSPlayer`videotoolbox_uninit(avctx=0x000000034c53bbe0) at videotoolbox.c:1008:5 [opt]
-     frame #3: 0x00000001066ec734 FSPlayer`avcodec_close(avctx=0x000000034c53bbe0) at utils.c:1093:13 [opt]
-     frame #4: 0x00000001062bf6a0 FSPlayer`avcodec_free_context(pavctx=0x0000000338297c50) at options.c:178:5 [opt]
-     frame #5: 0x0000000106019e5c FSPlayer`decoder_destroy(d=0x0000000338297c40) at ff_ffplay_def.c:43:5
-     frame #6: 0x0000000105fd47c8 FSPlayer`stream_component_close(ffp=0x0000000334267bd0, stream_index=1) at ff_ffplay.c:669:9
-     frame #7: 0x0000000105fb45e0 FSPlayer`stream_close(ffp=0x0000000334267bd0) at ff_ffplay.c:708:9
-     frame #8: 0x0000000105fbe5e4 FSPlayer`ffp_wait_stop_l(ffp=0x0000000334267bd0) at ff_ffplay.c:4523:9
-     frame #9: 0x000000010606ab6c FSPlayer`ijkmp_shutdown_l(mp=0x000000033425ff30) at ijkplayer.c:301:9
-     frame #10: 0x000000010606abac FSPlayer`ijkmp_shutdown(mp=0x000000033425ff30) at ijkplayer.c:308:12
-     frame #11: 0x00000001060381ac FSPlayer`-[FSPlayer shutdownWaitStop:](self=0x00000003295fbeb0, _cmd="shutdownWaitStop:", mySelf=0x00000003295fbeb0) at FSPlayer.m:591:5
+   * frame #0: 0x000000010650e31c FlexPlayer`av_freep(arg=0x00000003948cffd0) at mem.c:231:5 [opt]
+     frame #1: 0x0000000106335878 FlexPlayer`ff_videotoolbox_uninit(avctx=<unavailable>) at videotoolbox.c:439:9 [opt]
+     frame #2: 0x0000000106335a30 FlexPlayer`videotoolbox_uninit(avctx=0x000000034c53bbe0) at videotoolbox.c:1008:5 [opt]
+     frame #3: 0x00000001066ec734 FlexPlayer`avcodec_close(avctx=0x000000034c53bbe0) at utils.c:1093:13 [opt]
+     frame #4: 0x00000001062bf6a0 FlexPlayer`avcodec_free_context(pavctx=0x0000000338297c50) at options.c:178:5 [opt]
+     frame #5: 0x0000000106019e5c FlexPlayer`decoder_destroy(d=0x0000000338297c40) at ff_ffplay_def.c:43:5
+     frame #6: 0x0000000105fd47c8 FlexPlayer`stream_component_close(ffp=0x0000000334267bd0, stream_index=1) at ff_ffplay.c:669:9
+     frame #7: 0x0000000105fb45e0 FlexPlayer`stream_close(ffp=0x0000000334267bd0) at ff_ffplay.c:708:9
+     frame #8: 0x0000000105fbe5e4 FlexPlayer`ffp_wait_stop_l(ffp=0x0000000334267bd0) at ff_ffplay.c:4523:9
+     frame #9: 0x000000010606ab6c FlexPlayer`ijkmp_shutdown_l(mp=0x000000033425ff30) at ijkplayer.c:301:9
+     frame #10: 0x000000010606abac FlexPlayer`ijkmp_shutdown(mp=0x000000033425ff30) at ijkplayer.c:308:12
+     frame #11: 0x00000001060381ac FlexPlayer`-[FlexPlayer shutdownWaitStop:](self=0x00000003295fbeb0, _cmd="shutdownWaitStop:", mySelf=0x00000003295fbeb0) at FlexPlayer.m:591:5
      frame #12: 0x000000019ff61470 Foundation`__NSThread__start__ + 716
      frame #13: 0x00000001045d95d4 libsystem_pthread.dylib`_pthread_start + 148
  * thread #36, stop reason = EXC_BAD_ACCESS (code=1, address=0x3948cffd0)
-   * frame #0: 0x000000010650e31c FSPlayer`av_freep(arg=0x00000003948cffd0) at mem.c:231:5 [opt]
-     frame #1: 0x0000000106335878 FSPlayer`ff_videotoolbox_uninit(avctx=<unavailable>) at videotoolbox.c:439:9 [opt]
-     frame #2: 0x0000000106335a30 FSPlayer`videotoolbox_uninit(avctx=0x000000034c53bbe0) at videotoolbox.c:1008:5 [opt]
-     frame #3: 0x00000001066ec734 FSPlayer`avcodec_close(avctx=0x000000034c53bbe0) at utils.c:1093:13 [opt]
-     frame #4: 0x00000001062bf6a0 FSPlayer`avcodec_free_context(pavctx=0x0000000338297c50) at options.c:178:5 [opt]
-     frame #5: 0x0000000106019e5c FSPlayer`decoder_destroy(d=0x0000000338297c40) at ff_ffplay_def.c:43:5
-     frame #6: 0x0000000105fd47c8 FSPlayer`stream_component_close(ffp=0x0000000334267bd0, stream_index=1) at ff_ffplay.c:669:9
-     frame #7: 0x0000000105fb45e0 FSPlayer`stream_close(ffp=0x0000000334267bd0) at ff_ffplay.c:708:9
-     frame #8: 0x0000000105fbe5e4 FSPlayer`ffp_wait_stop_l(ffp=0x0000000334267bd0) at ff_ffplay.c:4523:9
-     frame #9: 0x000000010606ab6c FSPlayer`ijkmp_shutdown_l(mp=0x000000033425ff30) at ijkplayer.c:301:9
-     frame #10: 0x000000010606abac FSPlayer`ijkmp_shutdown(mp=0x000000033425ff30) at ijkplayer.c:308:12
-     frame #11: 0x00000001060381ac FSPlayer`-[FSPlayer shutdownWaitStop:](self=0x00000003295fbeb0, _cmd="shutdownWaitStop:", mySelf=0x00000003295fbeb0) at FSPlayer.m:591:5
+   * frame #0: 0x000000010650e31c FlexPlayer`av_freep(arg=0x00000003948cffd0) at mem.c:231:5 [opt]
+     frame #1: 0x0000000106335878 FlexPlayer`ff_videotoolbox_uninit(avctx=<unavailable>) at videotoolbox.c:439:9 [opt]
+     frame #2: 0x0000000106335a30 FlexPlayer`videotoolbox_uninit(avctx=0x000000034c53bbe0) at videotoolbox.c:1008:5 [opt]
+     frame #3: 0x00000001066ec734 FlexPlayer`avcodec_close(avctx=0x000000034c53bbe0) at utils.c:1093:13 [opt]
+     frame #4: 0x00000001062bf6a0 FlexPlayer`avcodec_free_context(pavctx=0x0000000338297c50) at options.c:178:5 [opt]
+     frame #5: 0x0000000106019e5c FlexPlayer`decoder_destroy(d=0x0000000338297c40) at ff_ffplay_def.c:43:5
+     frame #6: 0x0000000105fd47c8 FlexPlayer`stream_component_close(ffp=0x0000000334267bd0, stream_index=1) at ff_ffplay.c:669:9
+     frame #7: 0x0000000105fb45e0 FlexPlayer`stream_close(ffp=0x0000000334267bd0) at ff_ffplay.c:708:9
+     frame #8: 0x0000000105fbe5e4 FlexPlayer`ffp_wait_stop_l(ffp=0x0000000334267bd0) at ff_ffplay.c:4523:9
+     frame #9: 0x000000010606ab6c FlexPlayer`ijkmp_shutdown_l(mp=0x000000033425ff30) at ijkplayer.c:301:9
+     frame #10: 0x000000010606abac FlexPlayer`ijkmp_shutdown(mp=0x000000033425ff30) at ijkplayer.c:308:12
+     frame #11: 0x00000001060381ac FlexPlayer`-[FlexPlayer shutdownWaitStop:](self=0x00000003295fbeb0, _cmd="shutdownWaitStop:", mySelf=0x00000003295fbeb0) at FlexPlayer.m:591:5
      frame #12: 0x000000019ff61470 Foundation`__NSThread__start__ + 716
      frame #13: 0x00000001045d95d4 libsystem_pthread.dylib`_pthread_start + 148
  */
@@ -668,7 +668,7 @@ static int ff_apply_subtitle_stream_change(FFPlayer *ffp)
     int pre_stream;
     int r = ff_sub_update_stream_if_need(is->ffSub, &update_stream, &pre_stream);
     if (r > 0) {
-        ijkmeta_set_int64_l(ffp->meta, FSM_KEY_TIMEDTEXT_STREAM, update_stream);
+        ijkmeta_set_int64_l(ffp->meta, FLM_KEY_TIMEDTEXT_STREAM, update_stream);
         ffp_notify_msg1(ffp, FFP_MSG_SELECTED_STREAM_CHANGED);
         
         int type = ff_sub_current_stream_type(is->ffSub);
@@ -680,12 +680,12 @@ static int ff_apply_subtitle_stream_change(FFPlayer *ffp)
             ff_sub_seek_to(is->ffSub, delay, sec);
         }
     } else if (r == 0) {
-        ijkmeta_set_int64_l(ffp->meta, FSM_KEY_TIMEDTEXT_STREAM, -1);
+        ijkmeta_set_int64_l(ffp->meta, FLM_KEY_TIMEDTEXT_STREAM, -1);
         ffp_notify_msg1(ffp, FFP_MSG_SELECTED_STREAM_CHANGED);
     } else if (r < -1) {
         //when closed pre stream,need send stream changed msg.
         if (pre_stream >= 0) {
-            ijkmeta_set_int64_l(ffp->meta, FSM_KEY_TIMEDTEXT_STREAM, -1);
+            ijkmeta_set_int64_l(ffp->meta, FLM_KEY_TIMEDTEXT_STREAM, -1);
             ffp_notify_msg1(ffp, FFP_MSG_SELECTED_STREAM_CHANGED);
         }
         //send selecting new stream failed msg.
@@ -1893,8 +1893,8 @@ static int queue_picture(FFPlayer *ffp, AVFrame *src_frame, double pts, double d
        padded canvas). disp_w/h: display size the renderer scales to (SDL_VoutOverlay->w/h
        before the hoist; tile-grid uses the grid's display dims, not the padded canvas). */
     if (src_frame->opaque_ref &&
-        src_frame->opaque_ref->size >= (int)sizeof(FSTileGridMetadata)) {
-        FSTileGridMetadata *tmeta = (FSTileGridMetadata *)src_frame->opaque_ref->data;
+        src_frame->opaque_ref->size >= (int)sizeof(FLTileGridMetadata)) {
+        FLTileGridMetadata *tmeta = (FLTileGridMetadata *)src_frame->opaque_ref->data;
         if (tmeta->nb_tiles > 0 && tmeta->canvas_w > 0 && tmeta->canvas_h > 0) {
             cmp_w  = tmeta->canvas_w;
             cmp_h  = tmeta->canvas_h;
@@ -2068,7 +2068,7 @@ static void update_playable_duration(FFPlayer *ffp)
     }
     
     if (video_cached_duration > 0 && audio_cached_duration > 0) {
-        cached_duration_in_ms = (int)FSMIN(video_cached_duration, audio_cached_duration);
+        cached_duration_in_ms = (int)FLMIN(video_cached_duration, audio_cached_duration);
     } else if (video_cached_duration > 0) {
         cached_duration_in_ms = (int)video_cached_duration;
     } else if (audio_cached_duration > 0) {
@@ -3770,14 +3770,14 @@ static void _ijkmeta_set_stream(FFPlayer* ffp, int type, int stream)
 {
     switch (type) {
         case AVMEDIA_TYPE_VIDEO:
-            ijkmeta_set_int64_l(ffp->meta, FSM_KEY_VIDEO_STREAM, stream);
+            ijkmeta_set_int64_l(ffp->meta, FLM_KEY_VIDEO_STREAM, stream);
             break;
         case AVMEDIA_TYPE_AUDIO:
-            ijkmeta_set_int64_l(ffp->meta, FSM_KEY_AUDIO_STREAM, stream);
+            ijkmeta_set_int64_l(ffp->meta, FLM_KEY_AUDIO_STREAM, stream);
             break;
         case AVMEDIA_TYPE_SUBTITLE:
         case AVMEDIA_TYPE_NB + 1:
-            ijkmeta_set_int64_l(ffp->meta, FSM_KEY_TIMEDTEXT_STREAM, stream);
+            ijkmeta_set_int64_l(ffp->meta, FLM_KEY_TIMEDTEXT_STREAM, stream);
             break;
         default:
             break;
@@ -4919,9 +4919,9 @@ static int read_thread(void *arg)
                             AVStream *tile_st = group->streams[group_stream_idx];
 
                             // 5. 为 packet 附加 tile 元数据 (opaque_ref)
-                            AVBufferRef *meta_buf = av_buffer_alloc(sizeof(FSTileGridMetadata));
+                            AVBufferRef *meta_buf = av_buffer_alloc(sizeof(FLTileGridMetadata));
                             if (meta_buf) {
-                                FSTileGridMetadata *meta = (FSTileGridMetadata *)meta_buf->data;
+                                FLTileGridMetadata *meta = (FLTileGridMetadata *)meta_buf->data;
                                 meta->tile_index = tile_index;
                                 meta->nb_tiles   = (int)grid->nb_tiles;
                                 meta->canvas_w   = grid->coded_width;
@@ -5198,33 +5198,33 @@ static bool g_ffmpeg_global_inited = false;
 
 inline static int log_level_av_to_ijk(int av_level)
 {
-    int ijk_level = FS_LOG_VERBOSE;
-    if      (av_level <= AV_LOG_PANIC)      ijk_level = FS_LOG_FATAL;
-    else if (av_level <= AV_LOG_FATAL)      ijk_level = FS_LOG_FATAL;
-    else if (av_level <= AV_LOG_ERROR)      ijk_level = FS_LOG_ERROR;
-    else if (av_level <= AV_LOG_WARNING)    ijk_level = FS_LOG_WARN;
-    else if (av_level <= AV_LOG_INFO)       ijk_level = FS_LOG_INFO;
+    int ijk_level = FL_LOG_VERBOSE;
+    if      (av_level <= AV_LOG_PANIC)      ijk_level = FL_LOG_FATAL;
+    else if (av_level <= AV_LOG_FATAL)      ijk_level = FL_LOG_FATAL;
+    else if (av_level <= AV_LOG_ERROR)      ijk_level = FL_LOG_ERROR;
+    else if (av_level <= AV_LOG_WARNING)    ijk_level = FL_LOG_WARN;
+    else if (av_level <= AV_LOG_INFO)       ijk_level = FL_LOG_INFO;
     // AV_LOG_VERBOSE means detailed info
-    else if (av_level <= AV_LOG_VERBOSE)    ijk_level = FS_LOG_INFO;
-    else if (av_level <= AV_LOG_DEBUG)      ijk_level = FS_LOG_DEBUG;
-    else if (av_level <= AV_LOG_TRACE)      ijk_level = FS_LOG_VERBOSE;
-    else                                    ijk_level = FS_LOG_VERBOSE;
+    else if (av_level <= AV_LOG_VERBOSE)    ijk_level = FL_LOG_INFO;
+    else if (av_level <= AV_LOG_DEBUG)      ijk_level = FL_LOG_DEBUG;
+    else if (av_level <= AV_LOG_TRACE)      ijk_level = FL_LOG_VERBOSE;
+    else                                    ijk_level = FL_LOG_VERBOSE;
     return ijk_level;
 }
 
 inline static int log_level_ijk_to_av(int ijk_level)
 {
-    int av_level = FS_LOG_VERBOSE;
-    if      (ijk_level >= FS_LOG_SILENT)   av_level = AV_LOG_QUIET;
-    else if (ijk_level >= FS_LOG_FATAL)    av_level = AV_LOG_FATAL;
-    else if (ijk_level >= FS_LOG_ERROR)    av_level = AV_LOG_ERROR;
-    else if (ijk_level >= FS_LOG_WARN)     av_level = AV_LOG_WARNING;
-    else if (ijk_level >= FS_LOG_INFO)     av_level = AV_LOG_INFO;
+    int av_level = FL_LOG_VERBOSE;
+    if      (ijk_level >= FL_LOG_SILENT)   av_level = AV_LOG_QUIET;
+    else if (ijk_level >= FL_LOG_FATAL)    av_level = AV_LOG_FATAL;
+    else if (ijk_level >= FL_LOG_ERROR)    av_level = AV_LOG_ERROR;
+    else if (ijk_level >= FL_LOG_WARN)     av_level = AV_LOG_WARNING;
+    else if (ijk_level >= FL_LOG_INFO)     av_level = AV_LOG_INFO;
     // AV_LOG_VERBOSE means detailed info
-    else if (ijk_level >= FS_LOG_DEBUG)    av_level = AV_LOG_DEBUG;
-    else if (ijk_level >= FS_LOG_VERBOSE)  av_level = AV_LOG_TRACE;
-    else if (ijk_level >= FS_LOG_DEFAULT)  av_level = AV_LOG_TRACE;
-    else if (ijk_level >= FS_LOG_UNKNOWN)  av_level = AV_LOG_TRACE;
+    else if (ijk_level >= FL_LOG_DEBUG)    av_level = AV_LOG_DEBUG;
+    else if (ijk_level >= FL_LOG_VERBOSE)  av_level = AV_LOG_TRACE;
+    else if (ijk_level >= FL_LOG_DEFAULT)  av_level = AV_LOG_TRACE;
+    else if (ijk_level >= FL_LOG_UNKNOWN)  av_level = AV_LOG_TRACE;
     else                                    av_level = AV_LOG_TRACE;
     return av_level;
 }
@@ -5235,7 +5235,7 @@ static void ffp_log_callback_brief(void *ptr, int level, const char *fmt, va_lis
         return;
 
     int ffplv __unused = log_level_av_to_ijk(level);
-    VLOG(ffplv, FS_LOG_TAG, fmt, vl);
+    VLOG(ffplv, FL_LOG_TAG, fmt, vl);
 }
 
 static void ffp_log_callback_report(void *ptr, int level, const char *fmt, va_list vl)
@@ -5254,7 +5254,7 @@ static void ffp_log_callback_report(void *ptr, int level, const char *fmt, va_li
     av_log_format_line(ptr, level, fmt, vl2, line, sizeof(line), &print_prefix);
     va_end(vl2);
 
-    ALOG(ffplv, FS_LOG_TAG, "%s", line);
+    ALOG(ffplv, FL_LOG_TAG, "%s", line);
 }
 
 int ijkav_register_all(void);
@@ -5263,7 +5263,7 @@ int jik_log_callback_is_set = 0;
 
 static const char *ijk_version_info(void)
 {
-    return FSPLAYER_VERSION;
+    return FLEXPLAYER_VERSION;
 }
 
 static void show_ffmpeg_lib_int_version(const char *module, unsigned version)
@@ -5271,9 +5271,9 @@ static void show_ffmpeg_lib_int_version(const char *module, unsigned version)
 #define FFP_VERSION_MODULE_NAME_LENGTH 13
     av_log(NULL, AV_LOG_DEBUG, "%-*s: %u.%u.%u\n",
            FFP_VERSION_MODULE_NAME_LENGTH, module,
-           (unsigned int)FSVERSION_GET_MAJOR(version),
-           (unsigned int)FSVERSION_GET_MINOR(version),
-           (unsigned int)FSVERSION_GET_MICRO(version));
+           (unsigned int)FLVERSION_GET_MAJOR(version),
+           (unsigned int)FLVERSION_GET_MINOR(version),
+           (unsigned int)FLVERSION_GET_MICRO(version));
 #undef FFP_VERSION_MODULE_NAME_LENGTH
 }
 
@@ -5289,7 +5289,7 @@ void ffp_global_init(void)
         av_log_set_callback(ffp_log_callback_brief);
     }
     
-    av_log(NULL, AV_LOG_INFO, "fsplayer:%s\n",  ijk_version_info());
+    av_log(NULL, AV_LOG_INFO, "flexplayer:%s\n",  ijk_version_info());
     av_log(NULL, AV_LOG_INFO, "FFmpeg:%s\n",    av_version_info());
     av_log_set_flags(AV_LOG_SKIP_REPEATED);
     
@@ -5507,7 +5507,7 @@ static int ijkio_app_func_event(IjkIOApplicationContext *h, int message ,void *d
     if (!ffp->ijkio_inject_opaque)
         return 0;
 
-    if (message == FSIOAPP_EVENT_CACHE_STATISTIC && sizeof(IjkIOAppCacheStatistic) == size) {
+    if (message == FLIOAPP_EVENT_CACHE_STATISTIC && sizeof(IjkIOAppCacheStatistic) == size) {
         IjkIOAppCacheStatistic *statistic =  (IjkIOAppCacheStatistic *) (intptr_t)data;
         ffp->stat.cache_physical_pos      = statistic->cache_physical_pos;
         ffp->stat.cache_file_forwards     = statistic->cache_file_forwards;
@@ -5935,7 +5935,7 @@ static void ffp_check_buffering_l(FFPlayer *ffp)
         }
 
         if (video_cached_duration > 0 && audio_cached_duration > 0) {
-            cached_duration_in_ms = (int)FSMIN(video_cached_duration, audio_cached_duration);
+            cached_duration_in_ms = (int)FLMIN(video_cached_duration, audio_cached_duration);
         } else if (video_cached_duration > 0) {
             cached_duration_in_ms = (int)video_cached_duration;
         } else if (audio_cached_duration > 0) {
@@ -6686,7 +6686,7 @@ int ffp_apply_subtitle_preference(FFPlayer *ffp)
     return ff_update_sub_preference(ffp->is->ffSub, &ffp->sp);
 }
 
-void ffp_set_subtitle_preference(FFPlayer *ffp, FSSubtitlePreference* sp)
+void ffp_set_subtitle_preference(FFPlayer *ffp, FLSubtitlePreference* sp)
 {
     if (!ffp || !sp) {
         return;

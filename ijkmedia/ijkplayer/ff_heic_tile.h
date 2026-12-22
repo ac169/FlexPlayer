@@ -10,10 +10,10 @@
  * composite it into the final canvas.
  *****************************************************************************/
 
-#ifndef FSPLAYER_FF_HEIC_TILE_H
-#define FSPLAYER_FF_HEIC_TILE_H
+#ifndef FLEXPLAYER_FF_HEIC_TILE_H
+#define FLEXPLAYER_FF_HEIC_TILE_H
 
-typedef struct FSTileGridMetadata {
+typedef struct FLTileGridMetadata {
     int tile_index;     // 0-based index within the tile-grid group
     int nb_tiles;       // total tile count of this group
     int canvas_w;       // full canvas width  (grid->coded_width) contain padding
@@ -26,6 +26,6 @@ typedef struct FSTileGridMetadata {
     int tile_y;         // tile's top-left y on canvas
     int tile_w;         // tile's intrinsic width
     int tile_h;         // tile's intrinsic height
-} FSTileGridMetadata;
+} FLTileGridMetadata;
 
-#endif /* FSPLAYER_FF_HEIC_TILE_H */
+#endif /* FLEXPLAYER_FF_HEIC_TILE_H */

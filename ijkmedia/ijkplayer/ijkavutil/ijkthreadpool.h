@@ -5,14 +5,14 @@
  * Copyright (c) 2013 Zhang Rui <bbcallen@gmail.com>
  * Copyright (c) 2019 debugly <qianlongxu@gmail.com>
  *
- * This file is part of FSPlayer.
+ * This file is part of FlexPlayer.
  *
- * FSPlayer is free software; you can redistribute it and/or
+ * FlexPlayer is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
  *
- * FSPlayer is distributed in the hope that it will be useful,
+ * FlexPlayer is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
@@ -31,16 +31,16 @@
 #define MAX_QUEUE 1024
 
 typedef enum {
-    FS_THREADPOOL_INVALID        = -1,
-    FS_THREADPOOL_LOCK_FAILURE   = -2,
-    FS_THREADPOOL_QUEUE_FULL     = -3,
-    FS_THREADPOOL_SHUTDOWN       = -4,
-    FS_THREADPOOL_THREAD_FAILURE = -5
+    FL_THREADPOOL_INVALID        = -1,
+    FL_THREADPOOL_LOCK_FAILURE   = -2,
+    FL_THREADPOOL_QUEUE_FULL     = -3,
+    FL_THREADPOOL_SHUTDOWN       = -4,
+    FL_THREADPOOL_THREAD_FAILURE = -5
 } IjkThreadPoolErrorType;
 
 typedef enum {
-    FS_IMMEDIATE_SHUTDOWN = 1,
-    FS_LEISURELY_SHUTDOWN = 2
+    FL_IMMEDIATE_SHUTDOWN = 1,
+    FL_LEISURELY_SHUTDOWN = 2
 } IjkThreadPoolShutdownType;
 
 typedef void (*Runable)(void *, void *);

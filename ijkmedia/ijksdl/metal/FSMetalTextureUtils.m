@@ -1,6 +1,6 @@
 //
-//  FSMetalTextureUtils.m
-//  FSPlayer
+//  FLMetalTextureUtils.m
+//  FlexPlayer
 //
 //  Created by debugly on 2026/6/18.
 //
@@ -24,24 +24,24 @@
  AppleIntelKBLGraphicsMTLDriver
  +0x61da3
  -[MTLIGAccelRenderCommandEncoder drawPrimitives:vertexStart:vertexCount:]
- FSPlayer
+ FlexPlayer
  +0x1cf58
- -[FSMetalRenderer uploadTextureWithEncoder:textures:] (FSMetalRenderer.m:336)
- FSPlayer
+ -[FLMetalRenderer uploadTextureWithEncoder:textures:] (FLMetalRenderer.m:336)
+ FlexPlayer
  +0x21b61
- -[FSMetalViewNext encodePicture:renderEncoder:viewport:ratio:hdrPercentage:] (FSMetalViewNext.m:349)
- FSPlayer
+ -[FLMetalViewNext encodePicture:renderEncoder:viewport:ratio:hdrPercentage:] (FLMetalViewNext.m:349)
+ FlexPlayer
  +0x2288a
- -[FSMetalViewNext drawRect:] (FSMetalViewNext.m:483)
+ -[FLMetalViewNext drawRect:] (FLMetalViewNext.m:483)
  */
 
-#import "FSMetalTextureUtils.h"
-#import "FSMetalShaderTypes.h"
+#import "FLMetalTextureUtils.h"
+#import "FLMetalShaderTypes.h"
 #include "../ijksdl_log.h"
 
 mp_format * mp_get_metal_format(uint32_t cvpixfmt);
 
-@implementation FSMetalTextureUtils
+@implementation FLMetalTextureUtils
 
 + (id<MTLTexture>)makeBGRATextureWithSize:(CGSize)size device:(id<MTLDevice>)device
 {

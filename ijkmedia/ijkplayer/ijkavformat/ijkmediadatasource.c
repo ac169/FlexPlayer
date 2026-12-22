@@ -32,7 +32,7 @@
 #include "ijkavformat/ijkavformat.h"
 #include "ijkplayer/ijkavutil/opt.h"
 
-#include "j4a/class/com/debugly/fsplayer/player/misc/IMediaDataSource.h"
+#include "j4a/class/com/acbot/flexplayer/player/misc/IMediaDataSource.h"
 #include "ijksdl/android/ijksdl_android_jni.h"
 
 typedef struct Context {

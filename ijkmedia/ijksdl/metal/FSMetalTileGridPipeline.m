@@ -1,29 +1,29 @@
 //
-//  FSMetalTileGridPipeline.m
-//  FSPlayer
+//  FLMetalTileGridPipeline.m
+//  FlexPlayer
 //
 //  Created by debugly on 2026/6/16.
 //
 
-#import "FSMetalTileGridPipeline.h"
-#import "FSMetalRenderer.h"
-#import "FSMetalPipelineMeta.h"
-#import "FSMetalFBO.h"
-#import "FSMetalTextureUtils.h"
-#import "FSVideoRenderingProtocol.h"
+#import "FLMetalTileGridPipeline.h"
+#import "FLMetalRenderer.h"
+#import "FLMetalPipelineMeta.h"
+#import "FLMetalFBO.h"
+#import "FLMetalTextureUtils.h"
+#import "FLVideoRenderingProtocol.h"
 #import "../apple/ijk_cvpixelbuffer.h"
 #include "../ijksdl_log.h"
 
-@interface FSMetalTileGridPipeline ()
+@interface FLMetalTileGridPipeline ()
 {
     id<MTLDevice> _device;
-    FSSwPixelBufferPool _swPixelBufferPool; // Reused across software-decoded tiles.
+    FLSwPixelBufferPool _swPixelBufferPool; // Reused across software-decoded tiles.
     // 最近一次合成结果；视图独立持有需要复用的资源。
-    FSMetalFBO *_compositedFBO; // 统一持有合成后的像素缓冲和纹理
+    FLMetalFBO *_compositedFBO; // 统一持有合成后的像素缓冲和纹理
 }
 @end
 
-@implementation FSMetalTileGridPipeline
+@implementation FLMetalTileGridPipeline
 
 - (instancetype)initWithDevice:(id<MTLDevice>)device
 {
@@ -37,7 +37,7 @@
 
 - (void)dealloc
 {
-    FSSwPixelBufferPoolRelease(&_swPixelBufferPool);
+    FLSwPixelBufferPoolRelease(&_swPixelBufferPool);
 }
 
 - (CVPixelBufferRef)compositedPixelBuffer
@@ -53,11 +53,11 @@
     fcc[0] = (fmt >> 24) & 0xFF; fcc[1] = (fmt >> 16) & 0xFF;
     fcc[2] = (fmt >> 8) & 0xFF;  fcc[3] = fmt & 0xFF;
 
-    CFStringRef matrix    = FSMetalCopyBufferAttachment(pb, kCVImageBufferYCbCrMatrixKey);
-    CFStringRef primaries = FSMetalCopyBufferAttachment(pb, kCVImageBufferColorPrimariesKey);
-    CFStringRef transfer  = FSMetalCopyBufferAttachment(pb, kCVImageBufferTransferFunctionKey);
+    CFStringRef matrix    = FLMetalCopyBufferAttachment(pb, kCVImageBufferYCbCrMatrixKey);
+    CFStringRef primaries = FLMetalCopyBufferAttachment(pb, kCVImageBufferColorPrimariesKey);
+    CFStringRef transfer  = FLMetalCopyBufferAttachment(pb, kCVImageBufferTransferFunctionKey);
     // CVImageBufferGetColorSpace 仅 macOS 可用；iOS 上 colorspace 以 attachment 形式存放。
-    CGColorSpaceRef cs    = (CGColorSpaceRef)FSMetalCopyBufferAttachment(pb, kCVImageBufferCGColorSpaceKey);
+    CGColorSpaceRef cs    = (CGColorSpaceRef)FLMetalCopyBufferAttachment(pb, kCVImageBufferCGColorSpaceKey);
     CFStringRef csName    = cs ? CGColorSpaceGetName(cs) : NULL;
 
     ALOGD("HEIC TileGrid fmt=%s(0x%08x) matrix=%s primaries=%s transfer=%s colorspace=%s\n",
@@ -72,7 +72,7 @@
     if (cs) CGColorSpaceRelease(cs);
 }
 
-- (id<MTLTexture>)compositeTileGrid:(NSArray<FSTilePiece *> *)tilePieces
+- (id<MTLTexture>)compositeTileGrid:(NSArray<FLTilePiece *> *)tilePieces
                             canvasW:(int)canvasW
                             canvasH:(int)canvasH
                        textureCache:(CVMetalTextureCacheRef)textureCache
@@ -83,7 +83,7 @@
     }
 
     id<MTLCommandBuffer> commandBuffer = [commandQueue commandBuffer];
-    FSMetalFBO *fbo = [[FSMetalFBO alloc] init:_device size:CGSizeMake(canvasW, canvasH)];
+    FLMetalFBO *fbo = [[FLMetalFBO alloc] init:_device size:CGSizeMake(canvasW, canvasH)];
     id<MTLRenderCommandEncoder> encoder = [fbo createRenderEncoder:commandBuffer];
 
     if (!encoder) {
@@ -97,9 +97,9 @@
     __attribute__((objc_precise_lifetime)) NSMutableArray *pixelBuffers =
         [NSMutableArray arrayWithCapacity:tilePieces.count];
 
-    FSMetalRenderer *renderer = nil;
+    FLMetalRenderer *renderer = nil;
     // tile 像素格式（YUV/NV12...）-> BGRA
-    for (FSTilePiece *piece in tilePieces) {
+    for (FLTilePiece *piece in tilePieces) {
         if (piece.w <= 0 || piece.h <= 0) continue;
 
         // 边缘处理：位于最右/最下的 Tile 物理尺寸可能含 Padding，
@@ -120,9 +120,9 @@
             pixelBuffer = (CVPixelBufferRef)frame->data[3];
             if (pixelBuffer) CVPixelBufferRetain(pixelBuffer);
         } else if (frame) {
-            CVPixelBufferPoolRef pool = FSSwPixelBufferPoolEnsure(&_swPixelBufferPool,
+            CVPixelBufferPoolRef pool = FLSwPixelBufferPoolEnsure(&_swPixelBufferPool,
                                                                 frame->width, frame->height, frame->format);
-            pixelBuffer = FSCVPixelBufferCreateFromAVFrame(frame, pool);
+            pixelBuffer = FLCVPixelBufferCreateFromAVFrame(frame, pool);
         }
         if (!pixelBuffer) {
             [encoder endEncoding];
@@ -131,9 +131,9 @@
         [pixelBuffers addObject:(__bridge_transfer id)pixelBuffer];
         if (!renderer) {
             [self logColorInfo:pixelBuffer];
-            renderer = [[FSMetalRenderer alloc] initWithDevice:_device
+            renderer = [[FLMetalRenderer alloc] initWithDevice:_device
                                               colorPixelFormat:MTLPixelFormatBGRA8Unorm];
-            FSMetalPipelineMeta *meta = [FSMetalPipelineMeta createWithCVPixelbuffer:pixelBuffer];
+            FLMetalPipelineMeta *meta = [FLMetalPipelineMeta createWithCVPixelbuffer:pixelBuffer];
             if (![renderer createRenderPipelineIfNeed:meta blend:NO]) {
                 [encoder endEncoding];
                 return nil;
@@ -141,7 +141,7 @@
             renderer.vertexRatio = CGSizeMake(1.0, 1.0);
         }
 
-        NSArray *textures = [FSMetalTextureUtils doGenerateTexture:pixelBuffer
+        NSArray *textures = [FLMetalTextureUtils doGenerateTexture:pixelBuffer
                                                       textureCache:textureCache
                                                             device:_device];
         if (!textures) continue;

@@ -1,68 +1,68 @@
 /*
- * FSHudCardView.m
+ * FLHudCardView.m
  *
  * Copyright (c) 2026 debugly <qianlongxu@gmail.com>
  *
- * This file is part of FSPlayer.
+ * This file is part of FlexPlayer.
  *
- * FSPlayer is free software; you can redistribute it and/or
+ * FlexPlayer is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
  *
- * FSPlayer is distributed in the hope that it will be useful,
+ * FlexPlayer is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public
- * License along with FSPlayer; if not, write to the Free Software
+ * License along with FlexPlayer; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
-#import "FSHudCardView.h"
+#import "FLHudCardView.h"
 #include <sys/sysctl.h>
 
 #if TARGET_OS_OSX
-#define FSFont NSFont
+#define FLFont NSFont
 #else
-#define FSFont UIFont
+#define FLFont UIFont
 #endif
 
-static inline FSFont *MenloFont(CGFloat fontSize, BOOL bold) {
+static inline FLFont *MenloFont(CGFloat fontSize, BOOL bold) {
     if (bold) {
-        return [FSFont fontWithName:@"Menlo-Bold" size:fontSize] ?: [FSFont boldSystemFontOfSize:fontSize];
+        return [FLFont fontWithName:@"Menlo-Bold" size:fontSize] ?: [FLFont boldSystemFontOfSize:fontSize];
     }
-    return [FSFont fontWithName:@"Menlo" size:fontSize] ?: [FSFont systemFontOfSize:fontSize];
+    return [FLFont fontWithName:@"Menlo" size:fontSize] ?: [FLFont systemFontOfSize:fontSize];
 }
 
-typedef NS_ENUM(NSUInteger, FSHudCategory) {
-    FSHudCategoryFile = 0,
-    FSHudCategoryAudio,
-    FSHudCategoryVideo,
-    FSHudCategoryDisplay,
-    FSHudCategoryTCP,
-    FSHudCategoryCount
+typedef NS_ENUM(NSUInteger, FLHudCategory) {
+    FLHudCategoryFile = 0,
+    FLHudCategoryAudio,
+    FLHudCategoryVideo,
+    FLHudCategoryDisplay,
+    FLHudCategoryTCP,
+    FLHudCategoryCount
 };
 
-static NSString *FSHudCategoryTitle(FSHudCategory cat) {
+static NSString *FLHudCategoryTitle(FLHudCategory cat) {
     switch (cat) {
-        case FSHudCategoryFile:    return @"File:";
-        case FSHudCategoryAudio:   return @"Audio:";
-        case FSHudCategoryVideo:   return @"Video:";
-        case FSHudCategoryDisplay: return @"Display:";
-        case FSHudCategoryTCP:     return @"TCP / Network:";
+        case FLHudCategoryFile:    return @"File:";
+        case FLHudCategoryAudio:   return @"Audio:";
+        case FLHudCategoryVideo:   return @"Video:";
+        case FLHudCategoryDisplay: return @"Display:";
+        case FLHudCategoryTCP:     return @"TCP / Network:";
         default:                   return @"Other:";
     }
 }
 
-static FSHudCategory FSHudCategoryForKey(NSString *key) {
+static FLHudCategory FLHudCategoryForKey(NSString *key) {
     // 1. File
     if ([key isEqualToString:@"path"] ||
         [key hasPrefix:@"cache-file"] || [key hasPrefix:@"cache-bytes"] ||
         [key hasPrefix:@"cache-physical"] || [key hasPrefix:@"cache-forwards"] ||
         [key hasPrefix:@"async-"]) {
-        return FSHudCategoryFile;
+        return FLHudCategoryFile;
     }
     
     // Display / Render
@@ -72,26 +72,26 @@ static FSHudCategory FSHudCategoryForKey(NSString *key) {
         [key isEqualToString:@"v-cache"] || [key isEqualToString:@"a-cache"] ||
         [key isEqualToString:@"prepared"] || [key isEqualToString:@"first-frame"] ||
         [key isEqualToString:@"seek-frame"]) {
-        return FSHudCategoryDisplay;
+        return FLHudCategoryDisplay;
     }
     
     // 3. Video
     if ([key isEqualToString:@"vdec"] || [key hasPrefix:@"v-"] ||
         [key isEqualToString:@"resolution"] || [key isEqualToString:@"size"]) {
-        return FSHudCategoryVideo;
+        return FLHudCategoryVideo;
     }
     
     // 2. Audio
     if ([key hasPrefix:@"a-"]) {
-        return FSHudCategoryAudio;
+        return FLHudCategoryAudio;
     }
     
     // 5. TCP / Network
     if ([key hasPrefix:@"tcp"] || [key hasPrefix:@"t-"] || [key hasPrefix:@"http"]) {
-        return FSHudCategoryTCP;
+        return FLHudCategoryTCP;
     }
     
-    return FSHudCategoryFile;
+    return FLHudCategoryFile;
 }
 
 @interface HudViewCellData : NSObject
@@ -102,7 +102,7 @@ static FSHudCategory FSHudCategoryForKey(NSString *key) {
 @implementation HudViewCellData
 @end
 
-static NSString *FSGetDeviceChipName(void) {
+static NSString *FLGetDeviceChipName(void) {
 #if TARGET_OS_OSX
     char buffer[256] = {0};
     size_t size = sizeof(buffer);
@@ -131,11 +131,11 @@ static NSString *FSGetDeviceChipName(void) {
 
 #if TARGET_OS_OSX
 
-@interface FSMetalHudSectionHeaderView : NSView
+@interface FLMetalHudSectionHeaderView : NSView
 @property (nonatomic, strong) NSTextField *titleLb;
 @end
 
-@implementation FSMetalHudSectionHeaderView
+@implementation FLMetalHudSectionHeaderView
 
 - (NSView *)hitTest:(NSPoint)point { return nil; }
 
@@ -169,11 +169,11 @@ static NSString *FSGetDeviceChipName(void) {
 @end
 
 
-@interface FSMetalHudRowView : NSView
+@interface FLMetalHudRowView : NSView
 @property (nonatomic, strong) NSTextField *valueLb;
 @end
 
-@implementation FSMetalHudRowView
+@implementation FLMetalHudRowView
 
 - (NSView *)hitTest:(NSPoint)point { return nil; }
 
@@ -212,19 +212,19 @@ static NSString *FSGetDeviceChipName(void) {
 @end
 
 
-@interface FSHudCardView ()
+@interface FLHudCardView ()
 
 @property (nonatomic, strong) NSTextField *deviceLb;
 
 @property (nonatomic, strong) NSMutableDictionary *keyIndexes;
 @property (nonatomic, strong) NSMutableArray<HudViewCellData *> *hudDataArray;
 
-@property (nonatomic, strong) NSMutableArray<FSMetalHudSectionHeaderView *> *sectionHeaderViews;
-@property (nonatomic, strong) NSMutableArray<FSMetalHudRowView *> *rowViews;
+@property (nonatomic, strong) NSMutableArray<FLMetalHudSectionHeaderView *> *sectionHeaderViews;
+@property (nonatomic, strong) NSMutableArray<FLMetalHudRowView *> *rowViews;
 
 @end
 
-@implementation FSHudCardView
+@implementation FLHudCardView
 
 - (NSView *)hitTest:(NSPoint)point { return nil; }
 
@@ -254,13 +254,13 @@ static NSString *FSGetDeviceChipName(void) {
     
     NSColor *orangeColor = [NSColor colorWithRed:255/255.0 green:149/255.0 blue:0/255.0 alpha:1.0];
     _deviceLb = [self createLabelWithFontSize:12.0 bold:YES textColor:orangeColor];
-    _deviceLb.stringValue = FSGetDeviceChipName();
+    _deviceLb.stringValue = FLGetDeviceChipName();
     
     [self addSubview:_deviceLb];
     
-    for (NSUInteger cat = 0; cat < FSHudCategoryCount; cat++) {
-        FSMetalHudSectionHeaderView *headerView = [[FSMetalHudSectionHeaderView alloc] init];
-        headerView.titleLb.stringValue = FSHudCategoryTitle((FSHudCategory)cat);
+    for (NSUInteger cat = 0; cat < FLHudCategoryCount; cat++) {
+        FLMetalHudSectionHeaderView *headerView = [[FLMetalHudSectionHeaderView alloc] init];
+        headerView.titleLb.stringValue = FLHudCategoryTitle((FLHudCategory)cat);
         headerView.titleLb.textColor = [NSColor colorWithWhite:0.65 alpha:1.0];
         [self addSubview:headerView];
         [_sectionHeaderViews addObject:headerView];
@@ -284,7 +284,7 @@ static NSString *FSGetDeviceChipName(void) {
 - (void)appendTitle:(NSString *)title
 {
     if (title && title.length > 0) {
-        self.deviceLb.stringValue = [FSGetDeviceChipName() stringByAppendingFormat:@" %@",title];
+        self.deviceLb.stringValue = [FLGetDeviceChipName() stringByAppendingFormat:@" %@",title];
     }
 }
 
@@ -314,7 +314,7 @@ static NSString *FSGetDeviceChipName(void) {
 - (void)reloadRowViews
 {
     while (self.rowViews.count < self.hudDataArray.count) {
-        FSMetalHudRowView *rowView = [[FSMetalHudRowView alloc] init];
+        FLMetalHudRowView *rowView = [[FLMetalHudRowView alloc] init];
         [self addSubview:rowView];
         [self.rowViews addObject:rowView];
     }
@@ -342,13 +342,13 @@ static NSString *FSGetDeviceChipName(void) {
     
     _deviceLb.frame = CGRectMake(padding, 8, w - padding * 2, 16);
     
-    NSMutableArray<NSMutableArray<HudViewCellData *> *> *categorizedData = [NSMutableArray arrayWithCapacity:FSHudCategoryCount];
-    for (NSUInteger cat = 0; cat < FSHudCategoryCount; cat++) {
+    NSMutableArray<NSMutableArray<HudViewCellData *> *> *categorizedData = [NSMutableArray arrayWithCapacity:FLHudCategoryCount];
+    for (NSUInteger cat = 0; cat < FLHudCategoryCount; cat++) {
         [categorizedData addObject:[NSMutableArray array]];
     }
     
     for (HudViewCellData *data in self.hudDataArray) {
-        FSHudCategory cat = FSHudCategoryForKey(data.key);
+        FLHudCategory cat = FLHudCategoryForKey(data.key);
         [categorizedData[cat] addObject:data];
     }
     
@@ -357,9 +357,9 @@ static NSString *FSGetDeviceChipName(void) {
     CGFloat rowH = 17.0;
     
     NSUInteger globalRowIndex = 0;
-    for (NSUInteger cat = 0; cat < FSHudCategoryCount; cat++) {
+    for (NSUInteger cat = 0; cat < FLHudCategoryCount; cat++) {
         NSArray<HudViewCellData *> *items = categorizedData[cat];
-        FSMetalHudSectionHeaderView *secHeader = self.sectionHeaderViews[cat];
+        FLMetalHudSectionHeaderView *secHeader = self.sectionHeaderViews[cat];
         
         if (items.count > 0) {
             secHeader.frame = CGRectMake(0, currentY, w, headerH);
@@ -368,7 +368,7 @@ static NSString *FSGetDeviceChipName(void) {
             
             for (HudViewCellData *data in items) {
                 if (globalRowIndex < self.rowViews.count) {
-                    FSMetalHudRowView *rowView = self.rowViews[globalRowIndex];
+                    FLMetalHudRowView *rowView = self.rowViews[globalRowIndex];
                     rowView.valueLb.stringValue = data.value ?: @"";
                     rowView.frame = CGRectMake(0, currentY, w, rowH);
                     rowView.hidden = NO;
@@ -390,17 +390,17 @@ static NSString *FSGetDeviceChipName(void) {
 
 - (CGSize)intrinsicContentSize
 {
-    NSMutableArray<NSMutableArray<HudViewCellData *> *> *categorizedData = [NSMutableArray arrayWithCapacity:FSHudCategoryCount];
-    for (NSUInteger cat = 0; cat < FSHudCategoryCount; cat++) {
+    NSMutableArray<NSMutableArray<HudViewCellData *> *> *categorizedData = [NSMutableArray arrayWithCapacity:FLHudCategoryCount];
+    for (NSUInteger cat = 0; cat < FLHudCategoryCount; cat++) {
         [categorizedData addObject:[NSMutableArray array]];
     }
     for (HudViewCellData *data in self.hudDataArray) {
-        FSHudCategory cat = FSHudCategoryForKey(data.key);
+        FLHudCategory cat = FLHudCategoryForKey(data.key);
         [categorizedData[cat] addObject:data];
     }
     
     CGFloat totalH = 28.0; // Header Y offset
-    for (NSUInteger cat = 0; cat < FSHudCategoryCount; cat++) {
+    for (NSUInteger cat = 0; cat < FLHudCategoryCount; cat++) {
         NSUInteger count = categorizedData[cat].count;
         if (count > 0) {
             totalH += 18.0; // Section header
@@ -418,11 +418,11 @@ static NSString *FSGetDeviceChipName(void) {
 
 // UIKit Implementation (iOS/tvOS)
 
-@interface FSMetalHudSectionHeaderView : UIView
+@interface FLMetalHudSectionHeaderView : UIView
 @property (nonatomic, strong) UILabel *titleLb;
 @end
 
-@implementation FSMetalHudSectionHeaderView
+@implementation FLMetalHudSectionHeaderView
 
 - (UIView *)hitTest:(CGPoint)point withEvent:(UIEvent *)event { return nil; }
 
@@ -450,11 +450,11 @@ static NSString *FSGetDeviceChipName(void) {
 @end
 
 
-@interface FSMetalHudRowView : UIView
+@interface FLMetalHudRowView : UIView
 @property (nonatomic, strong) UILabel *valueLb;
 @end
 
-@implementation FSMetalHudRowView
+@implementation FLMetalHudRowView
 
 - (UIView *)hitTest:(CGPoint)point withEvent:(UIEvent *)event { return nil; }
 
@@ -488,19 +488,19 @@ static NSString *FSGetDeviceChipName(void) {
 @end
 
 
-@interface FSHudCardView ()
+@interface FLHudCardView ()
 
 @property (nonatomic, strong) UILabel *deviceLb;
 
 @property (nonatomic, strong) NSMutableDictionary *keyIndexes;
 @property (nonatomic, strong) NSMutableArray<HudViewCellData *> *hudDataArray;
 
-@property (nonatomic, strong) NSMutableArray<FSMetalHudSectionHeaderView *> *sectionHeaderViews;
-@property (nonatomic, strong) NSMutableArray<FSMetalHudRowView *> *rowViews;
+@property (nonatomic, strong) NSMutableArray<FLMetalHudSectionHeaderView *> *sectionHeaderViews;
+@property (nonatomic, strong) NSMutableArray<FLMetalHudRowView *> *rowViews;
 
 @end
 
-@implementation FSHudCardView
+@implementation FLHudCardView
 
 - (UIView *)hitTest:(CGPoint)point withEvent:(UIEvent *)event { return nil; }
 
@@ -528,13 +528,13 @@ static NSString *FSGetDeviceChipName(void) {
     
     UIColor *orangeColor = [UIColor colorWithRed:255/255.0 green:149/255.0 blue:0/255.0 alpha:1.0];
     _deviceLb = [self createLabelWithFontSize:12.0 bold:YES textColor:orangeColor];
-    _deviceLb.text = FSGetDeviceChipName();
+    _deviceLb.text = FLGetDeviceChipName();
     
     [self addSubview:_deviceLb];
     
-    for (NSUInteger cat = 0; cat < FSHudCategoryCount; cat++) {
-        FSMetalHudSectionHeaderView *headerView = [[FSMetalHudSectionHeaderView alloc] init];
-        headerView.titleLb.text = FSHudCategoryTitle((FSHudCategory)cat);
+    for (NSUInteger cat = 0; cat < FLHudCategoryCount; cat++) {
+        FLMetalHudSectionHeaderView *headerView = [[FLMetalHudSectionHeaderView alloc] init];
+        headerView.titleLb.text = FLHudCategoryTitle((FLHudCategory)cat);
         headerView.titleLb.textColor = [UIColor colorWithWhite:0.65 alpha:1.0];
         [self addSubview:headerView];
         [_sectionHeaderViews addObject:headerView];
@@ -552,7 +552,7 @@ static NSString *FSGetDeviceChipName(void) {
 - (void)appendTitle:(NSString *)title
 {
     if (title && title.length > 0) {
-        self.deviceLb.text = [FSGetDeviceChipName() stringByAppendingFormat:@" %@",title];
+        self.deviceLb.text = [FLGetDeviceChipName() stringByAppendingFormat:@" %@",title];
     }
 }
 
@@ -588,7 +588,7 @@ static NSString *FSGetDeviceChipName(void) {
 - (void)reloadRowViews
 {
     while (self.rowViews.count < self.hudDataArray.count) {
-        FSMetalHudRowView *rowView = [[FSMetalHudRowView alloc] init];
+        FLMetalHudRowView *rowView = [[FLMetalHudRowView alloc] init];
         [self addSubview:rowView];
         [self.rowViews addObject:rowView];
     }
@@ -616,13 +616,13 @@ static NSString *FSGetDeviceChipName(void) {
     
     _deviceLb.frame = CGRectMake(padding, 8, w - padding * 2, 16);
     
-    NSMutableArray<NSMutableArray<HudViewCellData *> *> *categorizedData = [NSMutableArray arrayWithCapacity:FSHudCategoryCount];
-    for (NSUInteger cat = 0; cat < FSHudCategoryCount; cat++) {
+    NSMutableArray<NSMutableArray<HudViewCellData *> *> *categorizedData = [NSMutableArray arrayWithCapacity:FLHudCategoryCount];
+    for (NSUInteger cat = 0; cat < FLHudCategoryCount; cat++) {
         [categorizedData addObject:[NSMutableArray array]];
     }
     
     for (HudViewCellData *data in self.hudDataArray) {
-        FSHudCategory cat = FSHudCategoryForKey(data.key);
+        FLHudCategory cat = FLHudCategoryForKey(data.key);
         [categorizedData[cat] addObject:data];
     }
     
@@ -631,9 +631,9 @@ static NSString *FSGetDeviceChipName(void) {
     CGFloat rowH = 17.0;
     
     NSUInteger globalRowIndex = 0;
-    for (NSUInteger cat = 0; cat < FSHudCategoryCount; cat++) {
+    for (NSUInteger cat = 0; cat < FLHudCategoryCount; cat++) {
         NSArray<HudViewCellData *> *items = categorizedData[cat];
-        FSMetalHudSectionHeaderView *secHeader = self.sectionHeaderViews[cat];
+        FLMetalHudSectionHeaderView *secHeader = self.sectionHeaderViews[cat];
         
         if (items.count > 0) {
             secHeader.frame = CGRectMake(0, currentY, w, headerH);
@@ -642,7 +642,7 @@ static NSString *FSGetDeviceChipName(void) {
             
             for (HudViewCellData *data in items) {
                 if (globalRowIndex < self.rowViews.count) {
-                    FSMetalHudRowView *rowView = self.rowViews[globalRowIndex];
+                    FLMetalHudRowView *rowView = self.rowViews[globalRowIndex];
                     rowView.valueLb.text = data.value ?: @"";
                     rowView.frame = CGRectMake(0, currentY, w, rowH);
                     rowView.hidden = NO;
@@ -664,17 +664,17 @@ static NSString *FSGetDeviceChipName(void) {
 
 - (CGSize)intrinsicContentSize
 {
-    NSMutableArray<NSMutableArray<HudViewCellData *> *> *categorizedData = [NSMutableArray arrayWithCapacity:FSHudCategoryCount];
-    for (NSUInteger cat = 0; cat < FSHudCategoryCount; cat++) {
+    NSMutableArray<NSMutableArray<HudViewCellData *> *> *categorizedData = [NSMutableArray arrayWithCapacity:FLHudCategoryCount];
+    for (NSUInteger cat = 0; cat < FLHudCategoryCount; cat++) {
         [categorizedData addObject:[NSMutableArray array]];
     }
     for (HudViewCellData *data in self.hudDataArray) {
-        FSHudCategory cat = FSHudCategoryForKey(data.key);
+        FLHudCategory cat = FLHudCategoryForKey(data.key);
         [categorizedData[cat] addObject:data];
     }
     
     CGFloat totalH = 28.0; // Header Y offset
-    for (NSUInteger cat = 0; cat < FSHudCategoryCount; cat++) {
+    for (NSUInteger cat = 0; cat < FLHudCategoryCount; cat++) {
         NSUInteger count = categorizedData[cat].count;
         if (count > 0) {
             totalH += 18.0; // Section header

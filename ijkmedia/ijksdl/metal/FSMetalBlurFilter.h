@@ -1,6 +1,6 @@
 //
-//  FSMetalBlurFilter.h
-//  FSPlayer
+//  FLMetalBlurFilter.h
+//  FlexPlayer
 //
 //  Created by debugly on 2026/6/16.
 //
@@ -11,7 +11,7 @@
 NS_ASSUME_NONNULL_BEGIN
 
 // 对图片做多次高斯模糊，生成可直接采样的 BGRA 纹理（用作视频背景）。
-@interface FSMetalBlurFilter : NSObject
+@interface FLMetalBlurFilter : NSObject
 
 - (instancetype)initWithDevice:(id<MTLDevice>)device;
 

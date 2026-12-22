@@ -4,27 +4,27 @@
  *
  * Copyright (c) 2024 debugly <qianlongxu@gmail.com>
  *
- * This file is part of FSPlayer.
+ * This file is part of FlexPlayer.
  *
- * FSPlayer is free software; you can redistribute it and/or
+ * FlexPlayer is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
  *
- * FSPlayer is distributed in the hope that it will be useful,
+ * FlexPlayer is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public
- * License along with FSPlayer; if not, write to the Free Software
+ * License along with FlexPlayer; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
 #ifndef IJKSDL_ANDROID_VULKAN__IJKSDL_GPU_VULKAN_H
 #define IJKSDL_ANDROID_VULKAN__IJKSDL_GPU_VULKAN_H
 
-#include "fs_vulkan_internal.h"
+#include "fl_vulkan_internal.h"
 
 struct SDL_GPU;
 
@@ -33,7 +33,7 @@ struct SDL_GPU;
  * 由 Android vout 创建（和 iOS 的 SDL_CreateGPU_WithContext 对应），
  * 再交给 ffplayer->gpu。
  */
-struct SDL_GPU *SDL_VulkanGPU_Create(const FSVulkanContext *ctx);
+struct SDL_GPU *SDL_VulkanGPU_Create(const FLVulkanContext *ctx);
 
 /*
  * 释放 SDL_GPU 的 Vulkan 资源（纹理、管线、FBO 等），device 必须还活着。

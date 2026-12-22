@@ -1,6 +1,6 @@
 //
-//  FSMetalSubtitlePipeline.h
-//  FSPlayer
+//  FLMetalSubtitlePipeline.h
+//  FlexPlayer
 //
 //  Created by debugly on 2022/12/23.
 //
@@ -10,24 +10,24 @@
 NS_ASSUME_NONNULL_BEGIN
 
 typedef enum : NSUInteger {
-    FSMetalSubtitleOutFormatDIRECT,
-    FSMetalSubtitleOutFormatSWAP_RB
-} FSMetalSubtitleOutFormat;
+    FLMetalSubtitleOutFormatDIRECT,
+    FLMetalSubtitleOutFormatSWAP_RB
+} FLMetalSubtitleOutFormat;
 
 typedef enum : NSUInteger {
-    FSMetalSubtitleInFormatBRGA,
-    FSMetalSubtitleInFormatA8,
-} FSMetalSubtitleInFormat;
+    FLMetalSubtitleInFormatBRGA,
+    FLMetalSubtitleInFormatA8,
+} FLMetalSubtitleInFormat;
 
-@interface FSMetalSubtitlePipeline : NSObject
-
-- (instancetype)initWithDevice:(id<MTLDevice>)device
-                      inFormat:(FSMetalSubtitleInFormat)inFormat
-                     outFormat:(FSMetalSubtitleOutFormat)outFormat;
+@interface FLMetalSubtitlePipeline : NSObject
 
 - (instancetype)initWithDevice:(id<MTLDevice>)device
-                      inFormat:(FSMetalSubtitleInFormat)inFormat
-                     outFormat:(FSMetalSubtitleOutFormat)outFormat
+                      inFormat:(FLMetalSubtitleInFormat)inFormat
+                     outFormat:(FLMetalSubtitleOutFormat)outFormat;
+
+- (instancetype)initWithDevice:(id<MTLDevice>)device
+                      inFormat:(FLMetalSubtitleInFormat)inFormat
+                     outFormat:(FLMetalSubtitleOutFormat)outFormat
               colorPixelFormat:(MTLPixelFormat)colorPixelFormat;
 
 - (BOOL)createRenderPipelineIfNeed;

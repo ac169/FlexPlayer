@@ -4,20 +4,20 @@
  *
  * Copyright (c) 2019 debugly <qianlongxu@gmail.com>
  *
- * This file is part of FSPlayer.
+ * This file is part of FlexPlayer.
  *
- * FSPlayer is free software; you can redistribute it and/or
+ * FlexPlayer is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
  *
- * FSPlayer is distributed in the hope that it will be useful,
+ * FlexPlayer is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public
- * License along with FSPlayer; if not, write to the Free Software
+ * License along with FlexPlayer; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
@@ -30,14 +30,14 @@
 
 #include <stdlib.h>
 
-typedef struct FSTileSlot {
+typedef struct FLTileSlot {
     AVFrame *frame;        // 已 av_frame_ref 的 tile 帧（owned），渲染侧再转 CVPixelBuffer
     int x, y;              // tile 在 canvas 上的位置
     int w, h;              // tile 尺寸
     int filled;            // 是否已填充
-} FSTileSlot;
+} FLTileSlot;
 
-void fs_tile_acc_free(FSTileAccumulator *acc)
+void fl_tile_acc_free(FLTileAccumulator *acc)
 {
     if (!acc || !acc->tiles)
         return;
@@ -56,19 +56,19 @@ void fs_tile_acc_free(FSTileAccumulator *acc)
     acc->tile_canvas_h = 0;
 }
 
-int fs_tile_acc_is_pending(const FSTileAccumulator *acc)
+int fl_tile_acc_is_pending(const FLTileAccumulator *acc)
 {
     if (!acc || !acc->tile_mode) return 0;
     return acc->tile_ready ? 0 : 1;
 }
 
-int fs_tile_acc_count(const FSTileAccumulator *acc)
+int fl_tile_acc_count(const FLTileAccumulator *acc)
 {
     if (!acc || !acc->tile_mode) return 0;
     return acc->tile_received;
 }
 
-void fs_tile_acc_get_canvas(const FSTileAccumulator *acc, int *out_w, int *out_h) {
+void fl_tile_acc_get_canvas(const FLTileAccumulator *acc, int *out_w, int *out_h) {
     if (!acc || !acc->tile_mode) return;
     if (out_w) {
         *out_w = acc->tile_canvas_w;
@@ -78,7 +78,7 @@ void fs_tile_acc_get_canvas(const FSTileAccumulator *acc, int *out_w, int *out_h
     }
 }
 
-int fs_tile_acc_get_avframes(const FSTileAccumulator *acc,
+int fl_tile_acc_get_avframes(const FLTileAccumulator *acc,
                              AVFrame **out_frames,
                              int *out_x, int *out_y,
                              int *out_w, int *out_h,
@@ -88,7 +88,7 @@ int fs_tile_acc_get_avframes(const FSTileAccumulator *acc,
     int n = acc->tile_expected < max_count ? acc->tile_expected : max_count;
     int k = 0;
     for (int i = 0; i < n; i++) {
-        FSTileSlot *slot = &acc->tiles[i];
+        FLTileSlot *slot = &acc->tiles[i];
         if (!slot->filled || !slot->frame) continue;
         if (out_frames) out_frames[k] = slot->frame;
         if (out_x) out_x[k] = slot->x;
@@ -100,19 +100,19 @@ int fs_tile_acc_get_avframes(const FSTileAccumulator *acc,
     return k;
 }
 
-int fs_tile_acc_fill(SDL_VoutOverlay *overlay, FSTileAccumulator *acc, const AVFrame *frame)
+int fl_tile_acc_fill(SDL_VoutOverlay *overlay, FLTileAccumulator *acc, const AVFrame *frame)
 {
     if (!overlay || !acc || !frame)
         return -100;
 
     /* ---------- HEIC tile grid 分支 ----------
        Tile grids carry each tile's AVFrame up to the renderer, which converts to
-       CVPixelBuffer itself (FSMetalView) or uploads it directly (FSPlaceboView) —
+       CVPixelBuffer itself (FLMetalView) or uploads it directly (FLPlaceboView) —
        matching the single-frame path. Tiles always accumulate here; renderers that
        cannot composite tiles yet simply won't display them. */
-    FSTileGridMetadata *tmeta = NULL;
-    if (frame->opaque_ref && frame->opaque_ref->size >= (int)sizeof(FSTileGridMetadata)) {
-        tmeta = (FSTileGridMetadata *)frame->opaque_ref->data;
+    FLTileGridMetadata *tmeta = NULL;
+    if (frame->opaque_ref && frame->opaque_ref->size >= (int)sizeof(FLTileGridMetadata)) {
+        tmeta = (FLTileGridMetadata *)frame->opaque_ref->data;
         if (tmeta->nb_tiles <= 0 || tmeta->canvas_w <= 0 || tmeta->canvas_h <= 0) {
             tmeta = NULL; // 非法元数据，回落到单帧
         }
@@ -126,7 +126,7 @@ int fs_tile_acc_fill(SDL_VoutOverlay *overlay, FSTileAccumulator *acc, const AVF
             acc->tile_canvas_h != tmeta->canvas_h) {
 
             // 之前可能有残留，先清理
-            fs_tile_acc_free(acc);
+            fl_tile_acc_free(acc);
 
             acc->tile_mode     = 1;
             acc->tile_expected = tmeta->nb_tiles;
@@ -134,7 +134,7 @@ int fs_tile_acc_fill(SDL_VoutOverlay *overlay, FSTileAccumulator *acc, const AVF
             acc->tile_ready    = 0;
             acc->tile_canvas_w = tmeta->canvas_w;
             acc->tile_canvas_h = tmeta->canvas_h;
-            acc->tiles = (FSTileSlot *)calloc((size_t)tmeta->nb_tiles, sizeof(FSTileSlot));
+            acc->tiles = (FLTileSlot *)calloc((size_t)tmeta->nb_tiles, sizeof(FLTileSlot));
             if (!acc->tiles) {
                 ALOGE("HEIC tile_mode: allocate tiles array failed");
                 acc->tile_expected = 0;
@@ -151,7 +151,7 @@ int fs_tile_acc_fill(SDL_VoutOverlay *overlay, FSTileAccumulator *acc, const AVF
             return 1; // 忽略此帧，但仍处于 tile 模式，继续累积
         }
 
-        FSTileSlot *slot = &acc->tiles[idx];
+        FLTileSlot *slot = &acc->tiles[idx];
         // 如果该槽位已有（重复 put 导致），先释放旧的
         if (slot->frame) {
             av_frame_free(&slot->frame);
@@ -160,7 +160,7 @@ int fs_tile_acc_fill(SDL_VoutOverlay *overlay, FSTileAccumulator *acc, const AVF
         }
 
         // 保留该 tile 的原始 AVFrame（含色彩/像素信息，VTB 的 CVPixelBuffer 随 data[3]
-        // 一起被 av_frame_ref 保活），转成 CVPixelBuffer 的工作交给渲染侧（FSMetalView）。
+        // 一起被 av_frame_ref 保活），转成 CVPixelBuffer 的工作交给渲染侧（FLMetalView）。
         slot->frame = av_frame_alloc();
         if (!slot->frame) {
             ALOGE("HEIC tile_mode: av_frame_alloc failed for tile %d", idx);
@@ -193,7 +193,7 @@ int fs_tile_acc_fill(SDL_VoutOverlay *overlay, FSTileAccumulator *acc, const AVF
     /* ---------- 普通单帧路径（非 tile 或 opaque 丢失） ---------- */
     // 若此前处于 tile 模式（切换到普通视频），清理 tile 状态
     if (acc->tile_mode) {
-        fs_tile_acc_free(acc);
+        fl_tile_acc_free(acc);
         overlay->is_tile_grid  = 0;
     }
     return 0;

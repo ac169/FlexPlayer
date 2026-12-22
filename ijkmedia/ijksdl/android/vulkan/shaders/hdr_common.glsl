@@ -1,11 +1,11 @@
-// HDR 相关函数与常量：逐字移植自 iOS ijkmedia/ijksdl/metal/FSMetalShaders.metal
+// HDR 相关函数与常量：逐字移植自 iOS ijkmedia/ijksdl/metal/FLMetalShaders.metal
 // 供 yuv.frag（软解）与 external.frag（MediaCodec 零拷贝）共用。
 // 注意：这里约定传进来的 rgb_2020 是 BT.2020 的**非线性**电信号（未做 EOTF）。
 
-// 传输函数，取值和 iOS 的 FSColorTransferFunc 一致
-#define FS_TRANSFER_LINEAR 0
-#define FS_TRANSFER_PQ     1
-#define FS_TRANSFER_HLG    2
+// 传输函数，取值和 iOS 的 FLColorTransferFunc 一致
+#define FL_TRANSFER_LINEAR 0
+#define FL_TRANSFER_PQ     1
+#define FL_TRANSFER_HLG    2
 
 // BT.2020 -> BT.709（线性光）。iOS 的 RGB2020_TO_XYZ * XYZ_TO_RGB709 展开后的结果，
 // 白点保持不变（(1,1,1) -> (1.0001,1.0001,1.0000)）。
@@ -99,9 +99,9 @@ vec3 tonemap(vec3 x)
 vec3 hdr_direct(vec3 rgb_2020, int tf)
 {
     vec3 linear;
-    if (tf == FS_TRANSFER_PQ) {
+    if (tf == FL_TRANSFER_PQ) {
         linear = st_2084_eotf_vec(rgb_2020) * (10000.0 / 203.0);
-    } else if (tf == FS_TRANSFER_HLG) {
+    } else if (tf == FL_TRANSFER_HLG) {
         linear = arib_b67_eotf_vec(rgb_2020) * (1000.0 / 203.0);
     } else {
         linear = rec_1886_eotf_vec(rgb_2020);
@@ -114,9 +114,9 @@ vec3 hdr2sdr(vec3 rgb_2020, int tf)
 {
     vec3 linear;
     const float peak_luminance = 50.0;
-    if (tf == FS_TRANSFER_PQ) {
+    if (tf == FL_TRANSFER_PQ) {
         linear = (10000.0 / peak_luminance) * st_2084_eotf_vec(rgb_2020);
-    } else if (tf == FS_TRANSFER_HLG) {
+    } else if (tf == FL_TRANSFER_HLG) {
         linear = (1000.0 / peak_luminance) * arib_b67_eotf_vec(rgb_2020);
     } else {
         linear = rec_1886_eotf_vec(rgb_2020);

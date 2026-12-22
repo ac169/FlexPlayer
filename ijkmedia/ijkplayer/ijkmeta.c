@@ -5,20 +5,20 @@
  * Copyright (c) 2014 Zhang Rui <bbcallen@gmail.com>
  * Copyright (c) 2019 debugly <qianlongxu@gmail.com>
  *
- * This file is part of FSPlayer.
+ * This file is part of FlexPlayer.
  *
- * FSPlayer is free software; you can redistribute it and/or
+ * FlexPlayer is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
  *
- * FSPlayer is distributed in the hope that it will be useful,
+ * FlexPlayer is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public
- * License along with FSPlayer; if not, write to the Free Software
+ * License along with FlexPlayer; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
@@ -28,7 +28,7 @@
 #include "ff_ffplay.h"
 #include "ff_version.h"
 
-#define FS_META_INIT_CAPACITY 13
+#define FL_META_INIT_CAPACITY 13
 
 struct IjkMediaMeta {
     SDL_mutex *mutex;
@@ -117,11 +117,11 @@ void ijkmeta_append_child_l(IjkMediaMeta *meta, IjkMediaMeta *child)
         return;
 
     if (!meta->children) {
-        meta->children = (IjkMediaMeta **)calloc(FS_META_INIT_CAPACITY, sizeof(IjkMediaMeta *));
+        meta->children = (IjkMediaMeta **)calloc(FL_META_INIT_CAPACITY, sizeof(IjkMediaMeta *));
         if (!meta->children)
             return;
         meta->children_count    = 0;
-        meta->children_capacity = FS_META_INIT_CAPACITY;
+        meta->children_capacity = FL_META_INIT_CAPACITY;
     } else if (meta->children_count >= meta->children_capacity) {
         size_t new_capacity = meta->children_capacity * 2;
         IjkMediaMeta **new_children = (IjkMediaMeta **)calloc(new_capacity, sizeof(IjkMediaMeta *));
@@ -195,18 +195,18 @@ int ijkmeta_update_icy_from_avformat_context_l(IjkMediaMeta *meta, AVFormatConte
     char *temp = NULL;
     char *ptr = av_strtok(metadata, ";", &temp);
     while (ptr) {
-        char *fs=ptr,*token;
-        char *colon = strchr(fs, '=');
+        char *fl=ptr,*token;
+        char *colon = strchr(fl, '=');
         if (!colon)
             continue;
         *colon = '\0';
         token = colon + 2;
         token[strlen(token)-1] = '\0';
-        //av_log(NULL, AV_LOG_DEBUG, "icy_metadata key value:%s=%s\n",fs,token);
+        //av_log(NULL, AV_LOG_DEBUG, "icy_metadata key value:%s=%s\n",fl,token);
         
-        const char *old_value = ijkmeta_get_string_l(meta, fs);
+        const char *old_value = ijkmeta_get_string_l(meta, fl);
         if (token != old_value && (token && old_value && strcmp(token, old_value))) {
-            ijkmeta_set_string_l(meta, fs, token);
+            ijkmeta_set_string_l(meta, fl, token);
             r++;
         }
         ptr = av_strtok(NULL, ";", &temp);
@@ -260,16 +260,16 @@ void ijkmeta_set_avformat_context_l(IjkMediaMeta *meta, AVFormatContext *ic)
         return;
 
     if (ic->iformat && ic->iformat->name)
-        ijkmeta_set_string_l(meta, FSM_KEY_FORMAT, ic->iformat->name);
+        ijkmeta_set_string_l(meta, FLM_KEY_FORMAT, ic->iformat->name);
 
     if (ic->duration != AV_NOPTS_VALUE)
-        ijkmeta_set_int64_l(meta, FSM_KEY_DURATION_US, ic->duration);
+        ijkmeta_set_int64_l(meta, FLM_KEY_DURATION_US, ic->duration);
 
     if (ic->start_time != AV_NOPTS_VALUE)
-        ijkmeta_set_int64_l(meta, FSM_KEY_START_US, ic->start_time);
+        ijkmeta_set_int64_l(meta, FLM_KEY_START_US, ic->start_time);
 
     if (ic->bit_rate)
-        ijkmeta_set_int64_l(meta, FSM_KEY_BITRATE, ic->bit_rate);
+        ijkmeta_set_int64_l(meta, FLM_KEY_BITRATE, ic->bit_rate);
     
     //printf all ic metadata
     AVDictionaryEntry *tag = NULL;
@@ -277,7 +277,7 @@ void ijkmeta_set_avformat_context_l(IjkMediaMeta *meta, AVFormatContext *ic)
         if (tag->value)
             av_log(NULL, AV_LOG_DEBUG, "ic metadata item:%s=%s\n", tag->key, tag->value);
     
-    char *ic_string_val_keys[] = {FSM_KEY_ARTIST,FSM_KEY_ALBUM,FSM_KEY_TYER,FSM_KEY_MINOR_VER,FSM_KEY_COMPATIBLE_BRANDS,FSM_KEY_MAJOR_BRAND,FSM_KEY_LYRICS,FSM_KEY_ICY_BR,FSM_KEY_ICY_DESC,FSM_KEY_ICY_GENRE,FSM_KEY_ICY_NAME,FSM_KEY_ICY_PUB,FSM_KEY_ICY_URL,FSM_KEY_ICY_ST,FSM_KEY_ICY_SU,NULL};
+    char *ic_string_val_keys[] = {FLM_KEY_ARTIST,FLM_KEY_ALBUM,FLM_KEY_TYER,FLM_KEY_MINOR_VER,FLM_KEY_COMPATIBLE_BRANDS,FLM_KEY_MAJOR_BRAND,FLM_KEY_LYRICS,FLM_KEY_ICY_BR,FLM_KEY_ICY_DESC,FLM_KEY_ICY_GENRE,FLM_KEY_ICY_NAME,FLM_KEY_ICY_PUB,FLM_KEY_ICY_URL,FLM_KEY_ICY_ST,FLM_KEY_ICY_SU,NULL};
     {
         char **ic_key_header = ic_string_val_keys;
         char *ic_key;
@@ -301,9 +301,9 @@ void ijkmeta_set_avformat_context_l(IjkMediaMeta *meta, AVFormatContext *ic)
             long start = (long)(chapter->start * tb);
             long end = (long)(chapter->end * tb);
             IjkMediaMeta *sub_meta = ijkmeta_create();
-            ijkmeta_set_int64_l(sub_meta, FSM_META_KEY_START, start);
-            ijkmeta_set_int64_l(sub_meta, FSM_META_KEY_END, end);
-            ijkmeta_set_int64_l(sub_meta, FSM_META_KEY_ID, chapter->id);
+            ijkmeta_set_int64_l(sub_meta, FLM_META_KEY_START, start);
+            ijkmeta_set_int64_l(sub_meta, FLM_META_KEY_END, end);
+            ijkmeta_set_int64_l(sub_meta, FLM_META_KEY_ID, chapter->id);
             
             //set all raw meta
             AVDictionaryEntry *tag = NULL;
@@ -313,7 +313,7 @@ void ijkmeta_set_avformat_context_l(IjkMediaMeta *meta, AVFormatContext *ic)
             ijkmeta_append_child_l(chapter_meta, sub_meta);
         }
         if (chapter_meta) {
-            ijkmeta_set_string_l(chapter_meta, FSM_KEY_TYPE, FSM_VAL_TYPE__CHAPTER);
+            ijkmeta_set_string_l(chapter_meta, FLM_KEY_TYPE, FLM_VAL_TYPE__CHAPTER);
             ijkmeta_append_child_l(meta, chapter_meta);
         }
     }
@@ -341,21 +341,21 @@ void ijkmeta_set_avformat_context_l(IjkMediaMeta *meta, AVFormatContext *ic)
         AVCodecParameters *codecpar = st->codecpar;
         const char *codec_name = avcodec_get_name(codecpar->codec_id);
         if (codec_name)
-            ijkmeta_set_string_l(stream_meta, FSM_KEY_CODEC_NAME, codec_name);
+            ijkmeta_set_string_l(stream_meta, FLM_KEY_CODEC_NAME, codec_name);
         
         const AVCodec *codec = avcodec_find_decoder(codecpar->codec_id);
         if (codec) {
             if (codec->long_name)
-                ijkmeta_set_string_l(stream_meta, FSM_KEY_CODEC_LONG_NAME, codec->long_name);
+                ijkmeta_set_string_l(stream_meta, FLM_KEY_CODEC_LONG_NAME, codec->long_name);
             if (codecpar->codec_type == AVMEDIA_TYPE_VIDEO && codecpar->format != AV_PIX_FMT_NONE) {
-                ijkmeta_set_string_l(stream_meta, FSM_KEY_CODEC_PIXEL_FORMAT, av_get_pix_fmt_name(codecpar->format));
+                ijkmeta_set_string_l(stream_meta, FLM_KEY_CODEC_PIXEL_FORMAT, av_get_pix_fmt_name(codecpar->format));
             } else if (codecpar->codec_type == AVMEDIA_TYPE_AUDIO && codecpar->format != AV_SAMPLE_FMT_NONE) {
-                ijkmeta_set_string_l(stream_meta, FSM_KEY_CODEC_PIXEL_FORMAT, av_get_sample_fmt_name(codecpar->format));
+                ijkmeta_set_string_l(stream_meta, FLM_KEY_CODEC_PIXEL_FORMAT, av_get_sample_fmt_name(codecpar->format));
             }
         }
 
         if (codecpar->profile != AV_PROFILE_UNKNOWN) {
-            ijkmeta_set_int64_l(stream_meta, FSM_KEY_CODEC_PROFILE_ID, codecpar->profile);
+            ijkmeta_set_int64_l(stream_meta, FLM_KEY_CODEC_PROFILE_ID, codecpar->profile);
             const char *profile = NULL;
             if (codec) {
                 profile = av_get_profile_name(codec, codecpar->profile);
@@ -367,35 +367,35 @@ void ijkmeta_set_avformat_context_l(IjkMediaMeta *meta, AVFormatContext *ic)
                 profile = ff_get_profile_name_fallback(codecpar->codec_id, codecpar->profile);
             }
             if (profile) {
-                ijkmeta_set_string_l(stream_meta, FSM_KEY_CODEC_PROFILE, profile);
+                ijkmeta_set_string_l(stream_meta, FLM_KEY_CODEC_PROFILE, profile);
             }
-            ijkmeta_set_int64_l(stream_meta, FSM_KEY_CODEC_LEVEL, codecpar->level);
+            ijkmeta_set_int64_l(stream_meta, FLM_KEY_CODEC_LEVEL, codecpar->level);
         }
 
         int64_t bitrate = get_bit_rate(codecpar);
         if (bitrate > 0) {
-            ijkmeta_set_int64_l(stream_meta, FSM_KEY_BITRATE, bitrate);
+            ijkmeta_set_int64_l(stream_meta, FLM_KEY_BITRATE, bitrate);
         }
 
         switch (codecpar->codec_type) {
             case AVMEDIA_TYPE_VIDEO: {
-                ijkmeta_set_string_l(stream_meta, FSM_KEY_TYPE, FSM_VAL_TYPE__VIDEO);
+                ijkmeta_set_string_l(stream_meta, FLM_KEY_TYPE, FLM_VAL_TYPE__VIDEO);
 
                 if (codecpar->width > 0)
-                    ijkmeta_set_int64_l(stream_meta, FSM_KEY_WIDTH, codecpar->width);
+                    ijkmeta_set_int64_l(stream_meta, FLM_KEY_WIDTH, codecpar->width);
                 if (codecpar->height > 0)
-                    ijkmeta_set_int64_l(stream_meta, FSM_KEY_HEIGHT, codecpar->height);
+                    ijkmeta_set_int64_l(stream_meta, FLM_KEY_HEIGHT, codecpar->height);
                 if (st->sample_aspect_ratio.num > 0 && st->sample_aspect_ratio.den > 0) {
-                    ijkmeta_set_int64_l(stream_meta, FSM_KEY_SAR_NUM, codecpar->sample_aspect_ratio.num);
-                    ijkmeta_set_int64_l(stream_meta, FSM_KEY_SAR_DEN, codecpar->sample_aspect_ratio.den);
+                    ijkmeta_set_int64_l(stream_meta, FLM_KEY_SAR_NUM, codecpar->sample_aspect_ratio.num);
+                    ijkmeta_set_int64_l(stream_meta, FLM_KEY_SAR_DEN, codecpar->sample_aspect_ratio.den);
                 }
                 if (st->avg_frame_rate.num > 0 && st->avg_frame_rate.den > 0) {
-                    ijkmeta_set_int64_l(stream_meta, FSM_KEY_FPS_NUM, st->avg_frame_rate.num);
-                    ijkmeta_set_int64_l(stream_meta, FSM_KEY_FPS_DEN, st->avg_frame_rate.den);
+                    ijkmeta_set_int64_l(stream_meta, FLM_KEY_FPS_NUM, st->avg_frame_rate.num);
+                    ijkmeta_set_int64_l(stream_meta, FLM_KEY_FPS_DEN, st->avg_frame_rate.den);
                 }
                 if (st->r_frame_rate.num > 0 && st->r_frame_rate.den > 0) {
-                    ijkmeta_set_int64_l(stream_meta, FSM_KEY_TBR_NUM, st->avg_frame_rate.num);
-                    ijkmeta_set_int64_l(stream_meta, FSM_KEY_TBR_DEN, st->avg_frame_rate.den);
+                    ijkmeta_set_int64_l(stream_meta, FLM_KEY_TBR_NUM, st->avg_frame_rate.num);
+                    ijkmeta_set_int64_l(stream_meta, FLM_KEY_TBR_DEN, st->avg_frame_rate.den);
                 }
                 if (codecpar->color_range != AVCOL_RANGE_UNSPECIFIED) {
                     const char *range = NULL;
@@ -403,7 +403,7 @@ void ijkmeta_set_avformat_context_l(IjkMediaMeta *meta, AVFormatContext *ic)
                     else if (codecpar->color_range == AVCOL_RANGE_JPEG) range = "full";
                     else range = av_color_range_name(codecpar->color_range);
                     if (range)
-                        ijkmeta_set_string_l(stream_meta, FSM_KEY_COLOR_RANGE, range);
+                        ijkmeta_set_string_l(stream_meta, FLM_KEY_COLOR_RANGE, range);
                 }
                 if (codecpar->color_space != AVCOL_SPC_UNSPECIFIED) {
                     const char *space = NULL;
@@ -412,7 +412,7 @@ void ijkmeta_set_avformat_context_l(IjkMediaMeta *meta, AVFormatContext *ic)
                     else if (codecpar->color_space == AVCOL_SPC_SMPTE170M) space = "bt.601";
                     else space = av_color_space_name(codecpar->color_space);
                     if (space)
-                        ijkmeta_set_string_l(stream_meta, FSM_KEY_COLOR_SPACE, space);
+                        ijkmeta_set_string_l(stream_meta, FLM_KEY_COLOR_SPACE, space);
                 }
                 if (codecpar->color_primaries != AVCOL_PRI_UNSPECIFIED) {
                     const char *prim = NULL;
@@ -421,7 +421,7 @@ void ijkmeta_set_avformat_context_l(IjkMediaMeta *meta, AVFormatContext *ic)
                     else if (codecpar->color_primaries == AVCOL_PRI_SMPTE170M) prim = "bt.601";
                     else prim = av_color_primaries_name(codecpar->color_primaries);
                     if (prim)
-                        ijkmeta_set_string_l(stream_meta, FSM_KEY_COLOR_PRIMARIES, prim);
+                        ijkmeta_set_string_l(stream_meta, FLM_KEY_COLOR_PRIMARIES, prim);
                 }
                 if (codecpar->color_trc != AVCOL_TRC_UNSPECIFIED) {
                     const char *trc = NULL;
@@ -431,7 +431,7 @@ void ijkmeta_set_avformat_context_l(IjkMediaMeta *meta, AVFormatContext *ic)
                     else if (codecpar->color_trc == AVCOL_TRC_ARIB_STD_B67) trc = "hlg";
                     else trc = av_color_transfer_name(codecpar->color_trc);
                     if (trc)
-                        ijkmeta_set_string_l(stream_meta, FSM_KEY_COLOR_TRANSFER, trc);
+                        ijkmeta_set_string_l(stream_meta, FLM_KEY_COLOR_TRANSFER, trc);
                 }
                 if (codecpar->chroma_location != AVCHROMA_LOC_UNSPECIFIED) {
                     const char *chroma = NULL;
@@ -439,35 +439,35 @@ void ijkmeta_set_avformat_context_l(IjkMediaMeta *meta, AVFormatContext *ic)
                     else if (codecpar->chroma_location == AVCHROMA_LOC_CENTER) chroma = "mpeg1/jpeg";
                     else chroma = av_chroma_location_name(codecpar->chroma_location);
                     if (chroma)
-                        ijkmeta_set_string_l(stream_meta, FSM_KEY_CHROMA_LOCATION, chroma);
+                        ijkmeta_set_string_l(stream_meta, FLM_KEY_CHROMA_LOCATION, chroma);
                 }
                 break;
             }
             case AVMEDIA_TYPE_AUDIO: {
-                ijkmeta_set_string_l(stream_meta, FSM_KEY_TYPE, FSM_VAL_TYPE__AUDIO);
+                ijkmeta_set_string_l(stream_meta, FLM_KEY_TYPE, FLM_VAL_TYPE__AUDIO);
 
                 if (codecpar->sample_rate)
-                    ijkmeta_set_int64_l(stream_meta, FSM_KEY_SAMPLE_RATE, codecpar->sample_rate);
+                    ijkmeta_set_int64_l(stream_meta, FLM_KEY_SAMPLE_RATE, codecpar->sample_rate);
 
-                AVDictionaryEntry *lang = av_dict_get(st->metadata, FSM_KEY_LANGUAGE, NULL, AV_DICT_IGNORE_SUFFIX);
+                AVDictionaryEntry *lang = av_dict_get(st->metadata, FLM_KEY_LANGUAGE, NULL, AV_DICT_IGNORE_SUFFIX);
                 if (lang && lang->value)
-                    ijkmeta_set_string_l(stream_meta, FSM_KEY_LANGUAGE, lang->value);
+                    ijkmeta_set_string_l(stream_meta, FLM_KEY_LANGUAGE, lang->value);
                 char describe[64];
                 if (av_channel_layout_describe(&codecpar->ch_layout, describe, sizeof(describe)) > 0) {
-                    ijkmeta_set_string_l(stream_meta, FSM_KEY_DESCRIBE, describe);
+                    ijkmeta_set_string_l(stream_meta, FLM_KEY_DESCRIBE, describe);
                 }
-                AVDictionaryEntry *title = av_dict_get(st->metadata, FSM_KEY_TITLE, NULL, AV_DICT_IGNORE_SUFFIX);
+                AVDictionaryEntry *title = av_dict_get(st->metadata, FLM_KEY_TITLE, NULL, AV_DICT_IGNORE_SUFFIX);
                 if (title && title->value)
-                    ijkmeta_set_string_l(stream_meta, FSM_KEY_TITLE, title->value);
+                    ijkmeta_set_string_l(stream_meta, FLM_KEY_TITLE, title->value);
                 break;
             }
             case AVMEDIA_TYPE_SUBTITLE: {
-                ijkmeta_set_string_l(stream_meta, FSM_KEY_TYPE, FSM_VAL_TYPE__TIMEDTEXT);
-                AVDictionaryEntry *lang = av_dict_get(st->metadata, FSM_KEY_LANGUAGE, NULL, AV_DICT_IGNORE_SUFFIX);
+                ijkmeta_set_string_l(stream_meta, FLM_KEY_TYPE, FLM_VAL_TYPE__TIMEDTEXT);
+                AVDictionaryEntry *lang = av_dict_get(st->metadata, FLM_KEY_LANGUAGE, NULL, AV_DICT_IGNORE_SUFFIX);
                 if (lang && lang->value)
-                    ijkmeta_set_string_l(stream_meta, FSM_KEY_LANGUAGE, lang->value);
+                    ijkmeta_set_string_l(stream_meta, FLM_KEY_LANGUAGE, lang->value);
                 
-                AVDictionaryEntry *title = av_dict_get(st->metadata, FSM_KEY_TITLE, NULL, AV_DICT_IGNORE_SUFFIX);
+                AVDictionaryEntry *title = av_dict_get(st->metadata, FLM_KEY_TITLE, NULL, AV_DICT_IGNORE_SUFFIX);
                 
                 if (!title || !title->value) {
                     title = av_dict_get(st->metadata, "name", NULL, AV_DICT_IGNORE_SUFFIX);
@@ -478,16 +478,16 @@ void ijkmeta_set_avformat_context_l(IjkMediaMeta *meta, AVFormatContext *ic)
                 }
                 
                 if (title && title->value)
-                    ijkmeta_set_string_l(stream_meta, FSM_KEY_TITLE, title->value);
+                    ijkmeta_set_string_l(stream_meta, FLM_KEY_TITLE, title->value);
                 break;
             }
             default: {
-                ijkmeta_set_string_l(stream_meta, FSM_KEY_TYPE, FSM_VAL_TYPE__UNKNOWN);
+                ijkmeta_set_string_l(stream_meta, FLM_KEY_TYPE, FLM_VAL_TYPE__UNKNOWN);
                 break;
             }
         }
 
-        ijkmeta_set_int64_l(stream_meta, FSM_KEY_STREAM_IDX, i);
+        ijkmeta_set_int64_l(stream_meta, FLM_KEY_STREAM_IDX, i);
         
         ijkmeta_append_child_l(meta, stream_meta);
         stream_meta = NULL;

@@ -1,5 +1,5 @@
 //
-//  FSMetalRenderer.h
+//  FLMetalRenderer.h
 //  FFmpegTutorial-macOS
 //
 //  Created by debugly on 2022/11/23.
@@ -7,13 +7,13 @@
 //
 
 @import MetalKit;
-#import "FSMetalShaderTypes.h"
+#import "FLMetalShaderTypes.h"
 
-@class FSMetalPipelineMeta;
+@class FLMetalPipelineMeta;
 
 NS_ASSUME_NONNULL_BEGIN
 
-@interface FSMetalRenderer : NSObject
+@interface FLMetalRenderer : NSObject
 
 @property (nonatomic, assign) float xRotateDegrees;
 @property (nonatomic, assign) float yRotateDegrees;
@@ -31,7 +31,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (BOOL)matchPixelBuffer:(CVPixelBufferRef)pixelBuffer;
 - (void)updateColorAdjustment:(vector_float4)c;
 
-- (BOOL)createRenderPipelineIfNeed:(FSMetalPipelineMeta *)pipelineMeta blend:(BOOL)blend;
+- (BOOL)createRenderPipelineIfNeed:(FLMetalPipelineMeta *)pipelineMeta blend:(BOOL)blend;
 - (void)uploadTextureWithEncoder:(id<MTLRenderCommandEncoder>)encoder
                         textures:(NSArray*)textures;
 @end

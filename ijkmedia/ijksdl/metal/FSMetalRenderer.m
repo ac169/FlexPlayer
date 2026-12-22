@@ -1,17 +1,17 @@
 //
-//  FSMetalRenderer.m
+//  FLMetalRenderer.m
 //  FFmpegTutorial-macOS
 //
 //  Created by debugly on 2022/11/23.
 //  Copyright © 2022 debugly's Awesome FFmpeg Tutorial. All rights reserved.
 //
 
-#import "FSMetalRenderer.h"
-#import "FSMathUtilities.h"
-#import "FSMetalPipelineMeta.h"
+#import "FLMetalRenderer.h"
+#import "FLMathUtilities.h"
+#import "FLMetalPipelineMeta.h"
 #include "../ijksdl_log.h"
 
-@interface FSMetalRenderer()
+@interface FLMetalRenderer()
 {
     vector_float4 _colorAdjustment;
     id<MTLDevice> _device;
@@ -27,12 +27,12 @@
 @property (nonatomic, strong) id<MTLBuffer> convertMatrixBuff;
 @property (nonatomic, assign) BOOL convertMatrixChanged;
 
-@property (nonatomic, strong) FSMetalPipelineMeta *pipelineMeta;
+@property (nonatomic, strong) FLMetalPipelineMeta *pipelineMeta;
 @property (nonatomic, assign) BOOL vertexChanged;
 
 @end
 
-@implementation FSMetalRenderer
+@implementation FLMetalRenderer
 
 - (instancetype)initWithDevice:(id<MTLDevice>)device
               colorPixelFormat:(MTLPixelFormat)colorPixelFormat
@@ -52,7 +52,7 @@
     return [self.pipelineMeta metaMatchedCVPixelbuffer:pixelBuffer];
 }
 
-- (BOOL)createRenderPipelineIfNeed:(FSMetalPipelineMeta *)pipelineMeta blend:(BOOL)blend
+- (BOOL)createRenderPipelineIfNeed:(FLMetalPipelineMeta *)pipelineMeta blend:(BOOL)blend
 {
     if (self.renderPipeline) {
         return YES;
@@ -109,7 +109,7 @@
     NSAssert(pipelineState, @"Failed to create pipeline state: %@", error);
 
 #if USE_ARGUMENT_BUFFERS
-    self.argumentEncoder = [fragmentFunction newArgumentEncoderWithBufferIndex:FSFragmentBufferLocation0];
+    self.argumentEncoder = [fragmentFunction newArgumentEncoderWithBufferIndex:FLFragmentBufferLocation0];
 #endif
     self.renderPipeline = pipelineState;
     return YES;
@@ -211,7 +211,7 @@
      */
     float max_t_y = 1.0 * (1 - self.textureCrop.height);
     float max_t_x = 1.0 * (1 - self.textureCrop.width);
-    FSVertex quadVertices[4] =
+    FLVertex quadVertices[4] =
     {   //顶点坐标；                纹理坐标；
         { { -1.0 * x, -1.0 * y }, { 0.f, max_t_y } },
         { {  1.0 * x, -1.0 * y }, { max_t_x, max_t_y } },
@@ -235,7 +235,7 @@
         viewMatrix = matrix_multiply(matrix4x4_rotation(zRadin, 0.0, 0.0, 1.0),viewMatrix);
     }
     
-    FSVertexData data = {quadVertices[0],quadVertices[1],quadVertices[2],quadVertices[3],viewMatrix};
+    FLVertexData data = {quadVertices[0],quadVertices[1],quadVertices[2],quadVertices[3],viewMatrix};
     self.vertexBuffer = [_device newBufferWithBytes:&data
                                              length:sizeof(data)
                                             options:MTLResourceStorageModeShared]; // 创建顶点缓存
@@ -246,13 +246,13 @@
     if (self.convertMatrixChanged || !self.convertMatrixBuff) {
         self.convertMatrixChanged = NO;
         
-        FSConvertMatrix convertMatrix = ijk_metal_create_color_matrix(self.pipelineMeta.convertMatrixType, self.pipelineMeta.fullRange);
+        FLConvertMatrix convertMatrix = ijk_metal_create_color_matrix(self.pipelineMeta.convertMatrixType, self.pipelineMeta.fullRange);
         convertMatrix.adjustment = _colorAdjustment;
         convertMatrix.transferFun = self.pipelineMeta.transferFunc;
         convertMatrix.hdrContent = self.pipelineMeta.hdrContent;
         convertMatrix.hdrDisplay = self.hdrDisplay ? 1 : 0;
         self.convertMatrixBuff = [_device newBufferWithBytes:&convertMatrix
-                                                      length:sizeof(FSConvertMatrix)
+                                                      length:sizeof(FLConvertMatrix)
                                                      options:MTLResourceStorageModeShared];
     }
 }
@@ -277,7 +277,7 @@
     // Pass in the parameter data.
     [encoder setVertexBuffer:self.vertexBuffer
                       offset:0
-                     atIndex:FSVertexInputIndexVertices]; // 设置顶点缓存
+                     atIndex:FLVertexInputIndexVertices]; // 设置顶点缓存
  
     [self updateConvertMatrixBufferIfNeed];
     
@@ -291,7 +291,7 @@
     for (int i = 0; i < [textures count]; i++) {
         id<MTLTexture>t = textures[i];
         [self.argumentEncoder setTexture:t
-                                 atIndex:FSFragmentTextureIndexTextureY + i]; // 设置纹理
+                                 atIndex:FLFragmentTextureIndexTextureY + i]; // 设置纹理
         
         // Indicate to Metal that the GPU accesses these resources, so they need
         // to map to the GPU's address space.
@@ -306,7 +306,7 @@
     if (self.convertMatrixBuff) {
         [self.argumentEncoder setBuffer:self.convertMatrixBuff
                                  offset:0
-                                atIndex:FSFragmentMatrixIndexConvert];
+                                atIndex:FLFragmentMatrixIndexConvert];
         if (@available(macOS 10.15, ios 13.0, tvOS 13.0, *)) {
             [encoder useResource:self.convertMatrixBuff usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
         } else {
@@ -316,13 +316,13 @@
     
     [encoder setFragmentBuffer:drawArgumentBuffer
                         offset:0
-                       atIndex:FSFragmentBufferLocation0];
+                       atIndex:FLFragmentBufferLocation0];
 #else
     // Direct parameter binding path (without Argument Buffer)
     for (NSUInteger i = 0; i < [textures count]; i++) {
-        [encoder setFragmentTexture:textures[i] atIndex:FSFragmentTextureIndexTextureY + i];
+        [encoder setFragmentTexture:textures[i] atIndex:FLFragmentTextureIndexTextureY + i];
     }
-    [encoder setFragmentBuffer:self.convertMatrixBuff offset:0 atIndex:FSFragmentMatrixIndexConvert];
+    [encoder setFragmentBuffer:self.convertMatrixBuff offset:0 atIndex:FLFragmentMatrixIndexConvert];
 #endif
     
     // 设置渲染管道，以保证顶点和片元两个shader会被调用

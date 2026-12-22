@@ -6,20 +6,20 @@
  * Copyright (c) 2013 Zhang Rui <bbcallen@gmail.com>
  * Copyright (c) 2019 debugly <qianlongxu@gmail.com>
  *
- * This file is part of FSPlayer.
+ * This file is part of FlexPlayer.
  *
- * FSPlayer is free software; you can redistribute it and/or
+ * FlexPlayer is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
  *
- * FSPlayer is distributed in the hope that it will be useful,
+ * FlexPlayer is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public
- * License along with FSPlayer; if not, write to the Free Software
+ * License along with FlexPlayer; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
@@ -46,7 +46,7 @@
 struct SDL_VoutOverlay_Opaque {
     SDL_mutex *mutex;
 #if IS_TILEGRID_HEIC_ENABLED
-    FSTileAccumulator tile_acc;   // HEIC tile grid accumulation state
+    FLTileAccumulator tile_acc;   // HEIC tile grid accumulation state
 #endif
 };
 
@@ -54,13 +54,13 @@ struct SDL_VoutOverlay_Opaque {
 static int func_is_tile_pending(SDL_VoutOverlay *overlay)
 {
     if (!overlay) return 0;
-    return fs_tile_acc_is_pending(&overlay->opaque->tile_acc);
+    return fl_tile_acc_is_pending(&overlay->opaque->tile_acc);
 }
 
 static int func_get_tile_count(SDL_VoutOverlay *overlay)
 {
     if (!overlay) return 0;
-    return fs_tile_acc_count(&overlay->opaque->tile_acc);
+    return fl_tile_acc_count(&overlay->opaque->tile_acc);
 }
 
 static int func_get_tile_avframes(SDL_VoutOverlay *overlay,
@@ -70,7 +70,7 @@ static int func_get_tile_avframes(SDL_VoutOverlay *overlay,
                                   int max_count)
 {
     if (!overlay) return 0;
-    return fs_tile_acc_get_avframes(&overlay->opaque->tile_acc,
+    return fl_tile_acc_get_avframes(&overlay->opaque->tile_acc,
                                     out_frames, out_x, out_y, out_w, out_h, max_count);
 }
 
@@ -78,13 +78,13 @@ static void func_get_tile_canvas(SDL_VoutOverlay *overlay,
                                  int *out_w, int *out_h)
 {
     if (!overlay) return;
-    fs_tile_acc_get_canvas(&overlay->opaque->tile_acc, out_w, out_h);
+    fl_tile_acc_get_canvas(&overlay->opaque->tile_acc, out_w, out_h);
 }
 
 #endif
 
 static SDL_Class g_vout_overlay_ffmpeg_class = {
-    .name = "FSVoutOverlay",
+    .name = "FLVoutOverlay",
 };
 
 static void func_free_l(SDL_VoutOverlay *overlay)
@@ -97,7 +97,7 @@ static void func_free_l(SDL_VoutOverlay *overlay)
     if (!opaque)
         return;
 #if IS_TILEGRID_HEIC_ENABLED
-    fs_tile_acc_free(&opaque->tile_acc);
+    fl_tile_acc_free(&opaque->tile_acc);
 #endif
     if (opaque->mutex)
         SDL_DestroyMutex(opaque->mutex);
@@ -143,7 +143,7 @@ static int func_fill_frame(SDL_VoutOverlay *overlay, const AVFrame *frame)
     /* ---------- HEIC tile grid branch ----------
        Shared accumulator: 1 means the frame was consumed as a tile, <0 is a
        hard error and 0 falls back to the single frame path. */
-    int tr = fs_tile_acc_fill(overlay, &overlay->opaque->tile_acc, frame);
+    int tr = fl_tile_acc_fill(overlay, &overlay->opaque->tile_acc, frame);
     if (tr != 0) {
         return tr < 0 ? tr : 0;
     }

@@ -6,20 +6,20 @@
  * Copyright (c) 2014 Zhang Rui <bbcallen@gmail.com>
  * Copyright (c) 2019 debugly <qianlongxu@gmail.com>
  *
- * This file is part of FSPlayer.
+ * This file is part of FlexPlayer.
  *
- * FSPlayer is free software; you can redistribute it and/or
+ * FlexPlayer is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
  *
- * FSPlayer is distributed in the hope that it will be useful,
+ * FlexPlayer is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public
- * License along with FSPlayer; if not, write to the Free Software
+ * License along with FlexPlayer; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
@@ -27,9 +27,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-FS_Pipenode *ffpipenode_alloc(size_t opaque_size)
+FL_Pipenode *ffpipenode_alloc(size_t opaque_size)
 {
-    FS_Pipenode *node = (FS_Pipenode*) calloc(1, sizeof(FS_Pipenode));
+    FL_Pipenode *node = (FL_Pipenode*) calloc(1, sizeof(FL_Pipenode));
     if (!node)
         return NULL;
 
@@ -49,7 +49,7 @@ FS_Pipenode *ffpipenode_alloc(size_t opaque_size)
     return node;
 }
 
-void ffpipenode_free(FS_Pipenode *node)
+void ffpipenode_free(FL_Pipenode *node)
 {
     if (!node)
         return;
@@ -61,11 +61,11 @@ void ffpipenode_free(FS_Pipenode *node)
     SDL_DestroyMutexP(&node->mutex);
 
     free(node->opaque);
-    memset(node, 0, sizeof(FS_Pipenode));
+    memset(node, 0, sizeof(FL_Pipenode));
     free(node);
 }
 
-void ffpipenode_free_p(FS_Pipenode **node)
+void ffpipenode_free_p(FL_Pipenode **node)
 {
     if (!node)
         return;
@@ -74,12 +74,12 @@ void ffpipenode_free_p(FS_Pipenode **node)
     *node = NULL;
 }
 
-int ffpipenode_run_sync(FS_Pipenode *node)
+int ffpipenode_run_sync(FL_Pipenode *node)
 {
     return node->func_run_sync(node);
 }
 
-int ffpipenode_flush(FS_Pipenode *node)
+int ffpipenode_flush(FL_Pipenode *node)
 {
     if (!node || !node->func_flush)
         return 0;

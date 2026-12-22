@@ -4,7 +4,7 @@
  * Copyright (c) 2015 Zhang Rui <bbcallen@gmail.com>
  * Copyright (c) 2019 debugly <qianlongxu@gmail.com>
  *
- * This file is part of FSPlayer.
+ * This file is part of FlexPlayer.
  * Based on libavformat/allformats.c
  *
  * FFmpeg is free software; you can redistribute it and/or
@@ -38,14 +38,14 @@
 #define FFInputFormat AVInputFormat
 #endif
 
-#define FS_REGISTER_DEMUXER(x)                                         \
+#define FL_REGISTER_DEMUXER(x)                                         \
     {                                                                   \
         extern FFInputFormat ijkff_##x##_demuxer;                       \
         int ijkav_register_##x##_demuxer(FFInputFormat *demuxer, int demuxer_size); \
         ijkav_register_##x##_demuxer(&ijkff_##x##_demuxer, sizeof(FFInputFormat)); \
     }
 
-#define FS_REGISTER_PROTOCOL(x)                                        \
+#define FL_REGISTER_PROTOCOL(x)                                        \
     {                                                                   \
         extern URLProtocol ijkimp_ff_##x##_protocol;                        \
         int ijkav_register_##x##_protocol(URLProtocol *protocol, int protocol_size);\
@@ -215,15 +215,15 @@ void ijkav_register_all(void)
     /* protocols */
     av_log(NULL, AV_LOG_INFO, "===== custom modules begin =====\n");
 #ifdef __ANDROID__
-    FS_REGISTER_PROTOCOL(ijkmediadatasource);
+    FL_REGISTER_PROTOCOL(ijkmediadatasource);
 #endif
 #if IS_FFMPEG_6
-    FS_REGISTER_PROTOCOL(ijkhttp2);
+    FL_REGISTER_PROTOCOL(ijkhttp2);
 #endif
-    FS_REGISTER_PROTOCOL(ijkio);
-    FS_REGISTER_PROTOCOL(ijktcphook);
-    FS_REGISTER_PROTOCOL(ijkhttphook);
+    FL_REGISTER_PROTOCOL(ijkio);
+    FL_REGISTER_PROTOCOL(ijktcphook);
+    FL_REGISTER_PROTOCOL(ijkhttphook);
     /* demuxers */
-    FS_REGISTER_DEMUXER(ijklivehook);
+    FL_REGISTER_DEMUXER(ijklivehook);
     av_log(NULL, AV_LOG_INFO, "===== custom modules end =====\n");
 }

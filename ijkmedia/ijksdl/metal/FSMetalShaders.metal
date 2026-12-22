@@ -1,5 +1,5 @@
 //
-//  FSMetalShaders.metal
+//  FLMetalShaders.metal
 //  FFmpegTutorial-macOS
 //
 //  Created by debugly on 2022/11/23.
@@ -11,7 +11,7 @@
 using namespace metal;
 
 // Include header shared between this Metal shader code and C code executing Metal API commands.
-#include "FSMetalShaderTypes.h"
+#include "FLMetalShaderTypes.h"
 
 // Vertex shader outputs and fragment shader inputs
 struct RasterizerData
@@ -30,7 +30,7 @@ struct RasterizerData
     float2 textureCoordinate; // 纹理坐标，会做插值处理
 };
 
-//float4 subtitle(float4 rgba,float2 texCoord,texture2d<float> subTexture,FSSubtitleArguments subRect)
+//float4 subtitle(float4 rgba,float2 texCoord,texture2d<float> subTexture,FLSubtitleArguments subRect)
 //{
 //    if (!subRect.on) {
 //        return rgba;
@@ -61,9 +61,9 @@ struct RasterizerData
 
 /// @brief subtitle direct output fragment shader
 /// @param stage_in表示这个数据来自光栅化。（光栅化是顶点处理之后的步骤，业务层无法修改）
-/// @param texture表明是纹理数据，FSFragmentTextureIndexTextureY 是索引
+/// @param texture表明是纹理数据，FLFragmentTextureIndexTextureY 是索引
 fragment float4 subtileDIRECTFragment(RasterizerData input [[stage_in]],
-                                      texture2d<float> textureY [[ texture(FSFragmentTextureIndexTextureY) ]])
+                                      texture2d<float> textureY [[ texture(FLFragmentTextureIndexTextureY) ]])
 {
     // sampler是采样器
     constexpr sampler textureSampler (mag_filter::linear,
@@ -72,7 +72,7 @@ fragment float4 subtileDIRECTFragment(RasterizerData input [[stage_in]],
 }
 
 fragment float4 subtilePaletteA8Fragment(RasterizerData input [[stage_in]],
-                                      texture2d<float, access::read> textureY [[ texture(FSFragmentTextureIndexTextureY) ]],
+                                      texture2d<float, access::read> textureY [[ texture(FLFragmentTextureIndexTextureY) ]],
                                         constant SubtitlePaletteFragmentData &data [[buffer(1)]])
 {
     uint2 position = uint2(input.textureCoordinate * float2(data.w, data.h));
@@ -91,9 +91,9 @@ fragment float4 subtilePaletteA8Fragment(RasterizerData input [[stage_in]],
 
 /// @brief subtitle swap r g fragment shader
 /// @param stage_in表示这个数据来自光栅化。（光栅化是顶点处理之后的步骤，业务层无法修改）
-/// @param texture表明是纹理数据，FSFragmentTextureIndexTextureY 是索引
+/// @param texture表明是纹理数据，FLFragmentTextureIndexTextureY 是索引
 fragment float4 subtileSWAPRGFragment(RasterizerData input [[stage_in]],
-                                      texture2d<float> textureY [[ texture(FSFragmentTextureIndexTextureY) ]])
+                                      texture2d<float> textureY [[ texture(FLFragmentTextureIndexTextureY) ]])
 {
     // sampler是采样器
     constexpr sampler textureSampler (mag_filter::linear,
@@ -104,7 +104,7 @@ fragment float4 subtileSWAPRGFragment(RasterizerData input [[stage_in]],
 // MARK: - Shared Vertex Shaders & Utility Functions (Common to all architectures)
 
 vertex RasterizerData subVertexShader(uint vertexID [[vertex_id]],
-                                      constant FSVertex *vertices [[buffer(FSVertexInputIndexVertices)]])
+                                      constant FLVertex *vertices [[buffer(FLVertexInputIndexVertices)]])
 {
     RasterizerData out;
     out.clipSpacePosition = float4(vertices[vertexID].position, 0.0, 1.0);
@@ -114,10 +114,10 @@ vertex RasterizerData subVertexShader(uint vertexID [[vertex_id]],
 
 // 支持 mvp 矩阵
 vertex RasterizerData mvpShader(uint vertexID [[vertex_id]],
-                                constant FSVertexData & data [[buffer(FSVertexInputIndexVertices)]])
+                                constant FLVertexData & data [[buffer(FLVertexInputIndexVertices)]])
 {
     RasterizerData out;
-    FSVertex _vertex = data.vertexes[vertexID];
+    FLVertex _vertex = data.vertexes[vertexID];
     float4 position = float4(_vertex.position, 0.0, 1.0);
     out.clipSpacePosition = data.modelMatrix * position;
     out.textureCoordinate = _vertex.textureCoordinate;
@@ -309,13 +309,13 @@ float3 rec_1886_eotf_vec(float3 v)
 // Applies EOTF and gamut conversion (BT.2020 → linear sRGB) but skips tone-mapping.
 // Output is in linear light; 1.0 == SDR reference white (~203 nits per BT.2408).
 // Values above 1.0 represent HDR highlights delivered straight to the EDR layer.
-float3 hdr_direct(float3 rgb_2020, FSColorTransferFunc transferFun)
+float3 hdr_direct(float3 rgb_2020, FLColorTransferFunc transferFun)
 {
     float3 linear;
-    if (transferFun == FSColorTransferFuncPQ) {
+    if (transferFun == FLColorTransferFuncPQ) {
         // PQ EOTF → [0, 10000] nits; normalise: 203 nits (HDR ref white) == 1.0
         linear = st_2084_eotf_vec(rgb_2020) * (10000.0 / 203.0);
-    } else if (transferFun == FSColorTransferFuncHLG) {
+    } else if (transferFun == FLColorTransferFuncHLG) {
         // HLG EOTF → [0, 1000] nits; normalise: 203 nits == 1.0
         linear = arib_b67_eotf_vec(rgb_2020) * (1000.0 / 203.0);
     } else {
@@ -326,15 +326,15 @@ float3 hdr_direct(float3 rgb_2020, FSColorTransferFunc transferFun)
     return linear * RGB2020_TO_RGB709;
 }
 
-float3 hdr2sdr(float3 rgb_2020, FSColorTransferFunc transferFun)
+float3 hdr2sdr(float3 rgb_2020, FLColorTransferFunc transferFun)
 {
     // 1、HDR 非线性电信号转为 HDR 线性光信号（EOTF）
     float3 myFragColor;
     float peak_luminance = 50.0;
-    if (transferFun == FSColorTransferFuncPQ) {
+    if (transferFun == FLColorTransferFuncPQ) {
         float to_linear_scale = 10000.0 / peak_luminance;
         myFragColor = to_linear_scale * st_2084_eotf_vec(rgb_2020);
-    } else if (transferFun == FSColorTransferFuncHLG) {
+    } else if (transferFun == FLColorTransferFuncHLG) {
         float to_linear_scale = 1000.0 / peak_luminance;
         myFragColor = to_linear_scale * arib_b67_eotf_vec(rgb_2020);
     } else {
@@ -356,7 +356,7 @@ float3 hdr2sdr(float3 rgb_2020, FSColorTransferFunc transferFun)
 }
 
 // 统一核心 YUV2RGB 算法
-inline float4 yuv2rgb_internal(float3 yuv, matrix_float3x3 colorMatrix, vector_float3 offset, vector_float4 adjustment, int hdrContent, int hdrDisplay, FSColorTransferFunc transferFun)
+inline float4 yuv2rgb_internal(float3 yuv, matrix_float3x3 colorMatrix, vector_float3 offset, vector_float4 adjustment, int hdrContent, int hdrDisplay, FLColorTransferFunc transferFun)
 {
     // 先把 [0.0,1.0] 范围的 YUV 处理为 [0.0,1.0] 范围的 RGB
     float3 rgb = colorMatrix * (yuv + offset);
@@ -379,25 +379,25 @@ inline float4 yuv2rgb_internal(float3 yuv, matrix_float3x3 colorMatrix, vector_f
 
 // MARK: - Argument Buffer Fragment Shaders (Apple Silicon arm64 / iOS / tvOS)
 
-struct FSFragmentShaderArguments {
-    texture2d<float> textureY [[ id(FSFragmentTextureIndexTextureY) ]];
-    texture2d<float> textureU [[ id(FSFragmentTextureIndexTextureU) ]];
-    texture2d<float> textureV [[ id(FSFragmentTextureIndexTextureV) ]];
-    device FSConvertMatrix * convertMatrix [[ id(FSFragmentMatrixIndexConvert) ]];
+struct FLFragmentShaderArguments {
+    texture2d<float> textureY [[ id(FLFragmentTextureIndexTextureY) ]];
+    texture2d<float> textureU [[ id(FLFragmentTextureIndexTextureU) ]];
+    texture2d<float> textureV [[ id(FLFragmentTextureIndexTextureV) ]];
+    device FLConvertMatrix * convertMatrix [[ id(FLFragmentMatrixIndexConvert) ]];
 };
 
 // 重载 1：供 Argument Buffer (device 指针) 调用
-inline float4 yuv2rgb(float3 yuv, device FSConvertMatrix *convertMatrix)
+inline float4 yuv2rgb(float3 yuv, device FLConvertMatrix *convertMatrix)
 {
     return yuv2rgb_internal(yuv, convertMatrix->colorMatrix, convertMatrix->offset, convertMatrix->adjustment, convertMatrix->hdrContent, convertMatrix->hdrDisplay, convertMatrix->transferFun);
 }
 
 /// @brief hdr BiPlanar fragment shader
 /// @param stage_in表示这个数据来自光栅化。（光栅化是顶点处理之后的步骤，业务层无法修改）
-/// @param texture表明是纹理数据，FSFragmentTextureIndexTextureY/UV 是索引
-/// @param buffer表明是缓存数据，FSFragmentBufferIndexMatrix是索引
+/// @param texture表明是纹理数据，FLFragmentTextureIndexTextureY/UV 是索引
+/// @param buffer表明是缓存数据，FLFragmentBufferIndexMatrix是索引
 fragment float4 nv12FragmentShader_argbuf(RasterizerData input [[stage_in]],
-                                          device FSFragmentShaderArguments & fragmentShaderArgs [[ buffer(FSFragmentBufferLocation0) ]])
+                                          device FLFragmentShaderArguments & fragmentShaderArgs [[ buffer(FLFragmentBufferLocation0) ]])
 {
     constexpr sampler textureSampler (mag_filter::linear, min_filter::linear);
     texture2d<float> textureY = fragmentShaderArgs.textureY;
@@ -410,10 +410,10 @@ fragment float4 nv12FragmentShader_argbuf(RasterizerData input [[stage_in]],
 
 /// @brief yuv420p fragment shader
 /// @param stage_in表示这个数据来自光栅化。（光栅化是顶点处理之后的步骤，业务层无法修改）
-/// @param texture表明是纹理数据，FSFragmentTextureIndexTextureY/U/V 是索引
-/// @param buffer表明是缓存数据，FSFragmentBufferIndexMatrix是索引
+/// @param texture表明是纹理数据，FLFragmentTextureIndexTextureY/U/V 是索引
+/// @param buffer表明是缓存数据，FLFragmentBufferIndexMatrix是索引
 fragment float4 yuv420pFragmentShader_argbuf(RasterizerData input [[stage_in]],
-                                             device FSFragmentShaderArguments & fragmentShaderArgs [[ buffer(FSFragmentBufferLocation0) ]])
+                                             device FLFragmentShaderArguments & fragmentShaderArgs [[ buffer(FLFragmentBufferLocation0) ]])
 {
     constexpr sampler textureSampler (mag_filter::linear, min_filter::linear);
     texture2d<float> textureY = fragmentShaderArgs.textureY;
@@ -429,10 +429,10 @@ fragment float4 yuv420pFragmentShader_argbuf(RasterizerData input [[stage_in]],
 
 /// @brief uyvy422 fragment shader
 /// @param stage_in表示这个数据来自光栅化。（光栅化是顶点处理之后的步骤，业务层无法修改）
-/// @param texture表明是纹理数据，FSFragmentTextureIndexTextureY 是索引
-/// @param buffer表明是缓存数据，FSFragmentBufferIndexMatrix是索引
+/// @param texture表明是纹理数据，FLFragmentTextureIndexTextureY 是索引
+/// @param buffer表明是缓存数据，FLFragmentBufferIndexMatrix是索引
 fragment float4 uyvy422FragmentShader_argbuf(RasterizerData input [[stage_in]],
-                                             device FSFragmentShaderArguments & fragmentShaderArgs [[ buffer(FSFragmentBufferLocation0) ]])
+                                             device FLFragmentShaderArguments & fragmentShaderArgs [[ buffer(FLFragmentBufferLocation0) ]])
 {
     constexpr sampler textureSampler (mag_filter::linear, min_filter::linear);
     texture2d<float> textureY = fragmentShaderArgs.textureY;
@@ -444,10 +444,10 @@ fragment float4 uyvy422FragmentShader_argbuf(RasterizerData input [[stage_in]],
 
 /// @brief ayuv fragment shader
 /// @param stage_in表示这个数据来自光栅化。（光栅化是顶点处理之后的步骤，业务层无法修改）
-/// @param texture表明是纹理数据，FSFragmentTextureIndexTextureY 是索引
-/// @param buffer表明是缓存数据，FSFragmentBufferIndexMatrix是索引
+/// @param texture表明是纹理数据，FLFragmentTextureIndexTextureY 是索引
+/// @param buffer表明是缓存数据，FLFragmentBufferIndexMatrix是索引
 fragment float4 ayuvFragmentShader_argbuf(RasterizerData input [[stage_in]],
-                                          device FSFragmentShaderArguments & fragmentShaderArgs [[ buffer(FSFragmentBufferLocation0) ]])
+                                          device FLFragmentShaderArguments & fragmentShaderArgs [[ buffer(FLFragmentBufferLocation0) ]])
 {
     constexpr sampler textureSampler (mag_filter::linear, min_filter::linear);
     texture2d<float> textureY = fragmentShaderArgs.textureY;
@@ -459,43 +459,43 @@ fragment float4 ayuvFragmentShader_argbuf(RasterizerData input [[stage_in]],
 
 /// @brief bgra fragment shader
 /// @param stage_in表示这个数据来自光栅化。（光栅化是顶点处理之后的步骤，业务层无法修改）
-/// @param texture表明是纹理数据，FSFragmentTextureIndexTextureY 是索引
+/// @param texture表明是纹理数据，FLFragmentTextureIndexTextureY 是索引
 fragment float4 bgraFragmentShader_argbuf(RasterizerData input [[stage_in]],
-                                          device FSFragmentShaderArguments & fragmentShaderArgs [[ buffer(FSFragmentBufferLocation0) ]])
+                                          device FLFragmentShaderArguments & fragmentShaderArgs [[ buffer(FLFragmentBufferLocation0) ]])
 {
     constexpr sampler textureSampler (mag_filter::linear, min_filter::linear);
     texture2d<float> textureY = fragmentShaderArgs.textureY;
     float4 rgba = textureY.sample(textureSampler, input.textureCoordinate);
-    device FSConvertMatrix* convertMatrix = fragmentShaderArgs.convertMatrix;
+    device FLConvertMatrix* convertMatrix = fragmentShaderArgs.convertMatrix;
     return float4(rgb_adjust(rgba.rgb, convertMatrix->adjustment), rgba.a);
 }
 
 /// @brief argb fragment shader
 /// @param stage_in表示这个数据来自光栅化。（光栅化是顶点处理之后的步骤，业务层无法修改）
-/// @param texture表明是纹理数据，FSFragmentTextureIndexTextureY 是索引
+/// @param texture表明是纹理数据，FLFragmentTextureIndexTextureY 是索引
 fragment float4 argbFragmentShader_argbuf(RasterizerData input [[stage_in]],
-                                          device FSFragmentShaderArguments & fragmentShaderArgs [[ buffer(FSFragmentBufferLocation0) ]])
+                                          device FLFragmentShaderArguments & fragmentShaderArgs [[ buffer(FLFragmentBufferLocation0) ]])
 {
     constexpr sampler textureSampler (mag_filter::linear, min_filter::linear);
     texture2d<float> textureY = fragmentShaderArgs.textureY;
     float4 grab = textureY.sample(textureSampler, input.textureCoordinate);
-    device FSConvertMatrix* convertMatrix = fragmentShaderArgs.convertMatrix;
+    device FLConvertMatrix* convertMatrix = fragmentShaderArgs.convertMatrix;
     return float4(rgb_adjust(grab.gra, convertMatrix->adjustment), grab.b);
 }
 
 // MARK: - Direct Parameter Binding Fragment Shaders (Intel x86_64 / Rosetta)
 
 // 重载 2：供 Direct Parameter Binding (constant 引用) 调用
-inline float4 yuv2rgb(float3 yuv, constant FSConvertMatrix &convertMatrix)
+inline float4 yuv2rgb(float3 yuv, constant FLConvertMatrix &convertMatrix)
 {
     return yuv2rgb_internal(yuv, convertMatrix.colorMatrix, convertMatrix.offset, convertMatrix.adjustment, convertMatrix.hdrContent, convertMatrix.hdrDisplay, convertMatrix.transferFun);
 }
 
 /// @brief nv12 fragment shader (Direct Parameter Binding)
 fragment float4 nv12FragmentShader(RasterizerData input [[stage_in]],
-                                   texture2d<float> textureY  [[ texture(FSFragmentTextureIndexTextureY)  ]],
-                                   texture2d<float> textureUV [[ texture(FSFragmentTextureIndexTextureU) ]],
-                                   constant FSConvertMatrix &convertMatrix [[ buffer(FSFragmentMatrixIndexConvert) ]])
+                                   texture2d<float> textureY  [[ texture(FLFragmentTextureIndexTextureY)  ]],
+                                   texture2d<float> textureUV [[ texture(FLFragmentTextureIndexTextureU) ]],
+                                   constant FLConvertMatrix &convertMatrix [[ buffer(FLFragmentMatrixIndexConvert) ]])
 {
     constexpr sampler textureSampler (mag_filter::linear, min_filter::linear);
     float3 yuv = float3(textureY.sample(textureSampler,  input.textureCoordinate).r,
@@ -505,10 +505,10 @@ fragment float4 nv12FragmentShader(RasterizerData input [[stage_in]],
 
 /// @brief yuv420p fragment shader (Direct Parameter Binding)
 fragment float4 yuv420pFragmentShader(RasterizerData input [[stage_in]],
-                                      texture2d<float> textureY [[ texture(FSFragmentTextureIndexTextureY) ]],
-                                      texture2d<float> textureU [[ texture(FSFragmentTextureIndexTextureU) ]],
-                                      texture2d<float> textureV [[ texture(FSFragmentTextureIndexTextureV) ]],
-                                      constant FSConvertMatrix &convertMatrix [[ buffer(FSFragmentMatrixIndexConvert) ]])
+                                      texture2d<float> textureY [[ texture(FLFragmentTextureIndexTextureY) ]],
+                                      texture2d<float> textureU [[ texture(FLFragmentTextureIndexTextureU) ]],
+                                      texture2d<float> textureV [[ texture(FLFragmentTextureIndexTextureV) ]],
+                                      constant FLConvertMatrix &convertMatrix [[ buffer(FLFragmentMatrixIndexConvert) ]])
 {
     constexpr sampler textureSampler (mag_filter::linear, min_filter::linear);
     float3 yuv = float3(textureY.sample(textureSampler, input.textureCoordinate).r,
@@ -519,8 +519,8 @@ fragment float4 yuv420pFragmentShader(RasterizerData input [[stage_in]],
 
 /// @brief uyvy422 fragment shader (Direct Parameter Binding)
 fragment float4 uyvy422FragmentShader(RasterizerData input [[stage_in]],
-                                      texture2d<float> textureY [[ texture(FSFragmentTextureIndexTextureY) ]],
-                                      constant FSConvertMatrix &convertMatrix [[ buffer(FSFragmentMatrixIndexConvert) ]])
+                                      texture2d<float> textureY [[ texture(FLFragmentTextureIndexTextureY) ]],
+                                      constant FLConvertMatrix &convertMatrix [[ buffer(FLFragmentMatrixIndexConvert) ]])
 {
     constexpr sampler textureSampler (mag_filter::linear, min_filter::linear);
     float3 tc = textureY.sample(textureSampler, input.textureCoordinate).rgb;
@@ -530,8 +530,8 @@ fragment float4 uyvy422FragmentShader(RasterizerData input [[stage_in]],
 
 /// @brief ayuv fragment shader (Direct Parameter Binding)
 fragment float4 ayuvFragmentShader(RasterizerData input [[stage_in]],
-                                   texture2d<float> textureY [[ texture(FSFragmentTextureIndexTextureY) ]],
-                                   constant FSConvertMatrix &convertMatrix [[ buffer(FSFragmentMatrixIndexConvert) ]])
+                                   texture2d<float> textureY [[ texture(FLFragmentTextureIndexTextureY) ]],
+                                   constant FLConvertMatrix &convertMatrix [[ buffer(FLFragmentMatrixIndexConvert) ]])
 {
     constexpr sampler textureSampler (mag_filter::linear, min_filter::linear);
     float4 tc = textureY.sample(textureSampler, input.textureCoordinate).rgba;
@@ -541,8 +541,8 @@ fragment float4 ayuvFragmentShader(RasterizerData input [[stage_in]],
 
 /// @brief bgra fragment shader (Direct Parameter Binding)
 fragment float4 bgraFragmentShader(RasterizerData input [[stage_in]],
-                                   texture2d<float> textureY [[ texture(FSFragmentTextureIndexTextureY) ]],
-                                   constant FSConvertMatrix &convertMatrix [[ buffer(FSFragmentMatrixIndexConvert) ]])
+                                   texture2d<float> textureY [[ texture(FLFragmentTextureIndexTextureY) ]],
+                                   constant FLConvertMatrix &convertMatrix [[ buffer(FLFragmentMatrixIndexConvert) ]])
 {
     constexpr sampler textureSampler (mag_filter::linear, min_filter::linear);
     float4 rgba = textureY.sample(textureSampler, input.textureCoordinate);
@@ -551,8 +551,8 @@ fragment float4 bgraFragmentShader(RasterizerData input [[stage_in]],
 
 /// @brief argb fragment shader (Direct Parameter Binding)
 fragment float4 argbFragmentShader(RasterizerData input [[stage_in]],
-                                   texture2d<float> textureY [[ texture(FSFragmentTextureIndexTextureY) ]],
-                                   constant FSConvertMatrix &convertMatrix [[ buffer(FSFragmentMatrixIndexConvert) ]])
+                                   texture2d<float> textureY [[ texture(FLFragmentTextureIndexTextureY) ]],
+                                   constant FLConvertMatrix &convertMatrix [[ buffer(FLFragmentMatrixIndexConvert) ]])
 {
     constexpr sampler textureSampler (mag_filter::linear, min_filter::linear);
     float4 grab = textureY.sample(textureSampler, input.textureCoordinate);

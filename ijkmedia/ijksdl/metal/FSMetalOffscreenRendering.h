@@ -1,5 +1,5 @@
 //
-//  FSMetalOffscreenRendering.h
+//  FLMetalOffscreenRendering.h
 //  FFmpegTutorial-macOS
 //
 //  Created by debugly on 2022/12/2.
@@ -12,7 +12,7 @@ NS_ASSUME_NONNULL_BEGIN
 @protocol MTLDevice,MTLCommandBuffer,MTLRenderCommandEncoder;
 @import CoreGraphics;
 
-@interface FSMetalOffscreenRendering : NSObject
+@interface FLMetalOffscreenRendering : NSObject
 
 - (CGImageRef)snapshot:(CGSize)targetSize
                 device:(id <MTLDevice>)device

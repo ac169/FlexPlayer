@@ -4,20 +4,20 @@
  * Copyright (c) 2013-2015 Zhang Rui <bbcallen@gmail.com>
  * Copyright (c) 2019 debugly <qianlongxu@gmail.com>
  *
- * This file is part of FSPlayer.
+ * This file is part of FlexPlayer.
  *
- * FSPlayer is free software; you can redistribute it and/or
+ * FlexPlayer is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
  *
- * FSPlayer is distributed in the hope that it will be useful,
+ * FlexPlayer is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public
- * License along with FSPlayer; if not, write to the Free Software
+ * License along with FlexPlayer; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
@@ -133,7 +133,7 @@
 #define MIN_PKT_DURATION 15
 
 #define MAX_DEVIATION 200000   // 200ms
-#define FS_EXCHANGE_DECODER_FLAG -1000
+#define FL_EXCHANGE_DECODER_FLAG -1000
 
 typedef struct MyAVPacketList {
     AVPacket *pkt;
@@ -499,7 +499,7 @@ inline static void ffp_reset_demux_cache_control(FFDemuxCacheControl *dcc)
 
 /* ffplayer */
 struct IjkMediaMeta;
-struct FS_Pipeline;
+struct FL_Pipeline;
 typedef struct FFPlayer {
     const AVClass *av_class;
 
@@ -550,8 +550,8 @@ typedef struct FFPlayer {
     SDL_Aout *aout;
     SDL_Vout *vout;
     struct SDL_GPU  *gpu;
-    struct FS_Pipeline *pipeline;
-    struct FS_Pipenode *node_vdec;
+    struct FL_Pipeline *pipeline;
+    struct FL_Pipenode *node_vdec;
 
     int sar_num;
     int sar_den;
@@ -644,7 +644,7 @@ typedef struct FFPlayer {
 
     ijk_audio_samples_callback audio_samples_callback;
     
-    FSSubtitlePreference sp;
+    FLSubtitlePreference sp;
 
     int video_scaling_mode;   // 画面缩放模式，见 FFP_PROP_INT64_VIDEO_SCALING_MODE
     int video_renderer;       // Android option: 0 auto, 1 OpenGL ES3, 2 Vulkan
@@ -776,7 +776,7 @@ inline static void ffp_reset_internal(FFPlayer *ffp)
      * 全 0 的偏好会把 libass 的字体缩放设成 0（字号 0 -> 一张图都渲染不出来）。
      * 这里和 ff_subtitle 内部默认值保持一致。
      */
-    ffp->sp = fs_subtitle_default_preference();
+    ffp->sp = fl_subtitle_default_preference();
 
     ffp->video_renderer                 = 0; // option: auto, retain initialized vout across reset
     ffp->video_scaling_mode             = 0; // option: 等比完整显示

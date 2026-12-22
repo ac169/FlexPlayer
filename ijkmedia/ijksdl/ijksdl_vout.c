@@ -6,20 +6,20 @@
  * Copyright (c) 2013 Zhang Rui <bbcallen@gmail.com>
  * Copyright (c) 2019 debugly <qianlongxu@gmail.com>
  *
- * This file is part of FSPlayer.
+ * This file is part of FlexPlayer.
  *
- * FSPlayer is free software; you can redistribute it and/or
+ * FlexPlayer is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
  *
- * FSPlayer is distributed in the hope that it will be useful,
+ * FlexPlayer is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public
- * License along with FSPlayer; if not, write to the Free Software
+ * License along with FlexPlayer; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
@@ -49,7 +49,7 @@ typedef struct _SDL_Image_Converter
 /*
  * 把源帧的 alpha 通道补回转换后的目标帧。
  *
- * 为什么要自己补：FFmpeg 是带 --disable-swscale-alpha 构建的（FFToolChain 里
+ * 为什么要自己补：FFmpeg 是带 --disable-swscale-alpha 构建的（FlexFFmpeg 里
  * module-*.sh 都有这一项，为了省体积），swscale 在这种情况下会忽略 alpha，
  * 转换结果里 alpha 恒为 255——于是「透明视频」（webm/VP9、ProRes4444、rawvideo
  * yuva*、png/rgba 等）在软解 + CPU 转格式之后整块变成不透明，底层视图透不出来
@@ -60,7 +60,7 @@ typedef struct _SDL_Image_Converter
  * 源可以是独立的 alpha 平面（yuva420p/yuva444p10/12/16 ...），也可以是打包在
  * 第 4 个分量里的格式（argb/rgba/...）。
  */
-static void fs_merge_alpha_channel(const AVFrame *src, const AVFrame *dst)
+static void fl_merge_alpha_channel(const AVFrame *src, const AVFrame *dst)
 {
     const AVPixFmtDescriptor *src_desc = av_pix_fmt_desc_get(src->format);
     const AVPixFmtDescriptor *dst_desc = av_pix_fmt_desc_get(dst->format);
@@ -252,12 +252,12 @@ int SDL_VoutConvertFrame(SDL_Vout *vout, int dst_format, const AVFrame *inFrame,
 #if defined(__APPLE__)
         // swscale（--disable-swscale-alpha 构建）丢掉的 alpha 自己补回来。
         // 必须在 width/height 赋值之后：补 alpha 是按目标帧尺寸逐行搬运的。
-        fs_merge_alpha_channel(inFrame, convert->frame);
+        fl_merge_alpha_channel(inFrame, convert->frame);
 #endif
         /* convert->frame is reused across frames, so av_frame_copy_props (called
          * once at converter creation) leaves a stale opaque_ref. Refresh it from
          * the current inFrame so per-frame metadata (e.g. HEIC tile-grid
-         * FSTileGridMetadata) propagates through the conversion. */
+         * FLTileGridMetadata) propagates through the conversion. */
         av_buffer_unref(&convert->frame->opaque_ref);
         if (inFrame->opaque_ref) {
             convert->frame->opaque_ref = av_buffer_ref(inFrame->opaque_ref);

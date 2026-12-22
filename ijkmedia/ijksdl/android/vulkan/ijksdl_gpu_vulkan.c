@@ -4,20 +4,20 @@
  *
  * Copyright (c) 2024 debugly <qianlongxu@gmail.com>
  *
- * This file is part of FSPlayer.
+ * This file is part of FlexPlayer.
  *
- * FSPlayer is free software; you can redistribute it and/or
+ * FlexPlayer is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
  *
- * FSPlayer is distributed in the hope that it will be useful,
+ * FlexPlayer is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public
- * License along with FSPlayer; if not, write to the Free Software
+ * License along with FlexPlayer; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
@@ -50,15 +50,15 @@
 #include "shaders/sub.vert.spv.h"
 #include "shaders/sub.frag.spv.h"
 
-#define FSVK_MAX_SUB_TEX SUB_REF_MAX_LEN
+#define FLVK_MAX_SUB_TEX SUB_REF_MAX_LEN
 
 typedef struct {
     float pos[2];
     float uv[2];
-} FSVKVertex;
+} FLVKVertex;
 
 /* 单位四边形：0..1，uv(0,0) 是左上角；实际位置由 push constant 给出 */
-static const FSVKVertex kUnitQuad[6] = {
+static const FLVKVertex kUnitQuad[6] = {
     {{0.0f, 0.0f}, {0.0f, 0.0f}},
     {{1.0f, 0.0f}, {1.0f, 0.0f}},
     {{1.0f, 1.0f}, {1.0f, 1.0f}},
@@ -67,21 +67,21 @@ static const FSVKVertex kUnitQuad[6] = {
     {{0.0f, 1.0f}, {0.0f, 1.0f}},
 };
 
-typedef struct FSVulkanGpu FSVulkanGpu;
-typedef struct FSVulkanTexture FSVulkanTexture;
-typedef struct FSVulkanFbo FSVulkanFbo;
+typedef struct FLVulkanGpu FLVulkanGpu;
+typedef struct FLVulkanTexture FLVulkanTexture;
+typedef struct FLVulkanFbo FLVulkanFbo;
 
 typedef struct {
     VkCommandBuffer cmd;
     VkFence         fence;
-} FSVKSubmitter;
+} FLVKSubmitter;
 
-struct FSVulkanGpu {
-    FSVulkanContext ctx;
+struct FLVulkanGpu {
+    FLVulkanContext ctx;
     int vk_alive;             /* Vulkan 资源是否还没释放（device 可能先被渲染器销毁） */
 
-    FSVKSubmitter uploader;   /* 纹理上传 / A8 展开 */
-    FSVKSubmitter drawer;     /* FBO 离屏 pass */
+    FLVKSubmitter uploader;   /* 纹理上传 / A8 展开 */
+    FLVKSubmitter drawer;     /* FBO 离屏 pass */
 
     VkSampler             sampler;
     VkDescriptorSetLayout tex_layout;    /* binding 1: combined image sampler */
@@ -94,9 +94,9 @@ struct FSVulkanGpu {
     VkDeviceMemory quad_mem;
 };
 
-struct FSVulkanTexture {
-    FSVulkanSubTexture handle;   /* 交给主 pass 采样 */
-    FSVulkanGpu *g;
+struct FLVulkanTexture {
+    FLVulkanSubTexture handle;   /* 交给主 pass 采样 */
+    FLVulkanGpu *g;
     VkImage        image;
     VkDeviceMemory mem;
     VkFormat       format;
@@ -109,8 +109,8 @@ struct FSVulkanTexture {
     int      expanded;
 };
 
-struct FSVulkanFbo {
-    FSVulkanGpu *g;
+struct FLVulkanFbo {
+    FLVulkanGpu *g;
     int w;
     int h;
     VkImage        image;
@@ -131,7 +131,7 @@ struct FSVulkanFbo {
 /* Vulkan 小工具                                                             */
 /* ------------------------------------------------------------------------- */
 
-static uint32_t fsvk_find_memory_type(const FSVulkanContext *c, uint32_t type_bits,
+static uint32_t flvk_find_memory_type(const FLVulkanContext *c, uint32_t type_bits,
                                       VkMemoryPropertyFlags props)
 {
     VkPhysicalDeviceMemoryProperties mp;
@@ -143,7 +143,7 @@ static uint32_t fsvk_find_memory_type(const FSVulkanContext *c, uint32_t type_bi
     return 0;
 }
 
-static VkResult fsvk_create_buffer(const FSVulkanContext *c, VkDeviceSize size,
+static VkResult flvk_create_buffer(const FLVulkanContext *c, VkDeviceSize size,
                                    VkBufferUsageFlags usage, VkBuffer *out_buf,
                                    VkDeviceMemory *out_mem)
 {
@@ -161,7 +161,7 @@ static VkResult fsvk_create_buffer(const FSVulkanContext *c, VkDeviceSize size,
     VkMemoryAllocateInfo ai = {
         .sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO,
         .allocationSize = req.size,
-        .memoryTypeIndex = fsvk_find_memory_type(c, req.memoryTypeBits,
+        .memoryTypeIndex = flvk_find_memory_type(c, req.memoryTypeBits,
                                                  VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
                                                  VK_MEMORY_PROPERTY_HOST_COHERENT_BIT),
     };
@@ -175,7 +175,7 @@ static VkResult fsvk_create_buffer(const FSVulkanContext *c, VkDeviceSize size,
     return VK_SUCCESS;
 }
 
-static VkResult fsvk_create_image(const FSVulkanContext *c, int w, int h, VkFormat format,
+static VkResult flvk_create_image(const FLVulkanContext *c, int w, int h, VkFormat format,
                                   VkImageUsageFlags usage, VkImage *out_image,
                                   VkDeviceMemory *out_mem)
 {
@@ -200,7 +200,7 @@ static VkResult fsvk_create_image(const FSVulkanContext *c, int w, int h, VkForm
     VkMemoryAllocateInfo ai = {
         .sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO,
         .allocationSize = req.size,
-        .memoryTypeIndex = fsvk_find_memory_type(c, req.memoryTypeBits,
+        .memoryTypeIndex = flvk_find_memory_type(c, req.memoryTypeBits,
                                                  VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT),
     };
     if (vkAllocateMemory(c->device, &ai, NULL, out_mem) != VK_SUCCESS) {
@@ -212,7 +212,7 @@ static VkResult fsvk_create_image(const FSVulkanContext *c, int w, int h, VkForm
     return VK_SUCCESS;
 }
 
-static VkImageView fsvk_create_view(const FSVulkanContext *c, VkImage image, VkFormat format)
+static VkImageView flvk_create_view(const FLVulkanContext *c, VkImage image, VkFormat format)
 {
     VkImageViewCreateInfo ci = {
         .sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO,
@@ -227,7 +227,7 @@ static VkImageView fsvk_create_view(const FSVulkanContext *c, VkImage image, VkF
     return view;
 }
 
-static VkResult fsvk_begin(FSVulkanGpu *g, FSVKSubmitter *s)
+static VkResult flvk_begin(FLVulkanGpu *g, FLVKSubmitter *s)
 {
     vkWaitForFences(g->ctx.device, 1, &s->fence, VK_TRUE, UINT64_MAX);
     vkResetFences(g->ctx.device, 1, &s->fence);
@@ -239,7 +239,7 @@ static VkResult fsvk_begin(FSVulkanGpu *g, FSVKSubmitter *s)
     return vkBeginCommandBuffer(s->cmd, &bi);
 }
 
-static VkResult fsvk_submit(FSVulkanGpu *g, FSVKSubmitter *s)
+static VkResult flvk_submit(FLVulkanGpu *g, FLVKSubmitter *s)
 {
     vkEndCommandBuffer(s->cmd);
     VkSubmitInfo si = {
@@ -257,19 +257,19 @@ static VkResult fsvk_submit(FSVulkanGpu *g, FSVKSubmitter *s)
  * 把 pixels（pitch = stride）传到 image 的 (x,y,w,h) 子区域。
  * 走 TRANSIER_DST -> SHADER_READ_ONLY，传完即可被片元着色器采样。
  */
-static int fsvk_upload_region(FSVulkanGpu *g, VkImage image, int x, int y, int w, int h,
+static int flvk_upload_region(FLVulkanGpu *g, VkImage image, int x, int y, int w, int h,
                               int stride, const void *pixels, int bytes_per_pixel)
 {
     if (w <= 0 || h <= 0 || !pixels || stride <= 0)
         return -1;
 
-    FSVulkanContext *c = &g->ctx;
-    FSVKSubmitter *s = &g->uploader;
+    FLVulkanContext *c = &g->ctx;
+    FLVKSubmitter *s = &g->uploader;
     VkDeviceSize size = (VkDeviceSize)stride * h;
 
     VkBuffer stage = VK_NULL_HANDLE;
     VkDeviceMemory stage_mem = VK_NULL_HANDLE;
-    if (fsvk_create_buffer(c, size, VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
+    if (flvk_create_buffer(c, size, VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
                            &stage, &stage_mem) != VK_SUCCESS)
         return -1;
 
@@ -278,7 +278,7 @@ static int fsvk_upload_region(FSVulkanGpu *g, VkImage image, int x, int y, int w
     memcpy(data, pixels, (size_t)size);
     vkUnmapMemory(c->device, stage_mem);
 
-    if (fsvk_begin(g, s) != VK_SUCCESS) {
+    if (flvk_begin(g, s) != VK_SUCCESS) {
         vkDestroyBuffer(c->device, stage, NULL);
         vkFreeMemory(c->device, stage_mem, NULL);
         return -1;
@@ -335,7 +335,7 @@ static int fsvk_upload_region(FSVulkanGpu *g, VkImage image, int x, int y, int w
     vkCmdPipelineBarrier(s->cmd, VK_PIPELINE_STAGE_TRANSFER_BIT,
                          VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT, 0, 0, NULL, 0, NULL, 1, &to_read);
 
-    int ret = (fsvk_submit(g, s) == VK_SUCCESS) ? 0 : -1;
+    int ret = (flvk_submit(g, s) == VK_SUCCESS) ? 0 : -1;
 
     vkDestroyBuffer(c->device, stage, NULL);
     vkFreeMemory(c->device, stage_mem, NULL);
@@ -346,12 +346,12 @@ static int fsvk_upload_region(FSVulkanGpu *g, VkImage image, int x, int y, int w
 /* SDL_TextureOverlay                                                        */
 /* ------------------------------------------------------------------------- */
 
-static void fsvk_texture_dealloc(SDL_TextureOverlay *overlay)
+static void flvk_texture_dealloc(SDL_TextureOverlay *overlay)
 {
     if (!overlay || !overlay->opaque)
         return;
 
-    FSVulkanTexture *t = overlay->opaque;
+    FLVulkanTexture *t = overlay->opaque;
     /* device 可能已随渲染器销毁（vk_alive == 0），此时绝不能再碰任何 Vulkan 资源 */
     if (t->g && t->owns_image && t->g->vk_alive) {
         vkDeviceWaitIdle(t->g->ctx.device);
@@ -364,20 +364,20 @@ static void fsvk_texture_dealloc(SDL_TextureOverlay *overlay)
     overlay->opaque = NULL;
 }
 
-static void *fsvk_texture_get(SDL_TextureOverlay *overlay)
+static void *flvk_texture_get(SDL_TextureOverlay *overlay)
 {
     if (!overlay || !overlay->opaque)
         return NULL;
-    FSVulkanTexture *t = overlay->opaque;
+    FLVulkanTexture *t = overlay->opaque;
     return &t->handle;
 }
 
-static void fsvk_texture_replace_region(SDL_TextureOverlay *overlay, SDL_Rectangle rect, void *pixels)
+static void flvk_texture_replace_region(SDL_TextureOverlay *overlay, SDL_Rectangle rect, void *pixels)
 {
     if (!overlay || !overlay->opaque || !pixels)
         return;
 
-    FSVulkanTexture *t = overlay->opaque;
+    FLVulkanTexture *t = overlay->opaque;
     /* 和 Metal 实现一致的越界回退：整行/整列当作全宽/全高 */
     if (rect.x + rect.w > overlay->w) {
         rect.x = 0;
@@ -391,35 +391,35 @@ static void fsvk_texture_replace_region(SDL_TextureOverlay *overlay, SDL_Rectang
 
     int bpp = (t->format == VK_FORMAT_R8G8B8A8_UNORM ||
                t->format == VK_FORMAT_B8G8R8A8_UNORM) ? 4 : 1;
-    fsvk_upload_region(t->g, t->image, rect.x, rect.y, rect.w, rect.h,
+    flvk_upload_region(t->g, t->image, rect.x, rect.y, rect.w, rect.h,
                        rect.stride, pixels, bpp);
 }
 
-static void fsvk_texture_clear_dirty(SDL_TextureOverlay *overlay)
+static void flvk_texture_clear_dirty(SDL_TextureOverlay *overlay)
 {
     if (!overlay || !overlay->opaque)
         return;
     if (isZeroRectangle(overlay->dirtyRect))
         return;
 
-    FSVulkanTexture *t = overlay->opaque;
+    FLVulkanTexture *t = overlay->opaque;
     int h = overlay->dirtyRect.h;
     int stride = overlay->dirtyRect.stride > 0 ? overlay->dirtyRect.stride
                                                : overlay->dirtyRect.w * 4;
     /* 上一帧的字幕区域擦成全透明，否则残影 */
     void *zeros = av_mallocz((size_t)stride * h);
     if (zeros) {
-        fsvk_upload_region(t->g, t->image, overlay->dirtyRect.x, overlay->dirtyRect.y,
+        flvk_upload_region(t->g, t->image, overlay->dirtyRect.x, overlay->dirtyRect.y,
                            overlay->dirtyRect.w, h, stride, zeros, 4);
         av_free(zeros);
     }
     overlay->dirtyRect = SDL_Zero_Rectangle;
 }
 
-static SDL_TextureOverlay *fsvk_new_overlay(FSVulkanGpu *g, VkImageView view, VkFormat format,
+static SDL_TextureOverlay *flvk_new_overlay(FLVulkanGpu *g, VkImageView view, VkFormat format,
                                             int w, int h, SDL_TEXTURE_FMT fmt, int owns_image)
 {
-    FSVulkanTexture *t = calloc(1, sizeof(FSVulkanTexture));
+    FLVulkanTexture *t = calloc(1, sizeof(FLVulkanTexture));
     if (!t)
         return NULL;
     t->g = g;
@@ -441,10 +441,10 @@ static SDL_TextureOverlay *fsvk_new_overlay(FSVulkanGpu *g, VkImageView view, Vk
     overlay->fmt = fmt;
     overlay->scale = 1.0f;
     overlay->refCount = 1;
-    overlay->getTexture = fsvk_texture_get;
-    overlay->replaceRegion = fsvk_texture_replace_region;
-    overlay->clearDirtyRect = fsvk_texture_clear_dirty;
-    overlay->dealloc = fsvk_texture_dealloc;
+    overlay->getTexture = flvk_texture_get;
+    overlay->replaceRegion = flvk_texture_replace_region;
+    overlay->clearDirtyRect = flvk_texture_clear_dirty;
+    overlay->dealloc = flvk_texture_dealloc;
     return overlay;
 }
 
@@ -453,7 +453,7 @@ static SDL_TextureOverlay *fsvk_new_overlay(FSVulkanGpu *g, VkImageView view, Vk
  * palette 是 0xAARRGGBB（同 ffmpeg PAL8 / Metal palette 着色器），
  * 并做 straight -> premultiplied：rgb = rgb * a / 255。
  */
-static void fsvk_expand_a8(FSVulkanTexture *t, SDL_TextureOverlay *overlay)
+static void flvk_expand_a8(FLVulkanTexture *t, SDL_TextureOverlay *overlay)
 {
     if (t->expanded || !t->a8)
         return;
@@ -481,7 +481,7 @@ static void fsvk_expand_a8(FSVulkanTexture *t, SDL_TextureOverlay *overlay)
         }
     }
 
-    if (fsvk_upload_region(t->g, t->image, 0, 0, w, h, w * 4, rgba, 4) == 0) {
+    if (flvk_upload_region(t->g, t->image, 0, 0, w, h, w * 4, rgba, 4) == 0) {
         av_freep(&t->a8);
         t->expanded = 1;
     }
@@ -492,7 +492,7 @@ static void fsvk_expand_a8(FSVulkanTexture *t, SDL_TextureOverlay *overlay)
 /* SDL_FBOOverlay                                                            */
 /* ------------------------------------------------------------------------- */
 
-static void fsvk_fbo_write_descriptor(FSVulkanFbo *f, int index, FSVulkanSubTexture *tex)
+static void flvk_fbo_write_descriptor(FLVulkanFbo *f, int index, FLVulkanSubTexture *tex)
 {
     VkDescriptorImageInfo ii = {
         .imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
@@ -510,23 +510,23 @@ static void fsvk_fbo_write_descriptor(FSVulkanFbo *f, int index, FSVulkanSubText
     vkUpdateDescriptorSets(f->g->ctx.device, 1, &wr, 0, NULL);
 }
 
-static void fsvk_fbo_clear(SDL_FBOOverlay *overlay)
+static void flvk_fbo_clear(SDL_FBOOverlay *overlay)
 {
     /* 清屏由 beginDraw 的 loadOp = CLEAR（透明黑）完成 */
     (void)overlay;
 }
 
-static void fsvk_fbo_begin_draw(SDL_GPU *gpu, SDL_FBOOverlay *overlay, int ass)
+static void flvk_fbo_begin_draw(SDL_GPU *gpu, SDL_FBOOverlay *overlay, int ass)
 {
     (void)ass;
     if (!gpu || !gpu->opaque || !overlay || !overlay->opaque)
         return;
 
-    FSVulkanFbo *f = overlay->opaque;
-    FSVulkanGpu *g = f->g;
-    FSVKSubmitter *s = &g->drawer;
+    FLVulkanFbo *f = overlay->opaque;
+    FLVulkanGpu *g = f->g;
+    FLVKSubmitter *s = &g->drawer;
 
-    if (fsvk_begin(g, s) != VK_SUCCESS)
+    if (flvk_begin(g, s) != VK_SUCCESS)
         return;
 
     VkClearValue clear = { .color = {{0.0f, 0.0f, 0.0f, 0.0f}} };
@@ -553,26 +553,26 @@ static void fsvk_fbo_begin_draw(SDL_GPU *gpu, SDL_FBOOverlay *overlay, int ass)
     f->desc_index = 0;
 }
 
-static void fsvk_fbo_draw_texture(SDL_GPU *gpu, SDL_FBOOverlay *overlay,
+static void flvk_fbo_draw_texture(SDL_GPU *gpu, SDL_FBOOverlay *overlay,
                                   SDL_TextureOverlay *toverlay, SDL_Rectangle frame)
 {
     if (!gpu || !overlay || !overlay->opaque || !toverlay)
         return;
 
-    FSVulkanFbo *f = overlay->opaque;
-    FSVulkanGpu *g = f->g;
-    FSVulkanTexture *t = toverlay->opaque;
+    FLVulkanFbo *f = overlay->opaque;
+    FLVulkanGpu *g = f->g;
+    FLVulkanTexture *t = toverlay->opaque;
     if (!f->in_pass || !t)
         return;
 
     /* A8 在这里才展开：palette 是 createTexture 之后才填进来的 */
     if (toverlay->fmt == SDL_TEXTURE_FMT_A8)
-        fsvk_expand_a8(t, toverlay);
+        flvk_expand_a8(t, toverlay);
 
     if (f->desc_index >= f->desc_count)
         return;
     int index = f->desc_index++;
-    fsvk_fbo_write_descriptor(f, index, &t->handle);
+    flvk_fbo_write_descriptor(f, index, &t->handle);
 
     VkDescriptorSet set = f->desc_sets[index];
     vkCmdBindDescriptorSets(g->drawer.cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, g->fbo_layout,
@@ -589,36 +589,36 @@ static void fsvk_fbo_draw_texture(SDL_GPU *gpu, SDL_FBOOverlay *overlay,
     vkCmdDraw(g->drawer.cmd, 6, 1, 0, 0);
 }
 
-static void fsvk_fbo_end_draw(SDL_GPU *gpu, SDL_FBOOverlay *overlay)
+static void flvk_fbo_end_draw(SDL_GPU *gpu, SDL_FBOOverlay *overlay)
 {
     if (!gpu || !overlay || !overlay->opaque)
         return;
 
-    FSVulkanFbo *f = overlay->opaque;
+    FLVulkanFbo *f = overlay->opaque;
     if (!f->in_pass)
         return;
 
     vkCmdEndRenderPass(f->g->drawer.cmd);
-    fsvk_submit(f->g, &f->g->drawer);
+    flvk_submit(f->g, &f->g->drawer);
     f->in_pass = 0;
 }
 
-static SDL_TextureOverlay *fsvk_fbo_get_texture(SDL_FBOOverlay *overlay)
+static SDL_TextureOverlay *flvk_fbo_get_texture(SDL_FBOOverlay *overlay)
 {
     if (!overlay || !overlay->opaque)
         return NULL;
-    FSVulkanFbo *f = overlay->opaque;
+    FLVulkanFbo *f = overlay->opaque;
     /* +1 交给调用方（ff_subtitle.c 约定：getTexture 返回的是 retained 引用） */
     return SDL_TextureOverlay_Retain(f->overlay);
 }
 
-static void fsvk_fbo_dealloc(SDL_FBOOverlay *overlay)
+static void flvk_fbo_dealloc(SDL_FBOOverlay *overlay)
 {
     if (!overlay || !overlay->opaque)
         return;
 
-    FSVulkanFbo *f = overlay->opaque;
-    FSVulkanGpu *g = f->g;
+    FLVulkanFbo *f = overlay->opaque;
+    FLVulkanGpu *g = f->g;
     /* device 可能已随渲染器销毁（vk_alive == 0），此时绝不能再碰任何 Vulkan 资源 */
     if (g && !g->vk_alive)
         g = NULL;
@@ -647,41 +647,41 @@ static void fsvk_fbo_dealloc(SDL_FBOOverlay *overlay)
 /* SDL_GPU                                                                   */
 /* ------------------------------------------------------------------------- */
 
-static SDL_TextureOverlay *fsvk_create_texture(SDL_GPU *gpu, int w, int h,
+static SDL_TextureOverlay *flvk_create_texture(SDL_GPU *gpu, int w, int h,
                                                SDL_TEXTURE_FMT fmt, const void *pixels)
 {
     if (!gpu || !gpu->opaque || w <= 0 || h <= 0)
         return NULL;
 
-    FSVulkanGpu *g = gpu->opaque;
+    FLVulkanGpu *g = gpu->opaque;
     /* A8 最终展开成预乘 RGBA，所以 image 直接按 4 字节/像素开 */
     VkFormat format = (fmt == SDL_TEXTURE_FMT_A8) ? VK_FORMAT_R8G8B8A8_UNORM
                                                   : VK_FORMAT_B8G8R8A8_UNORM;
 
     VkImage image = VK_NULL_HANDLE;
     VkDeviceMemory mem = VK_NULL_HANDLE;
-    if (fsvk_create_image(&g->ctx, w, h, format,
+    if (flvk_create_image(&g->ctx, w, h, format,
                           VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
                           &image, &mem) != VK_SUCCESS) {
         ALOGE("SDL_GPU(vulkan): create texture %dx%d failed\n", w, h);
         return NULL;
     }
 
-    VkImageView view = fsvk_create_view(&g->ctx, image, format);
+    VkImageView view = flvk_create_view(&g->ctx, image, format);
     if (!view) {
         vkDestroyImage(g->ctx.device, image, NULL);
         vkFreeMemory(g->ctx.device, mem, NULL);
         return NULL;
     }
 
-    SDL_TextureOverlay *overlay = fsvk_new_overlay(g, view, format, w, h, fmt, 1);
+    SDL_TextureOverlay *overlay = flvk_new_overlay(g, view, format, w, h, fmt, 1);
     if (!overlay) {
         vkDestroyImageView(g->ctx.device, view, NULL);
         vkDestroyImage(g->ctx.device, image, NULL);
         vkFreeMemory(g->ctx.device, mem, NULL);
         return NULL;
     }
-    FSVulkanTexture *t = overlay->opaque;
+    FLVulkanTexture *t = overlay->opaque;
     t->image = image;
     t->mem = mem;
 
@@ -695,7 +695,7 @@ static SDL_TextureOverlay *fsvk_create_texture(SDL_GPU *gpu, int w, int h,
             }
         }
     } else if (pixels) {
-        fsvk_upload_region(g, image, 0, 0, w, h, w * 4, pixels, 4);
+        flvk_upload_region(g, image, 0, 0, w, h, w * 4, pixels, 4);
     }
 
     ALOGD("SDL_GPU(vulkan): texture %dx%d fmt=%s\n", w, h,
@@ -703,26 +703,26 @@ static SDL_TextureOverlay *fsvk_create_texture(SDL_GPU *gpu, int w, int h,
     return overlay;
 }
 
-static SDL_FBOOverlay *fsvk_create_fbo(SDL_GPU *gpu, int w, int h)
+static SDL_FBOOverlay *flvk_create_fbo(SDL_GPU *gpu, int w, int h)
 {
     if (!gpu || !gpu->opaque || w <= 0 || h <= 0)
         return NULL;
 
-    FSVulkanGpu *g = gpu->opaque;
-    FSVulkanContext *c = &g->ctx;
+    FLVulkanGpu *g = gpu->opaque;
+    FLVulkanContext *c = &g->ctx;
 
-    FSVulkanFbo *f = calloc(1, sizeof(FSVulkanFbo));
+    FLVulkanFbo *f = calloc(1, sizeof(FLVulkanFbo));
     if (!f)
         return NULL;
     f->g = g;
     f->w = w;
     f->h = h;
 
-    if (fsvk_create_image(c, w, h, VK_FORMAT_B8G8R8A8_UNORM,
+    if (flvk_create_image(c, w, h, VK_FORMAT_B8G8R8A8_UNORM,
                           VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
                           &f->image, &f->mem) != VK_SUCCESS)
         goto fail;
-    f->view = fsvk_create_view(c, f->image, VK_FORMAT_B8G8R8A8_UNORM);
+    f->view = flvk_create_view(c, f->image, VK_FORMAT_B8G8R8A8_UNORM);
     if (!f->view)
         goto fail;
 
@@ -780,12 +780,12 @@ static SDL_FBOOverlay *fsvk_create_fbo(SDL_GPU *gpu, int w, int h)
     }
 
     /* 每次 drawTexture 用独立的 descriptor set：descriptor 是执行期读取的 */
-    f->desc_count = FSVK_MAX_SUB_TEX;
+    f->desc_count = FLVK_MAX_SUB_TEX;
     f->desc_sets = calloc(f->desc_count, sizeof(VkDescriptorSet));
     if (!f->desc_sets)
         goto fail;
     {
-        VkDescriptorSetLayout layouts[FSVK_MAX_SUB_TEX];
+        VkDescriptorSetLayout layouts[FLVK_MAX_SUB_TEX];
         for (int i = 0; i < f->desc_count; i++)
             layouts[i] = g->tex_layout;
         VkDescriptorSetAllocateInfo dai = {
@@ -799,7 +799,7 @@ static SDL_FBOOverlay *fsvk_create_fbo(SDL_GPU *gpu, int w, int h)
     }
 
     /* FBO 自己包一层 overlay 给主 pass 采样（不拥有 image） */
-    f->overlay = fsvk_new_overlay(g, f->view, VK_FORMAT_B8G8R8A8_UNORM,
+    f->overlay = flvk_new_overlay(g, f->view, VK_FORMAT_B8G8R8A8_UNORM,
                                   w, h, SDL_TEXTURE_FMT_BRGA, 0);
     if (!f->overlay)
         goto fail;
@@ -810,12 +810,12 @@ static SDL_FBOOverlay *fsvk_create_fbo(SDL_GPU *gpu, int w, int h)
     overlay->opaque = f;
     overlay->w = w;
     overlay->h = h;
-    overlay->clear = fsvk_fbo_clear;
-    overlay->beginDraw = fsvk_fbo_begin_draw;
-    overlay->drawTexture = fsvk_fbo_draw_texture;
-    overlay->endDraw = fsvk_fbo_end_draw;
-    overlay->getTexture = fsvk_fbo_get_texture;
-    overlay->dealloc = fsvk_fbo_dealloc;
+    overlay->clear = flvk_fbo_clear;
+    overlay->beginDraw = flvk_fbo_begin_draw;
+    overlay->drawTexture = flvk_fbo_draw_texture;
+    overlay->endDraw = flvk_fbo_end_draw;
+    overlay->getTexture = flvk_fbo_get_texture;
+    overlay->dealloc = flvk_fbo_dealloc;
 
     ALOGD("SDL_GPU(vulkan): fbo %dx%d\n", w, h);
     return overlay;
@@ -825,18 +825,18 @@ fail:
     {
         SDL_FBOOverlay tmp = {0};
         tmp.opaque = f;
-        fsvk_fbo_dealloc(&tmp);
+        flvk_fbo_dealloc(&tmp);
     }
     return NULL;
 }
 
 /* 建 FBO pass 的管线：单纹理 + 预乘 alpha 混合 + 动态视口 */
-static int fsvk_build_fbo_pipeline(FSVulkanGpu *g)
+static int flvk_build_fbo_pipeline(FLVulkanGpu *g)
 {
-    FSVulkanContext *c = &g->ctx;
+    FLVulkanContext *c = &g->ctx;
     VkDevice dev = c->device;
 
-    VkShaderModule vs = VK_NULL_HANDLE, fs = VK_NULL_HANDLE;
+    VkShaderModule vs = VK_NULL_HANDLE, fl = VK_NULL_HANDLE;
     VkShaderModuleCreateInfo smci = {
         .sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO,
     };
@@ -846,7 +846,7 @@ static int fsvk_build_fbo_pipeline(FSVulkanGpu *g)
         return -1;
     smci.codeSize = sub_frag_spv_len;
     smci.pCode = (const uint32_t *)sub_frag_spv;
-    if (vkCreateShaderModule(dev, &smci, NULL, &fs) != VK_SUCCESS) {
+    if (vkCreateShaderModule(dev, &smci, NULL, &fl) != VK_SUCCESS) {
         vkDestroyShaderModule(dev, vs, NULL);
         return -1;
     }
@@ -855,16 +855,16 @@ static int fsvk_build_fbo_pipeline(FSVulkanGpu *g)
         { .sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
           .stage = VK_SHADER_STAGE_VERTEX_BIT, .module = vs, .pName = "main" },
         { .sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
-          .stage = VK_SHADER_STAGE_FRAGMENT_BIT, .module = fs, .pName = "main" },
+          .stage = VK_SHADER_STAGE_FRAGMENT_BIT, .module = fl, .pName = "main" },
     };
     VkVertexInputBindingDescription binding = {
-        .binding = 0, .stride = sizeof(FSVKVertex), .inputRate = VK_VERTEX_INPUT_RATE_VERTEX,
+        .binding = 0, .stride = sizeof(FLVKVertex), .inputRate = VK_VERTEX_INPUT_RATE_VERTEX,
     };
     VkVertexInputAttributeDescription attrs[2] = {
         { .location = 0, .binding = 0, .format = VK_FORMAT_R32G32_SFLOAT,
-          .offset = offsetof(FSVKVertex, pos) },
+          .offset = offsetof(FLVKVertex, pos) },
         { .location = 1, .binding = 0, .format = VK_FORMAT_R32G32_SFLOAT,
-          .offset = offsetof(FSVKVertex, uv) },
+          .offset = offsetof(FLVKVertex, uv) },
     };
     VkPipelineVertexInputStateCreateInfo vis = {
         .sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO,
@@ -924,13 +924,13 @@ static int fsvk_build_fbo_pipeline(FSVulkanGpu *g)
     };
     VkResult res = vkCreateGraphicsPipelines(dev, VK_NULL_HANDLE, 1, &gpi, NULL, &g->fbo_pipeline);
     vkDestroyShaderModule(dev, vs, NULL);
-    vkDestroyShaderModule(dev, fs, NULL);
+    vkDestroyShaderModule(dev, fl, NULL);
     return res == VK_SUCCESS ? 0 : -1;
 }
 
-static int fsvk_create_fbo_render_pass(FSVulkanGpu *g)
+static int flvk_create_fbo_render_pass(FLVulkanGpu *g)
 {
-    FSVulkanContext *c = &g->ctx;
+    FLVulkanContext *c = &g->ctx;
     VkAttachmentDescription att = {
         .format = VK_FORMAT_B8G8R8A8_UNORM,
         .samples = VK_SAMPLE_COUNT_1_BIT,
@@ -954,7 +954,7 @@ static int fsvk_create_fbo_render_pass(FSVulkanGpu *g)
     return vkCreateRenderPass(c->device, &rpci, NULL, &g->fbo_render_pass) == VK_SUCCESS ? 0 : -1;
 }
 
-static void fsvk_gpu_release_vulkan(FSVulkanGpu *g)
+static void flvk_gpu_release_vulkan(FLVulkanGpu *g)
 {
     if (!g || !g->vk_alive)
         return;
@@ -998,36 +998,36 @@ void SDL_VulkanGPU_DetachDevice(SDL_GPU *gpu)
     if (!gpu || !gpu->opaque)
         return;
     /*
-     * 正常只会被 vout_free_l 调一次（fsfp_destroy 里 SDL_GPUFreeP 之后再调就是
+     * 正常只会被 vout_free_l 调一次（flfp_destroy 里 SDL_GPUFreeP 之后再调就是
      * 在已 free 的 opaque 上操作）。ffp_destroy 的顺序是
      * SDL_VoutFreeP(vout) -> SDL_GPUFreeP(gpu)，vout 先 detach 并把 gpu->opaque
      * 置空，之后 SDL_GPUFreeP 只回收壳。这里再兜一层：detach 后清空 opaque，
      * 让后续任何一次 DetachDevice 都直接返回，不会二次碰 device。
      */
-    FSVulkanGpu *g = gpu->opaque;
+    FLVulkanGpu *g = gpu->opaque;
     gpu->opaque = NULL;
-    fsvk_gpu_release_vulkan(g);
+    flvk_gpu_release_vulkan(g);
     free(g);
 }
 
-static void fsvk_gpu_dealloc(SDL_GPU *gpu)
+static void flvk_gpu_dealloc(SDL_GPU *gpu)
 {
     if (!gpu || !gpu->opaque)
         return;
 
     /* 设备还在就顺手释放（正常情况下 vout 已经 detach 过了） */
-    FSVulkanGpu *g = gpu->opaque;
+    FLVulkanGpu *g = gpu->opaque;
     gpu->opaque = NULL;
-    fsvk_gpu_release_vulkan(g);
+    flvk_gpu_release_vulkan(g);
     free(g);
 }
 
-SDL_GPU *SDL_VulkanGPU_Create(const FSVulkanContext *ctx)
+SDL_GPU *SDL_VulkanGPU_Create(const FLVulkanContext *ctx)
 {
     if (!ctx || ctx->device == VK_NULL_HANDLE || ctx->command_pool == VK_NULL_HANDLE)
         return NULL;
 
-    FSVulkanGpu *g = calloc(1, sizeof(FSVulkanGpu));
+    FLVulkanGpu *g = calloc(1, sizeof(FLVulkanGpu));
     if (!g)
         return NULL;
     g->ctx = *ctx;
@@ -1064,11 +1064,11 @@ SDL_GPU *SDL_VulkanGPU_Create(const FSVulkanContext *ctx)
 
         VkDescriptorPoolSize ps = {
             .type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
-            .descriptorCount = FSVK_MAX_SUB_TEX * 4,
+            .descriptorCount = FLVK_MAX_SUB_TEX * 4,
         };
         VkDescriptorPoolCreateInfo pci = {
             .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO,
-            .maxSets = FSVK_MAX_SUB_TEX * 4,
+            .maxSets = FLVK_MAX_SUB_TEX * 4,
             .poolSizeCount = 1, .pPoolSizes = &ps,
         };
         if (vkCreateDescriptorPool(dev, &pci, NULL, &g->desc_pool) != VK_SUCCESS)
@@ -1088,12 +1088,12 @@ SDL_GPU *SDL_VulkanGPU_Create(const FSVulkanContext *ctx)
             goto fail;
     }
 
-    if (fsvk_create_fbo_render_pass(g) != 0)
+    if (flvk_create_fbo_render_pass(g) != 0)
         goto fail;
-    if (fsvk_build_fbo_pipeline(g) != 0)
+    if (flvk_build_fbo_pipeline(g) != 0)
         goto fail;
 
-    if (fsvk_create_buffer(&g->ctx, sizeof(kUnitQuad), VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
+    if (flvk_create_buffer(&g->ctx, sizeof(kUnitQuad), VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
                            &g->quad_buffer, &g->quad_mem) != VK_SUCCESS)
         goto fail;
     {
@@ -1104,7 +1104,7 @@ SDL_GPU *SDL_VulkanGPU_Create(const FSVulkanContext *ctx)
     }
 
     {
-        FSVKSubmitter *subs[2] = { &g->uploader, &g->drawer };
+        FLVKSubmitter *subs[2] = { &g->uploader, &g->drawer };
         for (int i = 0; i < 2; i++) {
             VkCommandBufferAllocateInfo cai = {
                 .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO,
@@ -1125,9 +1125,9 @@ SDL_GPU *SDL_VulkanGPU_Create(const FSVulkanContext *ctx)
     if (!gpu)
         goto fail;
     gpu->opaque = g;
-    gpu->createTexture = fsvk_create_texture;
-    gpu->createFBO = fsvk_create_fbo;
-    gpu->dealloc = fsvk_gpu_dealloc;
+    gpu->createTexture = flvk_create_texture;
+    gpu->createFBO = flvk_create_fbo;
+    gpu->dealloc = flvk_gpu_dealloc;
 
     ALOGI("SDL_GPU(vulkan): ready\n");
     return gpu;
@@ -1137,7 +1137,7 @@ fail:
     {
         SDL_GPU tmp = {0};
         tmp.opaque = g;
-        fsvk_gpu_dealloc(&tmp);
+        flvk_gpu_dealloc(&tmp);
     }
     return NULL;
 }

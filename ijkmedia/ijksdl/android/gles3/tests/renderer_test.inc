@@ -2,7 +2,7 @@
  * Real GL tests. The shell helpers below mirror the platform-neutral helpers
  * at the end of ijksdl_gpu_vulkan.c; no GPU operation is mocked.
  */
-#include "../fs_gles_renderer.h"
+#include "../fl_gles_renderer.h"
 #include <EGL/egl.h>
 #include <assert.h>
 #include <math.h>
@@ -12,7 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
-#ifndef FS_GLES_TEST_LINK_PLAYER
+#ifndef FL_GLES_TEST_LINK_PLAYER
 SDL_TextureOverlay *SDL_TextureOverlay_Retain(SDL_TextureOverlay *t)
 {
     if (t)
@@ -54,18 +54,18 @@ static void no_current(void)
 static atomic_int running;
 static void *render_loop(void *opaque)
 {
-    FSGLES3Renderer *r = opaque;
+    FLGLES3Renderer *r = opaque;
     while (atomic_load(&running)) {
-        assert(!fs_gles_renderer_display_sub_overlay(r));
+        assert(!fl_gles_renderer_display_sub_overlay(r));
         no_current();
         usleep(1000);
     }
     return NULL;
 }
-static uint8_t *snapshot(FSGLES3Renderer *r, int type, int *w, int *h)
+static uint8_t *snapshot(FLGLES3Renderer *r, int type, int *w, int *h)
 {
     uint8_t *p = NULL;
-    assert(!fs_gles_renderer_take_snapshot(r, type, w, h, (void **)&p));
+    assert(!fl_gles_renderer_take_snapshot(r, type, w, h, (void **)&p));
     assert(p);
     return p;
 }
@@ -187,7 +187,7 @@ static void reference_rgb(AVFrame *f, int yv, int uv, int vv, int adjust, int ou
     for (int i = 0; i < 3; i++)
         out[i] = quantize(rgb[i]);
 }
-static void color_tests(FSGLES3Renderer *r)
+static void color_tests(FLGLES3Renderer *r)
 {
     int spaces[] = {AVCOL_SPC_SMPTE170M, AVCOL_SPC_BT709, AVCOL_SPC_BT2020_NCL};
     for (int ten = 0; ten < 2; ten++)
@@ -201,83 +201,83 @@ static void color_tests(FSGLES3Renderer *r)
                     f->color_trc = tf == 0
                                        ? AVCOL_TRC_BT709
                                        : (tf == 1 ? AVCOL_TRC_SMPTE2084 : AVCOL_TRC_ARIB_STD_B67);
-                    assert(!fs_gles_renderer_display(r, f, 17, 9, 0, 1, 1));
+                    assert(!fl_gles_renderer_display(r, f, 17, 9, 0, 1, 1));
                     int w, h, expected[3];
                     reference_rgb(f, 128 * scale, 110 * scale, 155 * scale, 0, expected);
-                    uint8_t *p = snapshot(r, FS_SNAPSHOT_TYPE_ORIGIN, &w, &h);
+                    uint8_t *p = snapshot(r, FL_SNAPSHOT_TYPE_ORIGIN, &w, &h);
                     expect_rgb(p + 4 * (4 * 17 + 8), expected[0], expected[1], expected[2], 2);
                     free(p);
-                    fs_gles_renderer_set_color_adjust(r, 1.1f, .5f, 1.2f);
+                    fl_gles_renderer_set_color_adjust(r, 1.1f, .5f, 1.2f);
                     reference_rgb(f, 128 * scale, 110 * scale, 155 * scale, 1, expected);
-                    p = snapshot(r, FS_SNAPSHOT_TYPE_SCREEN, &w, &h);
+                    p = snapshot(r, FL_SNAPSHOT_TYPE_SCREEN, &w, &h);
                     expect_rgb(p + 4 * (4 * 17 + 8), expected[0], expected[1], expected[2], 2);
                     free(p);
-                    fs_gles_renderer_set_color_adjust(r, 1, 1, 1);
+                    fl_gles_renderer_set_color_adjust(r, 1, 1, 1);
                     av_frame_free(&f);
                 }
     puts("PASS BT.601/709/2020, PQ/HLG tone mapping, 8/10bit full/limited and nonidentity B/S/C "
          "CPU reference");
 }
-static void geometry_tests(FSGLES3Renderer *r)
+static void geometry_tests(FLGLES3Renderer *r)
 {
     AVFrame *f = frame(AV_PIX_FMT_YUV420P, 0, 0);
     constant_frame(f, 235, 128, 128);
-    fs_gles_renderer_set_background_color(r, 64, 32, 16);
+    fl_gles_renderer_set_background_color(r, 64, 32, 16);
     int w, h;
     uint8_t *p;
-    assert(!fs_gles_renderer_display(r, f, 17, 9, 0, 2, 1));
-    p = snapshot(r, FS_SNAPSHOT_TYPE_SCREEN, &w, &h);
+    assert(!fl_gles_renderer_display(r, f, 17, 9, 0, 2, 1));
+    p = snapshot(r, FL_SNAPSHOT_TYPE_SCREEN, &w, &h);
     expect_rgb(p, 64, 32, 16, 1);
     expect_rgb(p + 4 * (4 * 17 + 8), 255, 255, 255, 1);
     free(p);
-    fs_gles_renderer_set_scaling_mode(r, FS_SCALING_MODE_ASPECT_FILL);
-    p = snapshot(r, FS_SNAPSHOT_TYPE_SCREEN, &w, &h);
+    fl_gles_renderer_set_scaling_mode(r, FL_SCALING_MODE_ASPECT_FILL);
+    p = snapshot(r, FL_SNAPSHOT_TYPE_SCREEN, &w, &h);
     expect_rgb(p, 255, 255, 255, 1);
     free(p);
-    fs_gles_renderer_set_scaling_mode(r, FS_SCALING_MODE_FILL);
-    p = snapshot(r, FS_SNAPSHOT_TYPE_SCREEN, &w, &h);
+    fl_gles_renderer_set_scaling_mode(r, FL_SCALING_MODE_FILL);
+    p = snapshot(r, FL_SNAPSHOT_TYPE_SCREEN, &w, &h);
     expect_rgb(p, 255, 255, 255, 1);
     free(p);
-    fs_gles_renderer_set_scaling_mode(r, FS_SCALING_MODE_ASPECT_FIT);
-    assert(!fs_gles_renderer_display(r, f, 17, 9, 90, 1, 1));
-    p = snapshot(r, FS_SNAPSHOT_TYPE_SCREEN, &w, &h);
+    fl_gles_renderer_set_scaling_mode(r, FL_SCALING_MODE_ASPECT_FIT);
+    assert(!fl_gles_renderer_display(r, f, 17, 9, 90, 1, 1));
+    p = snapshot(r, FL_SNAPSHOT_TYPE_SCREEN, &w, &h);
     expect_rgb(p, 64, 32, 16, 1);
     expect_rgb(p + 4 * (4 * 17 + 8), 255, 255, 255, 1);
     free(p);
-    assert(!fs_gles_renderer_display(r, f, 17, 9, 0, 1, 1));
-    fs_gles_renderer_set_rotate_degrees(r, 0, 60, 0);
-    p = snapshot(r, FS_SNAPSHOT_TYPE_SCREEN, &w, &h);
+    assert(!fl_gles_renderer_display(r, f, 17, 9, 0, 1, 1));
+    fl_gles_renderer_set_rotate_degrees(r, 0, 60, 0);
+    p = snapshot(r, FL_SNAPSHOT_TYPE_SCREEN, &w, &h);
     expect_rgb(p, 64, 32, 16, 1);
     expect_rgb(p + 4 * (4 * 17 + 8), 255, 255, 255, 1);
     free(p);
-    fs_gles_renderer_set_rotate_degrees(r, 60, 0, 0);
-    p = snapshot(r, FS_SNAPSHOT_TYPE_SCREEN, &w, &h);
+    fl_gles_renderer_set_rotate_degrees(r, 60, 0, 0);
+    p = snapshot(r, FL_SNAPSHOT_TYPE_SCREEN, &w, &h);
     expect_rgb(p, 64, 32, 16, 1);
     expect_rgb(p + 4 * (4 * 17 + 8), 255, 255, 255, 1);
     free(p);
-    fs_gles_renderer_set_rotate_degrees(r, 0, 0, 90);
-    p = snapshot(r, FS_SNAPSHOT_TYPE_SCREEN, &w, &h);
+    fl_gles_renderer_set_rotate_degrees(r, 0, 0, 90);
+    p = snapshot(r, FL_SNAPSHOT_TYPE_SCREEN, &w, &h);
     expect_rgb(p, 64, 32, 16, 1);
     expect_rgb(p + 4 * (4 * 17 + 8), 255, 255, 255, 1);
     free(p);
-    p = snapshot(r, FS_SNAPSHOT_TYPE_EFFECT_SUBTITLE_ORIGIN, &w, &h);
+    p = snapshot(r, FL_SNAPSHOT_TYPE_EFFECT_SUBTITLE_ORIGIN, &w, &h);
     assert(w == 9 && h == 17);
     expect_rgb(p + 4 * (8 * 9 + 4), 255, 255, 255, 1);
     free(p);
-    fs_gles_renderer_set_rotate_degrees(r, 0, 0, 0);
-    fs_gles_renderer_set_background_color(r, 0, 0, 0);
+    fl_gles_renderer_set_rotate_degrees(r, 0, 0, 0);
+    fl_gles_renderer_set_background_color(r, 0, 0, 0);
     av_frame_free(&f);
     puts("PASS SAR, aspect-fit/fill/stretch, metadata Z and orthographic X/Y/Z rotations");
 }
 int main(void)
 {
-    FSGLES3Renderer *r = fs_gles_renderer_create();
+    FLGLES3Renderer *r = fl_gles_renderer_create();
     assert(r);
     no_current();
-    SDL_GPU *g = fs_gles_renderer_get_gpu(r);
+    SDL_GPU *g = fl_gles_renderer_get_gpu(r);
     assert(g);
-    assert(!fs_gles_renderer_is_mediacodec_supported(r));
-    assert(!fs_gles_renderer_get_mediacodec_surface(NULL, r));
+    assert(!fl_gles_renderer_is_mediacodec_supported(r));
+    assert(!fl_gles_renderer_get_mediacodec_surface(NULL, r));
     /* JNI-disabled harness must reject opaque MC memory before swscale, even
      * when hw_frames_ctx is NULL (normal MediaCodec AVFrame convention). */
     AVFrame opaque = {0};
@@ -285,8 +285,8 @@ int main(void)
     opaque.height = 9;
     opaque.format = AV_PIX_FMT_MEDIACODEC;
     opaque.data[3] = (uint8_t *)(uintptr_t)1;
-    assert(fs_gles_renderer_display(r, &opaque, 17, 9, 0, 1, 1) == -1);
-    assert(fs_gles_renderer_display(r, &opaque, 17, 9, 0, 1, 1) == -1);
+    assert(fl_gles_renderer_display(r, &opaque, 17, 9, 0, 1, 1) == -1);
+    assert(fl_gles_renderer_display(r, &opaque, 17, 9, 0, 1, 1) == -1);
     no_current();
     puts("PASS JNI-disabled opaque MediaCodec rejection (no swscale/dereference/fake success)");
     atomic_store(&running, 1);
@@ -297,10 +297,10 @@ int main(void)
         for (int neg = 0; neg < 2; neg++)
             for (int full = 0; full < 2; full++) {
                 AVFrame *f = frame(formats[fmt], neg, full);
-                assert(!fs_gles_renderer_display(r, f, 17, 9, 0, 1, 1));
+                assert(!fl_gles_renderer_display(r, f, 17, 9, 0, 1, 1));
                 no_current();
                 int w, h;
-                uint8_t *p = snapshot(r, FS_SNAPSHOT_TYPE_ORIGIN, &w, &h);
+                uint8_t *p = snapshot(r, FL_SNAPSHOT_TYPE_ORIGIN, &w, &h);
                 assert(w == 17 && h == 9);
                 expect_rgb(p + (1 * 17 + 8) * 4, 0, 0, 0, 1);
                 expect_rgb(p + (7 * 17 + 8) * 4, 255, 255, 255, 1);
@@ -312,7 +312,7 @@ int main(void)
     color_tests(r);
     geometry_tests(r);
     AVFrame *f = frame(AV_PIX_FMT_YUV420P, 0, 0);
-    assert(!fs_gles_renderer_display(r, f, 17, 9, 0, 1, 1));
+    assert(!fl_gles_renderer_display(r, f, 17, 9, 0, 1, 1));
     uint8_t bgra[] = {0, 0, 128, 128};
     SDL_TextureOverlay *t = g->createTexture(g, 1, 1, SDL_TEXTURE_FMT_BRGA, bgra);
     assert(t);
@@ -326,17 +326,17 @@ int main(void)
     no_current();
     SDL_TextureOverlay *sub = fb->getTexture(fb);
     assert(sub);
-    fs_gles_renderer_set_sub_overlay(r, sub);
+    fl_gles_renderer_set_sub_overlay(r, sub);
     int w, h;
-    uint8_t *p = snapshot(r, FS_SNAPSHOT_TYPE_EFFECT_ORIGIN, &w, &h);
+    uint8_t *p = snapshot(r, FL_SNAPSHOT_TYPE_EFFECT_ORIGIN, &w, &h);
     expect_rgb(p + 4 * (1 * 17 + 8), 128, 0, 0, 1);
     free(p);
     /* Retained FBO texture must remain usable after FBO shell dies. */
     SDL_FBOOverlayFreeP(&fb);
-    p = snapshot(r, FS_SNAPSHOT_TYPE_EFFECT_ORIGIN, &w, &h);
+    p = snapshot(r, FL_SNAPSHOT_TYPE_EFFECT_ORIGIN, &w, &h);
     expect_rgb(p + 4 * (1 * 17 + 8), 128, 0, 0, 1);
     free(p);
-    fs_gles_renderer_set_sub_overlay(r, NULL);
+    fl_gles_renderer_set_sub_overlay(r, NULL);
     SDL_TextureOverlay_Release(&sub);
     SDL_TextureOverlay_Release(&t);
     puts("PASS premultiplied BGRA + FBO composition and retained output lifetime");
@@ -350,58 +350,58 @@ int main(void)
     fb->drawTexture(g, fb, t, (SDL_Rectangle){0, 0, 17, 9, 1});
     fb->endDraw(g, fb);
     sub = fb->getTexture(fb);
-    fs_gles_renderer_set_sub_overlay(r, sub);
-    p = snapshot(r, FS_SNAPSHOT_TYPE_EFFECT_ORIGIN, &w, &h);
+    fl_gles_renderer_set_sub_overlay(r, sub);
+    p = snapshot(r, FL_SNAPSHOT_TYPE_EFFECT_ORIGIN, &w, &h);
     expect_rgb(p + 4 * (1 * 17 + 8), 0, 128, 0, 1);
     free(p);
     t->palette[1] = 0x800000ff;
     fb->beginDraw(g, fb, 0);
     fb->drawTexture(g, fb, t, (SDL_Rectangle){0, 0, 17, 9, 1});
     fb->endDraw(g, fb);
-    p = snapshot(r, FS_SNAPSHOT_TYPE_EFFECT_ORIGIN, &w, &h);
+    p = snapshot(r, FL_SNAPSHOT_TYPE_EFFECT_ORIGIN, &w, &h);
     expect_rgb(p + 4 * (1 * 17 + 8), 0, 0, 128, 1);
     free(p);
-    fs_gles_renderer_set_sub_overlay(r, NULL);
+    fl_gles_renderer_set_sub_overlay(r, NULL);
     SDL_TextureOverlay_Release(&sub);
     SDL_FBOOverlayFreeP(&fb);
     puts("PASS palette A8 expansion, alpha, palette update and beginDraw clear");
-    fs_gles_renderer_set_color_adjust(r, 1, 1, 0);
-    p = snapshot(r, FS_SNAPSHOT_TYPE_SCREEN, &w, &h);
+    fl_gles_renderer_set_color_adjust(r, 1, 1, 0);
+    p = snapshot(r, FL_SNAPSHOT_TYPE_SCREEN, &w, &h);
     expect_rgb(p + 4 * (1 * 17 + 8), 128, 128, 128, 1);
     free(p);
-    p = snapshot(r, FS_SNAPSHOT_TYPE_ORIGIN, &w, &h);
+    p = snapshot(r, FL_SNAPSHOT_TYPE_ORIGIN, &w, &h);
     expect_rgb(p + 4 * (1 * 17 + 8), 0, 0, 0, 1);
     free(p);
-    fs_gles_renderer_set_color_adjust(r, 1, 1, 1);
+    fl_gles_renderer_set_color_adjust(r, 1, 1, 1);
     uint8_t background[] = {0, 64, 255, 255};
-    fs_gles_renderer_set_background_image(r, background, 1, 1);
-    fs_gles_renderer_set_rotate_degrees(r, 90, 0, 0);
-    p = snapshot(r, FS_SNAPSHOT_TYPE_SCREEN, &w, &h);
+    fl_gles_renderer_set_background_image(r, background, 1, 1);
+    fl_gles_renderer_set_rotate_degrees(r, 90, 0, 0);
+    p = snapshot(r, FL_SNAPSHOT_TYPE_SCREEN, &w, &h);
     expect_rgb(p + 4 * (1 * 17 + 8), 0, 64, 255, 1);
     free(p);
     puts("PASS snapshot effects isolation, rotation and cached blur background");
-    fs_gles_renderer_set_background_image(r, NULL, 0, 0);
-    fs_gles_renderer_set_rotate_degrees(r, 0, 0, 0);
+    fl_gles_renderer_set_background_image(r, NULL, 0, 0);
+    fl_gles_renderer_set_rotate_degrees(r, 0, 0, 0);
     for (int i = 0; i < 240; i++) {
         int luma = 16 + (i * 37) % 220, expected = (int)lround((luma - 16) * 255. / 219);
         constant_frame(f, luma, 128, 128);
-        assert(!fs_gles_renderer_display(r, f, 17, 9, 0, 1, 1));
+        assert(!fl_gles_renderer_display(r, f, 17, 9, 0, 1, 1));
         no_current();
-        p = snapshot(r, FS_SNAPSHOT_TYPE_ORIGIN, &w, &h);
+        p = snapshot(r, FL_SNAPSHOT_TYPE_ORIGIN, &w, &h);
         expect_rgb(p + 4 * (4 * 17 + 8), expected, expected, expected, 1);
         free(p);
     }
     /* Creating/destroying another player cannot invalidate this display. */
-    FSGLES3Renderer *second = fs_gles_renderer_create();
+    FLGLES3Renderer *second = fl_gles_renderer_create();
     assert(second);
-    fs_gles_renderer_destroy(second);
-    assert(!fs_gles_renderer_display(r, f, 17, 9, 0, 1, 1));
+    fl_gles_renderer_destroy(second);
+    assert(!fl_gles_renderer_display(r, f, 17, 9, 0, 1, 1));
     atomic_store(&running, 0);
     pthread_join(thread, NULL);
     av_frame_free(&f);
-    fs_gles_renderer_detach_gpu(r);
+    fl_gles_renderer_detach_gpu(r);
     assert(!g->opaque);
-    fs_gles_renderer_destroy(r);
+    fl_gles_renderer_destroy(r);
     no_current();
     /* Texture callback shell holds r alive until this late release. */
     t->clearDirtyRect(t);

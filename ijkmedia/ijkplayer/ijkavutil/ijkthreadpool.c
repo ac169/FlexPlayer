@@ -3,20 +3,20 @@
  * Copyright (c) 2016 Raymond Zheng <raymondzheng1412@gmail.com>
  * Copyright (c) 2019 debugly <qianlongxu@gmail.com>
  *
- * This file is part of FSPlayer.
+ * This file is part of FlexPlayer.
  *
- * FSPlayer is free software; you can redistribute it and/or
+ * FlexPlayer is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
  *
- * FSPlayer is distributed in the hope that it will be useful,
+ * FlexPlayer is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public
- * License along with FSPlayer; if not, write to the Free Software
+ * License along with FlexPlayer; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
@@ -43,8 +43,8 @@ static void *ijk_threadpool_thread(void *pool_ctx)
             pthread_cond_wait(&(ctx->notify), &(ctx->lock));
         }
 
-        if((ctx->shutdown == FS_IMMEDIATE_SHUTDOWN) ||
-           ((ctx->shutdown == FS_LEISURELY_SHUTDOWN) &&
+        if((ctx->shutdown == FL_IMMEDIATE_SHUTDOWN) ||
+           ((ctx->shutdown == FL_LEISURELY_SHUTDOWN) &&
             (ctx->pending_count == 0))) {
                break;
            }
@@ -145,16 +145,16 @@ int ijk_threadpool_add(IjkThreadPoolContext *ctx, Runable function,
     int next;
 
     if(ctx == NULL || function == NULL) {
-        return FS_THREADPOOL_INVALID;
+        return FL_THREADPOOL_INVALID;
     }
 
     if(pthread_mutex_lock(&(ctx->lock)) != 0) {
-        return FS_THREADPOOL_LOCK_FAILURE;
+        return FL_THREADPOOL_LOCK_FAILURE;
     }
 
     if (ctx->pending_count == MAX_QUEUE || ctx->pending_count == ctx->queue_size) {
         pthread_mutex_unlock(&ctx->lock);
-        return FS_THREADPOOL_QUEUE_FULL;
+        return FL_THREADPOOL_QUEUE_FULL;
     }
 
     if(ctx->pending_count == ctx->queue_size - 1) {
@@ -170,7 +170,7 @@ int ijk_threadpool_add(IjkThreadPoolContext *ctx, Runable function,
     do {
         /* Are we shutting down ? */
         if(ctx->shutdown) {
-            err = FS_THREADPOOL_SHUTDOWN;
+            err = FL_THREADPOOL_SHUTDOWN;
             break;
         }
 
@@ -183,13 +183,13 @@ int ijk_threadpool_add(IjkThreadPoolContext *ctx, Runable function,
 
         /* pthread_cond_broadcast */
         if(pthread_cond_signal(&(ctx->notify)) != 0) {
-            err = FS_THREADPOOL_LOCK_FAILURE;
+            err = FL_THREADPOOL_LOCK_FAILURE;
             break;
         }
     } while(0);
 
     if(pthread_mutex_unlock(&ctx->lock) != 0) {
-        err = FS_THREADPOOL_LOCK_FAILURE;
+        err = FL_THREADPOOL_LOCK_FAILURE;
     }
 
     return err;
@@ -212,17 +212,17 @@ int ijk_threadpool_destroy(IjkThreadPoolContext *ctx, int flags)
     int i, err = 0;
 
     if(ctx == NULL) {
-        return FS_THREADPOOL_INVALID;
+        return FL_THREADPOOL_INVALID;
     }
 
     if(pthread_mutex_lock(&(ctx->lock)) != 0) {
-        return FS_THREADPOOL_LOCK_FAILURE;
+        return FL_THREADPOOL_LOCK_FAILURE;
     }
 
     do {
         /* Already shutting down */
         if(ctx->shutdown) {
-            err = FS_THREADPOOL_SHUTDOWN;
+            err = FL_THREADPOOL_SHUTDOWN;
             break;
         }
 
@@ -231,14 +231,14 @@ int ijk_threadpool_destroy(IjkThreadPoolContext *ctx, int flags)
         /* Wake up all worker threads */
         if((pthread_cond_broadcast(&(ctx->notify)) != 0) ||
            (pthread_mutex_unlock(&(ctx->lock)) != 0)) {
-            err = FS_THREADPOOL_LOCK_FAILURE;
+            err = FL_THREADPOOL_LOCK_FAILURE;
             break;
         }
 
         /* Join all worker thread */
         for(i = 0; i < ctx->thread_count; i++) {
             if(pthread_join(ctx->threads[i], NULL) != 0) {
-                err = FS_THREADPOOL_THREAD_FAILURE;
+                err = FL_THREADPOOL_THREAD_FAILURE;
             }
         }
     } while(0);

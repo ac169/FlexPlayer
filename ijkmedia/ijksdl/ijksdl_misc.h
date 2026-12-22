@@ -6,53 +6,53 @@
  * Copyright (c) 2013 Zhang Rui <bbcallen@gmail.com>
  * Copyright (c) 2019 debugly <qianlongxu@gmail.com>
  *
- * This file is part of FSPlayer.
+ * This file is part of FlexPlayer.
  *
- * FSPlayer is free software; you can redistribute it and/or
+ * FlexPlayer is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
  *
- * FSPlayer is distributed in the hope that it will be useful,
+ * FlexPlayer is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public
- * License along with FSPlayer; if not, write to the Free Software
+ * License along with FlexPlayer; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
-#ifndef FSSDL__IJKSDL_MISC_H
-#define FSSDL__IJKSDL_MISC_H
+#ifndef FLSDL__IJKSDL_MISC_H
+#define FLSDL__IJKSDL_MISC_H
 
 #include <stdlib.h>
 #include <memory.h>
 
-#ifndef FSMAX
-#define FSMAX(a, b)    ((a) > (b) ? (a) : (b))
+#ifndef FLMAX
+#define FLMAX(a, b)    ((a) > (b) ? (a) : (b))
 #endif
 
-#ifndef FSMIN
-#define FSMIN(a, b)    ((a) < (b) ? (a) : (b))
+#ifndef FLMIN
+#define FLMIN(a, b)    ((a) < (b) ? (a) : (b))
 #endif
 
-#ifndef FSALIGN
-#define FSALIGN(x, align) ((( x ) + (align) - 1) / (align) * (align))
+#ifndef FLALIGN
+#define FLALIGN(x, align) ((( x ) + (align) - 1) / (align) * (align))
 #endif
 
 /* ijkplayer 兼容别名（移植的安卓代码仍用 IJK 前缀） */
 #ifndef IJKMAX
-#define IJKMAX(a, b)    FSMAX(a, b)
+#define IJKMAX(a, b)    FLMAX(a, b)
 #endif
 #ifndef IJKMIN
-#define IJKMIN(a, b)    FSMIN(a, b)
+#define IJKMIN(a, b)    FLMIN(a, b)
 #endif
 #ifndef IJKALIGN
-#define IJKALIGN(x, align) FSALIGN(x, align)
+#define IJKALIGN(x, align) FLALIGN(x, align)
 #endif
 
-#define FS_CHECK_RET(condition__, retval__, ...) \
+#define FL_CHECK_RET(condition__, retval__, ...) \
     if (!(condition__)) { \
         ALOGE(__VA_ARGS__); \
         return (retval__); \

@@ -1,6 +1,6 @@
 <div align="center">
 
-## FlexMediaPlayer
+## FlexPlayer
 
 [![FSPlayer Version](https://img.shields.io/github/v/release/debugly/fsplayer?filter=%21Aura-%2A&sort=semver&color=green)](https://github.com/debugly/fsplayer/releases)
 ![iOS 12.0](https://img.shields.io/badge/iOS-12.0-blue)
@@ -11,9 +11,9 @@
 
 </div>
 
-## Why FlexMediaPlayer
+## Why FlexPlayer
 
-**FlexMediaPlayer** is a cross-platform media player engine derived from [debugly/fsplayer](https://github.com/debugly/fsplayer) (`v1.1.3`) and [ijkplayer](https://github.com). While preserving upstream capabilities such as FFmpeg 8 decoding, ASS subtitle rendering, and 4K/HDR playback, this project focuses on **Android runtime resilience and legacy device compatibility**.
+**FlexPlayer** is a cross-platform media player engine derived from [debugly/fsplayer](https://github.com/debugly/fsplayer) (`v1.1.3`) and [ijkplayer](https://github.com). While preserving upstream capabilities such as FFmpeg 8 decoding, ASS subtitle rendering, and 4K/HDR playback, this project focuses on **Android runtime resilience and legacy device compatibility**.
 
 ### Key Enhancements (Compared to Upstream v1.1.3)
 
@@ -25,7 +25,7 @@
 
 | Feature | Support                                                                                                                                                                                                                                     |
 | --- |---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| FFmpeg | Based on FFmpeg 8.1.2 with hardware acceleration enabled and ongoing upgrades.                                                                                                                                                              |
+| FFmpeg | Based on FFmpeg 6.1.1 with hardware acceleration enabled and ongoing upgrades.                                                                                                                                                              |
 | iOS | iOS 12 or later. The Xcode 27 configuration requires iOS 15 or later.                                                                                                                                                                       |
 | macOS | macOS 10.14 or later. The Xcode 27 configuration requires macOS 12 or later.                                                                                                                                                                |
 | tvOS | tvOS 12 or later. The Xcode 27 configuration requires tvOS 15 or later.                                                                                                                                                                     |
@@ -48,12 +48,12 @@
 This example uses macOS.
 
 ```objc
-#import <FSPlayer/FSPlayer.h>
+#import <FlexPlayer/FlexPlayer.h>
 
-FSOptions *options = [FSOptions optionsByDefault];
-self.player = [[FSPlayer alloc] initWithContent:url options:options];
+FLOptions *options = [FLOptions optionsByDefault];
+self.player = [[FlexPlayer alloc] initWithContent:url options:options];
 
-NSView<FSVideoRenderingProtocol> *playerView = self.player.view;
+NSView<FLVideoRenderingProtocol> *playerView = self.player.view;
 playerView.frame = self.playerContainer.bounds;
 playerView.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
 [self.playerContainer addSubview:playerView];
@@ -67,8 +67,8 @@ self.player.shouldAutoplay = YES;
 Once the `SurfaceView` surface is ready, set the media source and prepare the player asynchronously.
 
 ```java
-FSPlayer player = new FSPlayer();
-player.setOption(FSPlayer.OPT_CATEGORY_PLAYER, "mediacodec", 1);
+FlexPlayer player = new FlexPlayer();
+player.setOption(FlexPlayer.OPT_CATEGORY_PLAYER, "mediacodec", 1);
 player.setDisplay(surfaceView.getHolder());
 player.setDataSource(context, uri);
 player.setOnPreparedListener(mp -> mp.start());

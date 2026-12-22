@@ -1,17 +1,17 @@
 //
-//  FSMetalPipelineMeta.m
-//  FSPlayer
+//  FLMetalPipelineMeta.m
+//  FlexPlayer
 //
 //  Created by debugly on 2023/6/26.
 //
 
-#import "FSMetalPipelineMeta.h"
+#import "FLMetalPipelineMeta.h"
 #import "ijk_vout_common.h"
 #include "../ijksdl_log.h"
 
-@implementation FSMetalPipelineMeta
+@implementation FLMetalPipelineMeta
 
-+ (FSMetalPipelineMeta *)createWithCVPixelbuffer:(CVPixelBufferRef)pixelBuffer
++ (FLMetalPipelineMeta *)createWithCVPixelbuffer:(CVPixelBufferRef)pixelBuffer
 {
     NSString* shaderName;
     
@@ -64,21 +64,21 @@
         return nil;
     }
 
-    FSYUV2RGBColorMatrixType colorMatrixType = FSYUV2RGBColorMatrixNone;
+    FLYUV2RGBColorMatrixType colorMatrixType = FLYUV2RGBColorMatrixNone;
     if (needConvertColor) {
-        CFStringRef colorMatrix = FSMetalCopyBufferAttachment(pixelBuffer, kCVImageBufferYCbCrMatrixKey);
+        CFStringRef colorMatrix = FLMetalCopyBufferAttachment(pixelBuffer, kCVImageBufferYCbCrMatrixKey);
         if (colorMatrix) {
             if (CFStringCompare(colorMatrix, kCVImageBufferYCbCrMatrix_ITU_R_709_2, 0) == kCFCompareEqualTo) {
-                colorMatrixType = FSYUV2RGBColorMatrixBT709;
+                colorMatrixType = FLYUV2RGBColorMatrixBT709;
             } else if (CFStringCompare(colorMatrix, kCVImageBufferYCbCrMatrix_ITU_R_601_4, 0) == kCFCompareEqualTo) {
-                colorMatrixType = FSYUV2RGBColorMatrixBT601;
+                colorMatrixType = FLYUV2RGBColorMatrixBT601;
             } else if (CFStringCompare(colorMatrix, kCVImageBufferYCbCrMatrix_ITU_R_2020, 0) == kCFCompareEqualTo) {
-                colorMatrixType = FSYUV2RGBColorMatrixBT2020;
+                colorMatrixType = FLYUV2RGBColorMatrixBT2020;
             }
             CFRelease(colorMatrix);
         }
-        if (colorMatrixType == FSYUV2RGBColorMatrixNone) {
-            colorMatrixType = FSYUV2RGBColorMatrixBT709;
+        if (colorMatrixType == FLYUV2RGBColorMatrixNone) {
+            colorMatrixType = FLYUV2RGBColorMatrixBT709;
         }
     }
     
@@ -95,27 +95,27 @@
         fullRange = YES;
     }
     
-    FSMetalPipelineMeta *meta = [FSMetalPipelineMeta new];
+    FLMetalPipelineMeta *meta = [FLMetalPipelineMeta new];
     meta.fragmentName = shaderName;
     meta.fullRange = fullRange;
     meta.convertMatrixType = colorMatrixType;
     //HDR color space.
-    if (colorMatrixType == FSYUV2RGBColorMatrixBT2020) {
+    if (colorMatrixType == FLYUV2RGBColorMatrixBT2020) {
         meta.hdrContent = YES;
         
-        FSColorTransferFunc tf;
-        CFStringRef transferFunction = FSMetalCopyBufferAttachment(pixelBuffer, kCVImageBufferTransferFunctionKey);
+        FLColorTransferFunc tf;
+        CFStringRef transferFunction = FLMetalCopyBufferAttachment(pixelBuffer, kCVImageBufferTransferFunctionKey);
         if (transferFunction) {
-            if (CFStringCompare(transferFunction, FS_TransferFunction_ITU_R_2100_HLG, 0) == kCFCompareEqualTo) {
-                tf = FSColorTransferFuncHLG;
-            } else if (CFStringCompare(transferFunction, FS_TransferFunction_SMPTE_ST_2084_PQ, 0) == kCFCompareEqualTo || CFStringCompare(transferFunction, FS_TransferFunction_SMPTE_ST_428_1, 0) == kCFCompareEqualTo) {
-                tf = FSColorTransferFuncPQ;
+            if (CFStringCompare(transferFunction, FL_TransferFunction_ITU_R_2100_HLG, 0) == kCFCompareEqualTo) {
+                tf = FLColorTransferFuncHLG;
+            } else if (CFStringCompare(transferFunction, FL_TransferFunction_SMPTE_ST_2084_PQ, 0) == kCFCompareEqualTo || CFStringCompare(transferFunction, FL_TransferFunction_SMPTE_ST_428_1, 0) == kCFCompareEqualTo) {
+                tf = FLColorTransferFuncPQ;
             } else {
-                tf = FSColorTransferFuncLINEAR;
+                tf = FLColorTransferFuncLINEAR;
             }
             CFRelease(transferFunction);
         } else {
-            tf = FSColorTransferFuncLINEAR;
+            tf = FLColorTransferFuncLINEAR;
         }
         
         meta.transferFunc = tf;
@@ -126,7 +126,7 @@
 + (BOOL)isHDRContentWithPixelBuffer:(CVPixelBufferRef)pixelBuffer
 {
     if (!pixelBuffer) { return NO; }
-    CFStringRef colorMatrix = FSMetalCopyBufferAttachment(pixelBuffer, kCVImageBufferYCbCrMatrixKey);
+    CFStringRef colorMatrix = FLMetalCopyBufferAttachment(pixelBuffer, kCVImageBufferYCbCrMatrixKey);
     if (!colorMatrix) { return NO; }
     BOOL isHDR = CFStringCompare(colorMatrix, kCVImageBufferYCbCrMatrix_ITU_R_2020, 0) == kCFCompareEqualTo;
     CFRelease(colorMatrix);
@@ -150,13 +150,13 @@
 
 - (BOOL)metaMatchedCVPixelbuffer:(CVPixelBufferRef)pixelBuffer
 {
-    return [self isEqualTo:[FSMetalPipelineMeta createWithCVPixelbuffer:pixelBuffer]];
+    return [self isEqualTo:[FLMetalPipelineMeta createWithCVPixelbuffer:pixelBuffer]];
 }
 
 - (BOOL)isEqualTo:(id)object
 {
-    FSMetalPipelineMeta *meta = object;
-    if (![object isKindOfClass:[FSMetalPipelineMeta class]]) {
+    FLMetalPipelineMeta *meta = object;
+    if (![object isKindOfClass:[FLMetalPipelineMeta class]]) {
         return NO;
     }
     if (self.transferFunc != meta.transferFunc) {

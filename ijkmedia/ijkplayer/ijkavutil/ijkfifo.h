@@ -1,18 +1,18 @@
 /*
- * This file is part of FSPlayer.
+ * This file is part of FlexPlayer.
  *
- * FSPlayer is free software; you can redistribute it and/or
+ * FlexPlayer is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
  *
- * FSPlayer is distributed in the hope that it will be useful,
+ * FlexPlayer is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public
- * License along with FSPlayer; if not, write to the Free Software
+ * License along with FlexPlayer; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
@@ -21,8 +21,8 @@
  * a very simple circular buffer FIFO implementation
  */
 
-#ifndef FSUTIL_IJKFIFO_H
-#define FSUTIL_IJKFIFO_H
+#ifndef FLUTIL_IJKFIFO_H
+#define FLUTIL_IJKFIFO_H
 
 #include <stdint.h>
 #include <stddef.h>
@@ -175,4 +175,4 @@ static inline uint8_t *ijk_av_fifo_peek2(const IjkFifoBuffer *f, int offs)
     return ptr;
 }
 
-#endif /* FSUTIL_IJKFIFO_H */
+#endif /* FLUTIL_IJKFIFO_H */

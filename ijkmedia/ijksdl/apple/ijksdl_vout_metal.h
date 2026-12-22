@@ -5,20 +5,20 @@
  * Copyright (c) 2013 Zhang Rui <bbcallen@gmail.com>
  * Copyright (c) 2019 debugly <qianlongxu@gmail.com>
  *
- * This file is part of FSPlayer.
+ * This file is part of FlexPlayer.
  *
- * FSPlayer is free software; you can redistribute it and/or
+ * FlexPlayer is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
  *
- * FSPlayer is distributed in the hope that it will be useful,
+ * FlexPlayer is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public
- * License along with FSPlayer; if not, write to the Free Software
+ * License along with FlexPlayer; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
@@ -26,10 +26,10 @@
 #include "ijksdl/ijksdl_vout.h"
 #include "ijksdl/ijksdl_gpu.h"
 
-#import "FSVideoOutputProtocol.h"
+#import "FLVideoOutputProtocol.h"
 
 // Normalized Device Coordinates
-static inline CGRect FSSDL_make_metal_NDC(SDL_Rectangle frame, float scale, CGSize viewport)
+static inline CGRect FLSDL_make_metal_NDC(SDL_Rectangle frame, float scale, CGSize viewport)
 {
     float swidth  = frame.w * scale;
     float sheight = frame.h * scale;
@@ -77,6 +77,6 @@ static inline CGRect FSSDL_make_metal_NDC(SDL_Rectangle frame, float scale, CGSi
 }
 
 SDL_Vout *SDL_Vout_CreateForMetal(void);
-void SDL_Vout_SetOutputView(SDL_Vout *vout, UIView<FSVideoOutputProtocol>* view);
+void SDL_Vout_SetOutputView(SDL_Vout *vout, UIView<FLVideoOutputProtocol>* view);
 SDL_GPU *SDL_CreateGPU_WithContext(id context);
 

@@ -1,4 +1,4 @@
-package com.debugly.fsplayer.player.misc;
+package com.debugly.flexplayer.player.misc;
 
 @SimpleCClassName
 public interface IMediaDataSource {

@@ -3,20 +3,20 @@
  *
  * Copyright (c) 2024 debugly <qianlongxu@gmail.com>
  *
- * This file is part of FSPlayer.
+ * This file is part of FlexPlayer.
  *
- * FSPlayer is free software; you can redistribute it and/or
+ * FlexPlayer is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
  *
- * FSPlayer is distributed in the hope that it will be useful,
+ * FlexPlayer is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public
- * License along with FSPlayer; if not, write to the Free Software
+ * License along with FlexPlayer; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
@@ -29,7 +29,7 @@
 #include <string.h>
 #include <stdlib.h>
 
-typedef struct FSSubtitlePreference {
+typedef struct FLSubtitlePreference {
     float Scale; //字体缩放,默认 1.0
     float BottomMargin;//距离底部距离[0.0, 1.0]
     
@@ -42,14 +42,14 @@ typedef struct FSSubtitlePreference {
     uint32_t OutlineColour;//字体边框颜色
     float Outline;//Outline 边框宽度
     char FontsDir[1024];//存放字体的文件夹路径（当字体没有安装到系统里时指定）
-} FSSubtitlePreference;
+} FLSubtitlePreference;
 
-static inline FSSubtitlePreference fs_subtitle_default_preference(void)
+static inline FLSubtitlePreference fl_subtitle_default_preference(void)
 {
-    return (FSSubtitlePreference){1.0, 0.025, 0, "", 0xFFFFFF00, 0x00FFFF00, 0x00000080, 0, 1, ""};
+    return (FLSubtitlePreference){1.0, 0.025, 0, "", 0xFFFFFF00, 0x00FFFF00, 0x00000080, 0, 1, ""};
 }
 
-static inline uint32_t fs_str_to_uint32_color(char *token)
+static inline uint32_t fl_str_to_uint32_color(char *token)
 {
     char *sep = strrchr(token,'H');
     if (sep) {
@@ -61,7 +61,7 @@ static inline uint32_t fs_str_to_uint32_color(char *token)
     return 0;
 }
 
-static inline void fs_uint32_color_to_str(uint32_t color, char *buff, int size)
+static inline void fl_uint32_color_to_str(uint32_t color, char *buff, int size)
 {
     //`0x1234ABCD` 会输出 &H1234ABCD
     if (size > 0) {
@@ -69,7 +69,7 @@ static inline void fs_uint32_color_to_str(uint32_t color, char *buff, int size)
     }
 }
 
-static inline int FSSubtitlePreferenceIsEqual(FSSubtitlePreference* p1,FSSubtitlePreference* p2)
+static inline int FLSubtitlePreferenceIsEqual(FLSubtitlePreference* p1,FLSubtitlePreference* p2)
 {
     if (!p1 || !p2) {
         return 0;

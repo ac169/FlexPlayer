@@ -3,20 +3,20 @@
  * Copyright (c) 2015 Zhang Rui <bbcallen@gmail.com>
  * Copyright (c) 2019 debugly <qianlongxu@gmail.com>
  *
- * This file is part of FSPlayer.
+ * This file is part of FlexPlayer.
  *
- * FSPlayer is free software; you can redistribute it and/or
+ * FlexPlayer is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
  *
- * FSPlayer is distributed in the hope that it will be useful,
+ * FlexPlayer is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public
- * License along with FSPlayer; if not, write to the Free Software
+ * License along with FlexPlayer; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
@@ -277,7 +277,7 @@ static int ijkio_httphook_open(IjkURLContext *h, const char *arg, int flags, Ijk
     c->ijkio_app_ctx = h->ijkio_app_ctx;
     c->ijkio_interrupt_callback = h->ijkio_app_ctx->ijkio_interrupt_callback;
 
-    t = ijk_av_dict_get(*options, "ijkapplication", NULL, FS_AV_DICT_MATCH_CASE);
+    t = ijk_av_dict_get(*options, "ijkapplication", NULL, FL_AV_DICT_MATCH_CASE);
     if (t) {
         c->app_ctx_intptr = (int64_t)strtoll(t->value, NULL, 10);
         c->app_ctx = (AVApplicationContext *)(intptr_t)c->app_ctx_intptr;
@@ -285,12 +285,12 @@ static int ijkio_httphook_open(IjkURLContext *h, const char *arg, int flags, Ijk
         goto fail;
     }
 
-    t = ijk_av_dict_get(*options, "ijkinject-segment-index", NULL, FS_AV_DICT_MATCH_CASE);
+    t = ijk_av_dict_get(*options, "ijkinject-segment-index", NULL, FL_AV_DICT_MATCH_CASE);
     if (t) {
         c->segment_index = (int)strtoll(t->value, NULL, 10);
     }
 
-    t = ijk_av_dict_get(*options, "ijkhttphook-test-fail-point", NULL, FS_AV_DICT_MATCH_CASE);
+    t = ijk_av_dict_get(*options, "ijkhttphook-test-fail-point", NULL, FL_AV_DICT_MATCH_CASE);
     if (t) {
         c->test_fail_point = (int64_t)strtoll(t->value, NULL, 10);
     }

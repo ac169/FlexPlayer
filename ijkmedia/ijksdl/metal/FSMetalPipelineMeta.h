@@ -1,17 +1,17 @@
 //
-//  FSMetalPipelineMeta.h
-//  FSPlayer
+//  FLMetalPipelineMeta.h
+//  FlexPlayer
 //
 //  Created by debugly on 2023/6/26.
 //
 
 #import <Foundation/Foundation.h>
-#import "FSMetalShaderTypes.h"
+#import "FLMetalShaderTypes.h"
 #import <CoreVideo/CVPixelBuffer.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
-static inline CFTypeRef _Nullable FSMetalCopyBufferAttachment(CVBufferRef buffer, CFStringRef key) CF_RETURNS_RETAINED
+static inline CFTypeRef _Nullable FLMetalCopyBufferAttachment(CVBufferRef buffer, CFStringRef key) CF_RETURNS_RETAINED
 {
     if (@available(macOS 12.0, iOS 15.0, tvOS 15.0, *)) {
         return CVBufferCopyAttachment(buffer, key, NULL);
@@ -25,19 +25,19 @@ static inline CFTypeRef _Nullable FSMetalCopyBufferAttachment(CVBufferRef buffer
     return attachment ? CFRetain(attachment) : NULL;
 }
 
-@interface FSMetalPipelineMeta : NSObject
+@interface FLMetalPipelineMeta : NSObject
 
 @property (nonatomic) BOOL hdrContent;
 @property (nonatomic) BOOL fullRange;
 @property (nonatomic) NSString* fragmentName;
-@property (nonatomic) FSColorTransferFunc transferFunc;
-@property (nonatomic) FSYUV2RGBColorMatrixType convertMatrixType;
+@property (nonatomic) FLColorTransferFunc transferFunc;
+@property (nonatomic) FLYUV2RGBColorMatrixType convertMatrixType;
 
-+ (FSMetalPipelineMeta *)createWithCVPixelbuffer:(CVPixelBufferRef)pixelBuffer;
++ (FLMetalPipelineMeta *)createWithCVPixelbuffer:(CVPixelBufferRef)pixelBuffer;
 - (BOOL)metaMatchedCVPixelbuffer:(CVPixelBufferRef)pixelBuffer;
 
 /// Lightweight check: returns YES when the pixel buffer carries HDR content
-/// (BT.2020 color matrix). Does not allocate a full FSMetalPipelineMeta.
+/// (BT.2020 color matrix). Does not allocate a full FLMetalPipelineMeta.
 + (BOOL)isHDRContentWithPixelBuffer:(CVPixelBufferRef)pixelBuffer;
 
 - (NSString *)description:(BOOL)displayHDR;

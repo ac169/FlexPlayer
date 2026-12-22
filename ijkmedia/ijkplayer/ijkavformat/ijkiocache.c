@@ -3,20 +3,20 @@
  * Copyright (c) 2016 Raymond Zheng <raymondzheng1412@gmail.com>
  * Copyright (c) 2019 debugly <qianlongxu@gmail.com>
  *
- * This file is part of FSPlayer.
+ * This file is part of FlexPlayer.
  *
- * FSPlayer is free software; you can redistribute it and/or
+ * FlexPlayer is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
  *
- * FSPlayer is distributed in the hope that it will be useful,
+ * FlexPlayer is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public
- * License along with FSPlayer; if not, write to the Free Software
+ * License along with FlexPlayer; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 #include "ijkiourl.h"
@@ -555,28 +555,28 @@ static int ijkio_cache_open(IjkURLContext *h, const char *url, int flags, IjkAVD
     c->cache_max_capacity = DEFAULT_CACHE_MAX_CAPACITY;
 
     IjkAVDictionaryEntry *t = NULL;
-    t = ijk_av_dict_get(*options, "cache_max_capacity", NULL, FS_AV_DICT_MATCH_CASE);
+    t = ijk_av_dict_get(*options, "cache_max_capacity", NULL, FL_AV_DICT_MATCH_CASE);
     if (t) {
         c->cache_max_capacity = strtoll(t->value, NULL, 10);
     }
 
-    t = ijk_av_dict_get(*options, "cache_file_forwards_capacity", NULL, FS_AV_DICT_MATCH_CASE);
+    t = ijk_av_dict_get(*options, "cache_file_forwards_capacity", NULL, FL_AV_DICT_MATCH_CASE);
     if (t) {
         c->cache_file_forwards_capacity = strtoll(t->value, NULL, 10);
     }
 
-    t = ijk_av_dict_get(*options, "cache_file_close", NULL, FS_AV_DICT_MATCH_CASE);
+    t = ijk_av_dict_get(*options, "cache_file_close", NULL, FL_AV_DICT_MATCH_CASE);
     if (t) {
         c->cache_file_close = (int)strtol(t->value, NULL, 10);
         c->cache_file_close = c->cache_file_close != 0 ? 1 : 0;
     }
 
-    t = ijk_av_dict_get(*options, "cur_file_no", NULL, FS_AV_DICT_MATCH_CASE);
+    t = ijk_av_dict_get(*options, "cur_file_no", NULL, FL_AV_DICT_MATCH_CASE);
     if (t) {
         c->cur_file_no = (int)strtol(t->value, NULL, 10);
     }
 
-    t = ijk_av_dict_get(*options, "only_read_file", NULL, FS_AV_DICT_MATCH_CASE);
+    t = ijk_av_dict_get(*options, "only_read_file", NULL, FL_AV_DICT_MATCH_CASE);
     if (t) {
         c->only_read_file = (int)strtol(t->value, NULL, 10);
         if (c->only_read_file) {

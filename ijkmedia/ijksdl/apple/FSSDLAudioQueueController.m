@@ -1,5 +1,5 @@
 /*
- * FSSDLAudioQueueController.m
+ * FLSDLAudioQueueController.m
  *
  * Copyright (c) 2013-2014 Bilibili
  * Copyright (c) 2013-2014 Zhang Rui <bbcallen@gmail.com>
@@ -7,25 +7,25 @@
  *
  * based on https://github.com/kolyvan/kxmovie
  *
- * This file is part of FSPlayer.
+ * This file is part of FlexPlayer.
  *
- * FSPlayer is free software; you can redistribute it and/or
+ * FlexPlayer is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
  *
- * FSPlayer is distributed in the hope that it will be useful,
+ * FlexPlayer is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public
- * License along with FSPlayer; if not, write to the Free Software
+ * License along with FlexPlayer; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
-#import "FSSDLAudioQueueController.h"
-#import "FSSDLAudioKit.h"
+#import "FLSDLAudioQueueController.h"
+#import "FLSDLAudioKit.h"
 #import "ijksdl_log.h"
 #import <AVFoundation/AVFoundation.h>
 #include "ijksdl/ijksdl_aout.h"
@@ -33,17 +33,17 @@
 
 #define kIJKAudioQueueNumberBuffers (3)
 
-@interface FSSDLAudioQueueWeakHolder : NSObject
-@property (nonatomic, weak) FSSDLAudioQueueController *controller;
+@interface FLSDLAudioQueueWeakHolder : NSObject
+@property (nonatomic, weak) FLSDLAudioQueueController *controller;
 @end
 
-@implementation FSSDLAudioQueueWeakHolder
+@implementation FLSDLAudioQueueWeakHolder
 - (void)dealloc {
-    av_log(NULL, AV_LOG_DEBUG, "FSSDLAudioQueueWeakHolder dealloc\n");
+    av_log(NULL, AV_LOG_DEBUG, "FLSDLAudioQueueWeakHolder dealloc\n");
 }
 @end
 
-@implementation FSSDLAudioQueueController {
+@implementation FLSDLAudioQueueController {
     AudioQueueRef _audioQueueRef;
     AudioQueueBufferRef _audioQueueBufferRefArray[kIJKAudioQueueNumberBuffers];
     BOOL _isPaused;
@@ -52,41 +52,41 @@
     volatile BOOL _isAborted;
     NSRecursiveLock *_lock;
     
-    __weak FSSDLAudioQueueWeakHolder *_weakHolder;
+    __weak FLSDLAudioQueueWeakHolder *_weakHolder;
 }
 @synthesize automaticallySetupAudioSession = _automaticallySetupAudioSession;
 
-- (BOOL)isSupportAudioSpec:(FSAudioSpec *)aSpec err:(NSError *__autoreleasing *)outErr
+- (BOOL)isSupportAudioSpec:(FLAudioSpec *)aSpec err:(NSError *__autoreleasing *)outErr
 {
     if (aSpec == NULL) {
         if (outErr) {
-            *outErr = [NSError errorWithDomain:@"fsplayer.audioqueue" code:1 userInfo:@{NSLocalizedDescriptionKey:@"Spec is nil"}];
+            *outErr = [NSError errorWithDomain:@"flexplayer.audioqueue" code:1 userInfo:@{NSLocalizedDescriptionKey:@"Spec is nil"}];
         }
         return NO;
     }
     
-    if (aSpec.format != FSAudioSpecS16) {
-        if (outErr) *outErr = [NSError errorWithDomain:@"fsplayer.audioqueue" code:2 userInfo:@{NSLocalizedDescriptionKey:[NSString stringWithFormat:@"unsupported format %d", (int)aSpec.format]}];
+    if (aSpec.format != FLAudioSpecS16) {
+        if (outErr) *outErr = [NSError errorWithDomain:@"flexplayer.audioqueue" code:2 userInfo:@{NSLocalizedDescriptionKey:[NSString stringWithFormat:@"unsupported format %d", (int)aSpec.format]}];
         return NO;
     }
     
     if (aSpec.channels > 2) {
-        if (outErr) *outErr = [NSError errorWithDomain:@"fsplayer.audioqueue" code:3 userInfo:@{NSLocalizedDescriptionKey:[NSString stringWithFormat:@"unsupported channels %d", (int)aSpec.channels]}];
+        if (outErr) *outErr = [NSError errorWithDomain:@"flexplayer.audioqueue" code:3 userInfo:@{NSLocalizedDescriptionKey:[NSString stringWithFormat:@"unsupported channels %d", (int)aSpec.channels]}];
         return NO;
     }
     
     /* Get the current format */
     AudioStreamBasicDescription streamDescription;
-    FSSDLGetAudioStreamBasicDescriptionFromSpec(aSpec, &streamDescription);
+    FLSDLGetAudioStreamBasicDescriptionFromSpec(aSpec, &streamDescription);
     
-    FSSDLCalculateAudioSpec(aSpec);
+    FLSDLCalculateAudioSpec(aSpec);
     
     if (aSpec.size == 0) {
-        if (outErr) *outErr = [NSError errorWithDomain:@"fsplayer.audioqueue" code:4 userInfo:@{NSLocalizedDescriptionKey:[NSString stringWithFormat:@"unexcepted audio spec size,format %d,channels %d,samples %d", (int)aSpec.format, (int)aSpec.channels,(int)aSpec.samples]}];
+        if (outErr) *outErr = [NSError errorWithDomain:@"flexplayer.audioqueue" code:4 userInfo:@{NSLocalizedDescriptionKey:[NSString stringWithFormat:@"unexcepted audio spec size,format %d,channels %d,samples %d", (int)aSpec.format, (int)aSpec.channels,(int)aSpec.samples]}];
         return NO;
     }
     
-    FSSDLAudioQueueWeakHolder *weakHolder = [[FSSDLAudioQueueWeakHolder alloc] init];
+    FLSDLAudioQueueWeakHolder *weakHolder = [[FLSDLAudioQueueWeakHolder alloc] init];
     weakHolder.controller = self;
     _weakHolder = weakHolder;
     
@@ -95,14 +95,14 @@
     /* Set the desired format */
     AudioQueueRef audioQueueRef;
     OSStatus status = AudioQueueNewOutput(&streamDescription,
-                                          FSSDLAudioQueueOuptutCallback,
+                                          FLSDLAudioQueueOuptutCallback,
                                           retainWeakHolder,
                                           NULL,
                                           kCFRunLoopCommonModes,
                                           0,
                                           &audioQueueRef);
     if (status != noErr) {
-        if (outErr) *outErr = [NSError errorWithDomain:@"fsplayer.audioqueue" code:5 userInfo:@{NSLocalizedDescriptionKey:[NSString stringWithFormat:@"AudioQueueNewOutput failed:%d",status]}];
+        if (outErr) *outErr = [NSError errorWithDomain:@"flexplayer.audioqueue" code:5 userInfo:@{NSLocalizedDescriptionKey:[NSString stringWithFormat:@"AudioQueueNewOutput failed:%d",status]}];
         return NO;
     }
     
@@ -115,7 +115,7 @@
     
     status = AudioQueueStart(audioQueueRef, NULL);
     if (status != noErr) {
-        if (outErr) *outErr = [NSError errorWithDomain:@"fsplayer.audioqueue" code:6 userInfo:@{NSLocalizedDescriptionKey:[NSString stringWithFormat:@"AudioQueueStart failed:%d",status]}];
+        if (outErr) *outErr = [NSError errorWithDomain:@"flexplayer.audioqueue" code:6 userInfo:@{NSLocalizedDescriptionKey:[NSString stringWithFormat:@"AudioQueueStart failed:%d",status]}];
         return NO;
     }
     
@@ -297,14 +297,14 @@
     [_lock unlock];
 }
 
-static void FSSDLAudioQueueOuptutCallback(void * inUserData, AudioQueueRef inAQ, AudioQueueBufferRef inBuffer) {
+static void FLSDLAudioQueueOuptutCallback(void * inUserData, AudioQueueRef inAQ, AudioQueueBufferRef inBuffer) {
     @autoreleasepool {
         if (inUserData == NULL || inAQ == NULL || inBuffer == NULL) {
             return;
         }
         
-        FSSDLAudioQueueWeakHolder *weakHolder = (__bridge FSSDLAudioQueueWeakHolder *)inUserData;
-        FSSDLAudioQueueController *aqController = weakHolder.controller;
+        FLSDLAudioQueueWeakHolder *weakHolder = (__bridge FLSDLAudioQueueWeakHolder *)inUserData;
+        FLSDLAudioQueueController *aqController = weakHolder.controller;
         if (!aqController) {
             return;
         }

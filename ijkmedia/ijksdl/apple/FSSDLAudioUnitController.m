@@ -1,5 +1,5 @@
 /*
- * FSSDLAudioUnitController.m
+ * FLSDLAudioUnitController.m
  *
  * Copyright (c) 2013 Bilibili
  * Copyright (c) 2013 Zhang Rui <bbcallen@gmail.com>
@@ -7,57 +7,57 @@
  *
  * based on https://github.com/kolyvan/kxmovie
  *
- * This file is part of FSPlayer.
+ * This file is part of FlexPlayer.
  *
- * FSPlayer is free software; you can redistribute it and/or
+ * FlexPlayer is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
  *
- * FSPlayer is distributed in the hope that it will be useful,
+ * FlexPlayer is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public
- * License along with FSPlayer; if not, write to the Free Software
+ * License along with FlexPlayer; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
-#import "FSSDLAudioUnitController.h"
-#import "FSSDLAudioKit.h"
+#import "FLSDLAudioUnitController.h"
+#import "FLSDLAudioKit.h"
 #include "ijksdl/ijksdl_log.h"
 
 #import <AVFoundation/AVFoundation.h>
 
-@implementation FSSDLAudioUnitController {
+@implementation FLSDLAudioUnitController {
     AudioUnit _auUnit;
     BOOL _isPaused;
 }
 @synthesize automaticallySetupAudioSession = _automaticallySetupAudioSession;
 
-- (BOOL)isSupportAudioSpec:(FSAudioSpec *)aSpec err:(NSError *__autoreleasing *)outErr
+- (BOOL)isSupportAudioSpec:(FLAudioSpec *)aSpec err:(NSError *__autoreleasing *)outErr
 {
     if (aSpec == NULL) {
         if (outErr) {
-            *outErr = [NSError errorWithDomain:@"fsplayer.audiounit" code:1 userInfo:@{NSLocalizedDescriptionKey:@"Spec is nil"}];
+            *outErr = [NSError errorWithDomain:@"flexplayer.audiounit" code:1 userInfo:@{NSLocalizedDescriptionKey:@"Spec is nil"}];
         }
         return NO;
     }
     
-    if (aSpec.format != FSAudioSpecS16) {
-        if (outErr) *outErr = [NSError errorWithDomain:@"fsplayer.audiounit" code:2 userInfo:@{NSLocalizedDescriptionKey:[NSString stringWithFormat:@"unsupported format %d", (int)aSpec.format]}];
+    if (aSpec.format != FLAudioSpecS16) {
+        if (outErr) *outErr = [NSError errorWithDomain:@"flexplayer.audiounit" code:2 userInfo:@{NSLocalizedDescriptionKey:[NSString stringWithFormat:@"unsupported format %d", (int)aSpec.format]}];
         return NO;
     }
     
     if (aSpec.channels > 6) {
-        if (outErr) *outErr = [NSError errorWithDomain:@"fsplayer.audiounit" code:3 userInfo:@{NSLocalizedDescriptionKey:[NSString stringWithFormat:@"unsupported channels %d", (int)aSpec.channels]}];
+        if (outErr) *outErr = [NSError errorWithDomain:@"flexplayer.audiounit" code:3 userInfo:@{NSLocalizedDescriptionKey:[NSString stringWithFormat:@"unsupported channels %d", (int)aSpec.channels]}];
         return NO;
     }
     
     /* Get the current format */
     AudioComponentDescription desc;
-    FSSDLGetAudioComponentDescriptionFromSpec(aSpec, &desc);
+    FLSDLGetAudioComponentDescriptionFromSpec(aSpec, &desc);
     
     AudioComponent auComponent = AudioComponentFindNext(NULL, &desc);
     if (auComponent == NULL) {
@@ -84,10 +84,10 @@
     }
     
     /* Get the current format */
-    aSpec.format = FSAudioSpecS16;
+    aSpec.format = FLAudioSpecS16;
     aSpec.channels = 2;
     AudioStreamBasicDescription streamDescription;
-    FSSDLGetAudioStreamBasicDescriptionFromSpec(aSpec, &streamDescription);
+    FLSDLGetAudioStreamBasicDescriptionFromSpec(aSpec, &streamDescription);
     
     /* Set the desired format */
     UInt32 i_param_size = sizeof(streamDescription);
@@ -125,7 +125,7 @@
         return NO;
     }
     
-    FSSDLCalculateAudioSpec(aSpec);
+    FLSDLCalculateAudioSpec(aSpec);
     
     /* AU initiliaze */
     status = AudioUnitInitialize(auUnit);
@@ -241,7 +241,7 @@ static OSStatus RenderCallback(void                        *inRefCon,
                                AudioBufferList             *ioData)
 {
     @autoreleasepool {
-        FSSDLAudioUnitController* auController = (__bridge FSSDLAudioUnitController *) inRefCon;
+        FLSDLAudioUnitController* auController = (__bridge FLSDLAudioUnitController *) inRefCon;
         
         if (!auController || auController->_isPaused) {
             for (UInt32 i = 0; i < ioData->mNumberBuffers; i++) {

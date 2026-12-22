@@ -1,12 +1,12 @@
 /*
- * This file is part of FSPlayer.
+ * This file is part of FlexPlayer.
  *
- * FSPlayer is free software; you can redistribute it and/or
+ * FlexPlayer is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
  *
- * FSPlayer is distributed in the hope that it will be useful,
+ * FlexPlayer is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
@@ -21,8 +21,8 @@
  * unbuffered private I/O API
  */
 
-#ifndef FSAVFORMAT_IJKIOURL_H
-#define FSAVFORMAT_IJKIOURL_H
+#ifndef FLAVFORMAT_IJKIOURL_H
+#define FLAVFORMAT_IJKIOURL_H
 
 #include <stdint.h>
 #include "ijkplayer/ijkavutil/ijkdict.h"
@@ -30,8 +30,8 @@
 
 struct IjkURLProtocol;
 
-#define FSURL_PAUSED  0x10
-#define FSURL_STARTED 0x20
+#define FLURL_PAUSED  0x10
+#define FLURL_STARTED 0x20
 
 typedef struct IjkURLContext {
     const struct IjkURLProtocol *prot;
@@ -52,4 +52,4 @@ typedef struct IjkURLProtocol {
     int flags;
 } IjkURLProtocol;
 
-#endif  // FSAVFORMAT_IJKIOURL_H
+#endif  // FLAVFORMAT_IJKIOURL_H

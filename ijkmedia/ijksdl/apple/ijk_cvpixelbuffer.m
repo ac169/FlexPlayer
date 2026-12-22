@@ -3,20 +3,20 @@
  *
  * Copyright (c) 2026 debugly <qianlongxu@gmail.com>
  *
- * This file is part of FSPlayer.
+ * This file is part of FlexPlayer.
  *
- * FSPlayer is free software; you can redistribute it and/or
+ * FlexPlayer is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
  *
- * FSPlayer is distributed in the hope that it will be useful,
+ * FlexPlayer is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public
- * License along with FSPlayer; if not, write to the Free Software
+ * License along with FlexPlayer; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
@@ -102,7 +102,7 @@ static NSDictionary* prepareCVPixelBufferAttibutes(const int format, const bool 
     return attributes;
 }
 
-CVReturn FSCVPixelBufferPoolCreateForAVFrame(CVPixelBufferPoolRef *poolRef, int width, int height, int format)
+CVReturn FLCVPixelBufferPoolCreateForAVFrame(CVPixelBufferPoolRef *poolRef, int width, int height, int format)
 {
     if (NULL == poolRef) {
         return kCVReturnInvalidArgument;
@@ -121,7 +121,7 @@ CVReturn FSCVPixelBufferPoolCreateForAVFrame(CVPixelBufferPoolRef *poolRef, int 
     return result;
 }
 
-CVPixelBufferPoolRef FSSwPixelBufferPoolEnsure(FSSwPixelBufferPool *p, int width, int height, int format)
+CVPixelBufferPoolRef FLSwPixelBufferPoolEnsure(FLSwPixelBufferPool *p, int width, int height, int format)
 {
     if (NULL == p) {
         return NULL;
@@ -135,7 +135,7 @@ CVPixelBufferPoolRef FSSwPixelBufferPoolEnsure(FSSwPixelBufferPool *p, int width
             p->pool = NULL;
         }
         CVPixelBufferPoolRef pool = NULL;
-        if (FSCVPixelBufferPoolCreateForAVFrame(&pool, width, height, format) == kCVReturnSuccess) {
+        if (FLCVPixelBufferPoolCreateForAVFrame(&pool, width, height, format) == kCVReturnSuccess) {
             p->pool   = pool;
             p->width  = width;
             p->height = height;
@@ -145,7 +145,7 @@ CVPixelBufferPoolRef FSSwPixelBufferPoolEnsure(FSSwPixelBufferPool *p, int width
     return p->pool;
 }
 
-void FSSwPixelBufferPoolRelease(FSSwPixelBufferPool *p)
+void FLSwPixelBufferPoolRelease(FLSwPixelBufferPool *p)
 {
     if (NULL == p) {
         return;
@@ -181,7 +181,7 @@ NS_INLINE size_t  pixelSizeForCV(CVPixelBufferRef pixelBuffer) {
 }
 #endif
 
-CVPixelBufferRef FSCVPixelBufferCreateFromAVFrame(const AVFrame *frame, CVPixelBufferPoolRef poolRef)
+CVPixelBufferRef FLCVPixelBufferCreateFromAVFrame(const AVFrame *frame, CVPixelBufferPoolRef poolRef)
 {
     if (NULL == frame) {
         return NULL;

@@ -1,39 +1,39 @@
 /*
- * FSVideoRenderingProtocol.h
+ * FLVideoRenderingProtocol.h
  *
  * Copyright (c) 2019 debugly <qianlongxu@gmail.com>
  *
- * This file is part of FSPlayer.
+ * This file is part of FlexPlayer.
  *
- * FSPlayer is free software; you can redistribute it and/or
+ * FlexPlayer is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
  *
- * FSPlayer is distributed in the hope that it will be useful,
+ * FlexPlayer is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public
- * License along with FSPlayer; if not, write to the Free Software
+ * License along with FlexPlayer; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
-#ifndef FSVideoRenderingProtocol_h
-#define FSVideoRenderingProtocol_h
+#ifndef FLVideoRenderingProtocol_h
+#define FLVideoRenderingProtocol_h
 
-#import <FSPlayer/FSVideoOutputProtocol.h>
+#import <FlexPlayer/FLVideoOutputProtocol.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
-typedef NS_ENUM(NSInteger, FSScalingMode) {
-    FSScalingModeAspectFit,  // Uniform scale until one dimension fits
-    FSScalingModeAspectFill, // Uniform scale until the movie fills the visible bounds. One dimension may have clipped contents
-    FSScalingModeFill        // Non-uniform scale. Both render dimensions will exactly match the visible bounds
+typedef NS_ENUM(NSInteger, FLScalingMode) {
+    FLScalingModeAspectFit,  // Uniform scale until one dimension fits
+    FLScalingModeAspectFill, // Uniform scale until the movie fills the visible bounds. One dimension may have clipped contents
+    FLScalingModeFill        // Non-uniform scale. Both render dimensions will exactly match the visible bounds
 };
 
-static inline uint32_t fs_ass_color_to_int(UIColor *color) {
+static inline uint32_t fl_ass_color_to_int(UIColor *color) {
 #if TARGET_OS_OSX
     color = [color colorUsingColorSpace:[NSColorSpace deviceRGBColorSpace]] ?: color;
 #endif
@@ -49,7 +49,7 @@ static inline uint32_t fs_ass_color_to_int(UIColor *color) {
     return (uint32_t)a + ((uint32_t)b << 8) + ((uint32_t)g << 16) + ((uint32_t)r << 24);
 }
 
-static inline UIColor * fs_ass_int_to_color(uint32_t rgba) {
+static inline UIColor * fl_ass_int_to_color(uint32_t rgba) {
     CGFloat r,g,b,a;
     a = 1 - (float)(rgba & 0xFF) / 255.0;
     b = (float)(rgba >> 8  & 0xFF) / 255.0;
@@ -58,35 +58,35 @@ static inline UIColor * fs_ass_int_to_color(uint32_t rgba) {
     return [UIColor colorWithRed:r green:g blue:b alpha:a];
 }
 
-typedef struct _FSColorConvertPreference FSColorConvertPreference;
+typedef struct _FSColorConvertPreference FLColorConvertPreference;
 struct _FSColorConvertPreference {
     float brightness;
     float saturation;
     float contrast;
 };
 
-typedef struct _FSSDLDARPreference FSDARPreference;
+typedef struct _FSSDLDARPreference FLDARPreference;
 struct _FSSDLDARPreference {
     float ratio; //ratio is width / height;
 };
 
 typedef enum : NSUInteger {
-    FSSnapshotTypeOrigin, //keep original video size,without subtitle and video effect
-    FSSnapshotTypeScreen, //current glview's picture as you see
-    FSSnapshotTypeEffect_Origin,//keep original video size,with subtitle,without video effect
-    FSSnapshotTypeEffect_Subtitle_Origin //keep original video size,with subtitle and video effect
-} FSSnapshotType;
+    FLSnapshotTypeOrigin, //keep original video size,without subtitle and video effect
+    FLSnapshotTypeScreen, //current glview's picture as you see
+    FLSnapshotTypeEffect_Origin,//keep original video size,with subtitle,without video effect
+    FLSnapshotTypeEffect_Subtitle_Origin //keep original video size,with subtitle and video effect
+} FLSnapshotType;
 
-@protocol FSVideoRenderingDelegate;
+@protocol FLVideoRenderingDelegate;
 
 #define HDR_API_AVAILABLE API_AVAILABLE(macos(10.11), ios(16.0)) API_UNAVAILABLE(tvos, watchos)
 
-/// Full rendering controls provided by FSMetalView.
-@protocol FSVideoRenderingProtocol <FSVideoOutputProtocol>
+/// Full rendering controls provided by FLMetalView.
+@protocol FLVideoRenderingProtocol <FLVideoOutputProtocol>
 
-@property(nullable, nonatomic, weak) id <FSVideoRenderingDelegate> displayDelegate;
+@property(nullable, nonatomic, weak) id <FLVideoRenderingDelegate> displayDelegate;
 
-@property(nonatomic) FSScalingMode scalingMode;
+@property(nonatomic) FLScalingMode scalingMode;
 #if TARGET_OS_IOS
 @property(nonatomic) CGFloat scaleFactor;
 #endif
@@ -95,9 +95,9 @@ typedef enum : NSUInteger {
 @property(nonatomic) float yRotateDegrees;
 @property(nonatomic) float zRotateDegrees;
 // color conversion preference
-@property(nonatomic) FSColorConvertPreference colorPreference;
+@property(nonatomic) FLColorConvertPreference colorPreference;
 // user defined display aspect ratio
-@property(nonatomic) FSDARPreference darPreference;
+@property(nonatomic) FLDARPreference darPreference;
 // not render picture and subtitle,but holder overlay content.
 @property(atomic) BOOL preventDisplay;
 // Controls whether HDR direct rendering is permitted at all.
@@ -113,7 +113,7 @@ typedef enum : NSUInteger {
 #if !TARGET_OS_OSX
 - (UIImage *)snapshot;
 #endif
-- (CGImageRef)snapshot:(FSSnapshotType)aType;
+- (CGImageRef)snapshot:(FLSnapshotType)aType;
 
 @optional;
 //控制背景色
@@ -156,7 +156,7 @@ typedef enum : NSUInteger {
 
 /// Read-only display information supplied by a renderer. Does not retain decoded
 /// AVFrame or tile data; the concrete renderer owns its rendering resources.
-@protocol FSVideoRenderFrame <NSObject>
+@protocol FLVideoRenderFrame <NSObject>
 @property(nonatomic, readonly) int w;
 @property(nonatomic, readonly) int h;
 @property(nonatomic, readonly) int sarNum;
@@ -165,20 +165,20 @@ typedef enum : NSUInteger {
 @property(nonatomic, readonly) BOOL hasAlpha;
 @end
 
-@protocol FSVideoRenderingDelegate <NSObject>
+@protocol FLVideoRenderingDelegate <NSObject>
 
 @optional
 // You can replace the video frame. Input is borrowed; do not release it.
 // Return a borrowed buffer (the input is allowed), or NULL to omit the video image.
 // The renderer retains a replacement buffer; ownership is not transferred by this callback.
-- (CVPixelBufferRef _Nullable)videoRenderingWillDisplay:(id<FSVideoRenderingProtocol>_Nonnull)renderer videoFrame:(CVPixelBufferRef)videoFrame;
+- (CVPixelBufferRef _Nullable)videoRenderingWillDisplay:(id<FLVideoRenderingProtocol>_Nonnull)renderer videoFrame:(CVPixelBufferRef)videoFrame;
 
 @optional
 // Display information belongs to the renderer; it contains no decoded frame data.
-- (void)videoRenderingDidDisplay:(id<FSVideoRenderingProtocol>)renderer attach:(id<FSVideoRenderFrame>)attach;
+- (void)videoRenderingDidDisplay:(id<FLVideoRenderingProtocol>)renderer attach:(id<FLVideoRenderFrame>)attach;
 
 @end
 
 NS_ASSUME_NONNULL_END
 
-#endif /* FSVideoRenderingProtocol_h */
+#endif /* FLVideoRenderingProtocol_h */

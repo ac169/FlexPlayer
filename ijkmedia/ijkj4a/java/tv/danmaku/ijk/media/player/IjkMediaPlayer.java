@@ -1,4 +1,4 @@
-package com.debugly.fsplayer.player;
+package com.acbot.flexplayer.player;
 
 import android.os.Bundle;
 

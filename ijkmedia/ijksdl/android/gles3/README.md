@@ -1,9 +1,9 @@
-# FSPlayer Android OpenGL ES 3 renderer
+# FlexPlayer Android OpenGL ES 3 renderer
 
 LGPL-2.1-or-later. New ES3 implementation; architectural reference:
 Bilibili/ijkplayer's `renderer_yuv420p.c` and `ijksdl_egl.c` (Bilibili /
 Zhang Rui, LGPL-2.1-or-later). HDR/tone-map and picture-adjust mathematics follow
-FSPlayer's Vulkan/Metal shaders. Android baseline is API21 with a mandatory ES3
+FlexPlayer's Vulkan/Metal shaders. Android baseline is API21 with a mandatory ES3
 context. There is no ES2 context or extension-only CPU upload requirement.
 Only the optional OES sampling shader may use ESSL100 on older ES3 drivers.
 
@@ -12,8 +12,8 @@ Only the optional OES sampling shader may use ESSL100 on older ES3 drivers.
 Set the player option after construction and **before the first `prepareAsync()`**:
 
 ```java
-FSPlayer player = new FSPlayer();
-player.setOption(FSPlayer.OPT_CATEGORY_PLAYER, "video-renderer", "opengl");
+FlexPlayer player = new FlexPlayer();
+player.setOption(FlexPlayer.OPT_CATEGORY_PLAYER, "video-renderer", "opengl");
 // Other supported values: "auto" (default), "vulkan".
 // Set the data source / display, then call prepareAsync().
 ```
@@ -22,7 +22,7 @@ player.setOption(FSPlayer.OPT_CATEGORY_PLAYER, "video-renderer", "opengl");
   absent, initialization is rejected, the Vulkan resources are destroyed, and a
   warning explains the ES3 fallback before decoder selection. Other Vulkan
   initialization failures also fall back to ES3. API21–23 uses ES3. The existing
-  `debug.fsplayer.renderer` diagnostic override applies only to `auto`
+  `debug.flexplayer.renderer` diagnostic override applies only to `auto`
   (`gles3` / `opengl` / `vulkan`); a Vulkan override does not bypass auto's AHB gate.
   The AHB requirement is auto-only: an explicit Vulkan request may still render
   software-decoded frames without AHB. AHB availability alone is not a complete
@@ -39,12 +39,12 @@ player.setOption(FSPlayer.OPT_CATEGORY_PLAYER, "video-renderer", "opengl");
 - An initialized native instance retained across stop/reprepare keeps its renderer
   and GPU ownership. Repeating native prepare with `auto` or the same backend does
   not recreate it; requesting a different explicit backend on that instance fails.
-  Java `FSPlayer.reset()` releases and recreates the native instance: reapply the
+  Java `FlexPlayer.reset()` releases and recreates the native instance: reapply the
   option before preparing again. Aura also does this when switching playlist URLs.
-- Aura: `Settings` → `Choose Player` → `FSPlayer`, then `Video: FSPlayer` →
-  `Video renderer`. The saved choice applies to the next new FSPlayer, not an
+- Aura: `Settings` → `Choose Player` → `FlexPlayer`, then `Video: FlexPlayer` →
+  `Video renderer`. The saved choice applies to the next new FlexPlayer, not an
   existing playback session. SurfaceView/TextureView is a separate setting.
-- FSPlayer's HUD reads native actual-backend property `20024`: `0` before
+- FlexPlayer's HUD reads native actual-backend property `20024`: `0` before
   successful initialization, `1` OpenGL ES 3, `2` Vulkan. It displays
   `Not initialized`, `OpenGL ES 3`, or `Vulkan` directly on its first/title line,
   with no separate `Renderer:` row. It does not echo the requested preference or
@@ -60,7 +60,7 @@ For an installed Aura debug APK and a moving SDR H264 clip on an Android target:
 
 ```sh
 python3 examples/android/tests/verify_renderer_fallback.py \
-  --serial "$SERIAL" --video /data/local/tmp/fs-gles/baseline.mp4 \
+  --serial "$SERIAL" --video /data/local/tmp/fl-gles/baseline.mp4 \
   --output examples/android/build/fallback-check --renderer auto --lifecycle
 ```
 
@@ -77,12 +77,12 @@ hardware decoding or Vulkan success on a supported driver.
 
 ## Integration and lifetime
 
-- Compile `fs_gles_renderer.c`, link `EGL`, `GLESv3`, `android`, `log`, `m`,
+- Compile `fl_gles_renderer.c`, link `EGL`, `GLESv3`, `android`, `log`, `m`,
   FFmpeg `avcodec` / `avutil` / `swscale`, existing Android SDL JNI thread glue,
   and the existing platform-neutral SDL_GPU
   lifecycle and rectangle helpers. Public functions mirror the Vulkan renderer
-  except its Vulkan-specific `context()` export. `FSScalingMode` and
-  `FSSnapshotType` come from the existing Vulkan header (no Vulkan dependency).
+  except its Vulkan-specific `context()` export. `FLScalingMode` and
+  `FLSnapshotType` come from the existing Vulkan header (no Vulkan dependency).
 - `create()` creates a strict ES3 EGL context and a 1x1 pbuffer immediately.
   Video upload, subtitle composition and snapshots work without a window.
   `set_surface()` retains the window, transactionally replaces the window surface,
@@ -150,11 +150,11 @@ rejected, not silently overwritten. Returned RGBA is top-down, tightly packed,
 
 ## MediaCodec zero-CPU-copy (SDR)
 
-- The internal package-private Java `FSGLESCodecSurface` owns a `SurfaceTexture`,
+- The internal package-private Java `FLGLESCodecSurface` owns a `SurfaceTexture`,
   decoder `Surface`, and dedicated callback `HandlerThread`. Both decoder objects
   and the external texture survive `set_surface(NULL)` and window recreation;
   they are released only at renderer destruction, after codec/render producers stop.
-  No public FSPlayer Java API is added.
+  No public FlexPlayer Java API is added.
 - Create the renderer during preparation after applying the player's options,
   before opening a decoder. Native caches a global app helper class and method
   IDs on that initial Java-to-native prepare call; decode/render native threads
@@ -193,7 +193,7 @@ rejected, not silently overwritten. Returned RGBA is top-down, tightly packed,
   the hardware capability is disabled until renderer recreation. This avoids
   associating a late callback with a later released frame. There is no silent
   runtime reconfiguration of a live MediaCodec decoder.
-- `FSGLES3Renderer` logs `OES setup` once per renderer (extension flags, actual shader
+- `FLGLES3Renderer` logs `OES setup` once per renderer (extension flags, actual shader
   version 100/300, and Java capability), then actual `oes_frames` and `cpu_uploads`
   on the first/each 300th frame and at destruction. Actual hardware verification
   requires growing `oes_frames` with `cpu_uploads=0`, decoded MediaCodec selection,

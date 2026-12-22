@@ -1,5 +1,5 @@
-#ifndef FSPLAYER_FF_HWDEC_RECOVERY_H
-#define FSPLAYER_FF_HWDEC_RECOVERY_H
+#ifndef FLEXPLAYER_FF_HWDEC_RECOVERY_H
+#define FLEXPLAYER_FF_HWDEC_RECOVERY_H
 
 /* VideoToolbox foreground recovery is only used by iOS and tvOS apps.
  * Keep its cache, decoder state and entry points out of other platforms. */

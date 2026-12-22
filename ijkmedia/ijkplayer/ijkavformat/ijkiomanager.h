@@ -3,25 +3,25 @@
  * Copyright (c) 2016 Raymond Zheng <raymondzheng1412@gmail.com>
  * Copyright (c) 2019 debugly <qianlongxu@gmail.com>
  *
- * This file is part of FSPlayer.
+ * This file is part of FlexPlayer.
  *
- * FSPlayer is free software; you can redistribute it and/or
+ * FlexPlayer is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
  *
- * FSPlayer is distributed in the hope that it will be useful,
+ * FlexPlayer is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public
- * License along with FSPlayer; if not, write to the Free Software
+ * License along with FlexPlayer; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
-#ifndef FSAVFORMAT_IJKIOMANAGER_H
-#define FSAVFORMAT_IJKIOMANAGER_H
+#ifndef FLAVFORMAT_IJKIOMANAGER_H
+#define FLAVFORMAT_IJKIOMANAGER_H
 
 #include "ijkiourl.h"
 #include "ijkioapplication.h"
@@ -53,4 +53,4 @@ int ijkio_manager_io_read(IjkIOManagerContext *h, unsigned char *buf, int size);
 int64_t ijkio_manager_io_seek(IjkIOManagerContext *h, int64_t offset, int whence);
 int ijkio_manager_io_close(IjkIOManagerContext *h);
 
-#endif  // FSAVFORMAT_IJKIOMANAGER_H
+#endif  // FLAVFORMAT_IJKIOMANAGER_H

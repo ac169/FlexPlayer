@@ -3,25 +3,25 @@
  * Copyright (c) 2016 Raymond Zheng <raymondzheng1412@gmail.com>
  * Copyright (c) 2019 debugly <qianlongxu@gmail.com>
  *
- * This file is part of FSPlayer.
+ * This file is part of FlexPlayer.
  *
- * FSPlayer is free software; you can redistribute it and/or
+ * FlexPlayer is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
  *
- * FSPlayer is distributed in the hope that it will be useful,
+ * FlexPlayer is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public
- * License along with FSPlayer; if not, write to the Free Software
+ * License along with FlexPlayer; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
-#ifndef FSAVFORMAT_IJKIOAPPLICATION_H
-#define FSAVFORMAT_IJKIOAPPLICATION_H
+#ifndef FLAVFORMAT_IJKIOAPPLICATION_H
+#define FLAVFORMAT_IJKIOAPPLICATION_H
 
 #include "ijkplayer/ijkavutil/ijkutils.h"
 #include "ijkplayer/ijkavutil/ijkthreadpool.h"
@@ -29,7 +29,7 @@
 #include <stdint.h>
 
 #define CACHE_FILE_PATH_MAX_LEN        512
-#define FSIOAPP_EVENT_CACHE_STATISTIC 0x1003  //FSIOAppCacheStatistic share with avutil/application.h
+#define FLIOAPP_EVENT_CACHE_STATISTIC 0x1003  //FLIOAppCacheStatistic share with avutil/application.h
 
 typedef struct IjkIOAppCacheStatistic {
     int64_t cache_physical_pos;
@@ -68,4 +68,4 @@ void ijkio_application_closep(IjkIOApplicationContext **ph);
 
 void ijkio_application_on_cache_statistic(IjkIOApplicationContext *h, IjkIOAppCacheStatistic *statistic);
 
-#endif /* FSAVFORMAT_IJKIOAPPLICATION_H */
+#endif /* FLAVFORMAT_IJKIOAPPLICATION_H */

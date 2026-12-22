@@ -1,7 +1,7 @@
 /*
  * ijksoundtouch_wrap.c  —— 安卓最小可播放存根
  *
- * fsplayer 删除了 SoundTouch 库，但 FFPlayer 仍保留 soundtouch_enable 字段
+ * flexplayer 删除了 SoundTouch 库，但 FFPlayer 仍保留 soundtouch_enable 字段
  * 和音频变速调用点。这里提供空实现：create 返回 NULL，使 ff_ffplay.c 里
  * "is->handle != NULL" 的判断自然失效，变速播放功能禁用（默认 soundtouch_enable=0）。
  */

@@ -5,20 +5,20 @@
  * Copyright (c) 2013 Zhang Rui <bbcallen@gmail.com>
  * Copyright (c) 2019 debugly <qianlongxu@gmail.com>
  *
- * This file is part of FSPlayer.
+ * This file is part of FlexPlayer.
  *
- * FSPlayer is free software; you can redistribute it and/or
+ * FlexPlayer is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
  *
- * FSPlayer is distributed in the hope that it will be useful,
+ * FlexPlayer is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public
- * License along with FSPlayer; if not, write to the Free Software
+ * License along with FlexPlayer; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
@@ -31,7 +31,7 @@
 #import "ijksdl_gpu_metal.h"
 #include "ff_ffplay_def.h"
 
-@implementation FSTilePiece
+@implementation FLTilePiece
 
 - (void)dealloc
 {
@@ -52,7 +52,7 @@
 }
 @end
 
-@implementation FSOverlayAttach
+@implementation FLOverlayAttach
 
 - (void)dealloc
 {
@@ -82,7 +82,7 @@
 @end
 
 struct SDL_Vout_Opaque {
-    __strong UIView<FSVideoOutputProtocol> *outputView;
+    __strong UIView<FLVideoOutputProtocol> *outputView;
     uint64_t renderer_id;
 };
 
@@ -120,7 +120,7 @@ static int vout_display_overlay_l(SDL_Vout *vout, const Frame *frame, SDL_Textur
     // display geometry (frame->w/h) the renderer scales to;
 
     SDL_Vout_Opaque *opaque = vout->opaque;
-    UIView<FSVideoOutputProtocol>* gl_view = opaque->outputView;
+    UIView<FLVideoOutputProtocol>* gl_view = opaque->outputView;
     
     if (!gl_view) {
         ALOGE("vout_display_overlay_l: NULL gl_view\n");
@@ -128,15 +128,15 @@ static int vout_display_overlay_l(SDL_Vout *vout, const Frame *frame, SDL_Textur
     }
 
     if (!frame || frame->disp_w <= 0 || frame->disp_h <= 0) {
-        FSOverlayAttach *attach = [[FSOverlayAttach alloc] init];
+        FLOverlayAttach *attach = [[FLOverlayAttach alloc] init];
         attach.overlay = SDL_TextureOverlay_Retain(sub_overlay);
         return [gl_view displayAttach:attach];
     }
 
 #if IS_TILEGRID_HEIC_ENABLED
     SDL_VoutOverlay *overlay = frame->bmp;
-    /* HEIC tile grid 路径：把所有 tile 的 AVFrame 打包到 FSOverlayAttach.tilePieces，
-       渲染侧（FSMetalView）再把每个 AVFrame 转成 CVPixelBuffer 后合成。 */
+    /* HEIC tile grid 路径：把所有 tile 的 AVFrame 打包到 FLOverlayAttach.tilePieces，
+       渲染侧（FLMetalView）再把每个 AVFrame 转成 CVPixelBuffer 后合成。 */
     if (overlay->is_tile_grid) {
         //该rendering已经显示过一次了，就触发刷新
         if (overlay->attach_displayed && overlay->attach_renderer_id == opaque->renderer_id &&
@@ -157,17 +157,17 @@ static int vout_display_overlay_l(SDL_Vout *vout, const Frame *frame, SDL_Textur
         int *hs = (int *)calloc(count, sizeof(int));
         int got = SDL_VoutOverlay_GetTileAVFrames(overlay, frames, xs, ys, ws, hs, count);
         
-        FSOverlayAttach *attach = [[FSOverlayAttach alloc] init];
+        FLOverlayAttach *attach = [[FLOverlayAttach alloc] init];
         attach.w = frame->disp_w;
         attach.h = frame->disp_h;
         attach.sarNum = frame->sar.num;
         attach.sarDen = frame->sar.den;
         attach.autoZRotate = frame->auto_z_rotate_degrees;
 
-        NSMutableArray<FSTilePiece *> *pieces = [NSMutableArray arrayWithCapacity:got];
+        NSMutableArray<FLTilePiece *> *pieces = [NSMutableArray arrayWithCapacity:got];
         for (int i = 0; i < got; i++) {
             if (!frames[i]) continue;
-            FSTilePiece *p = [[FSTilePiece alloc] init];
+            FLTilePiece *p = [[FLTilePiece alloc] init];
             // Clone the tile frame (owned by attach); the renderer converts it to a
             // CVPixelBuffer. Mirrors the single-frame av_frame_clone below.
             p.avframe = av_frame_clone(frames[i]);
@@ -185,12 +185,12 @@ static int vout_display_overlay_l(SDL_Vout *vout, const Frame *frame, SDL_Textur
     }
 #endif
     
-    // The renderer consumes the decoded AVFrame directly: FSPlaceboView uploads it,
-    // FSMetalView derives a CVPixelBuffer from it on the render thread. The dispatch
+    // The renderer consumes the decoded AVFrame directly: FLPlaceboView uploads it,
+    // FLMetalView derives a CVPixelBuffer from it on the render thread. The dispatch
     // layer no longer pulls a CVPixelBuffer here (that logic moved into the renderer).
     AVFrame *av_frame = frame->frame;
     if (av_frame) {
-        FSOverlayAttach *attach = [[FSOverlayAttach alloc] init];
+        FLOverlayAttach *attach = [[FLOverlayAttach alloc] init];
         attach.w = frame->disp_w;
         attach.h = frame->disp_h;
 
@@ -228,7 +228,7 @@ SDL_Vout *SDL_Vout_CreateForMetal(void)
     return vout;
 }
 
-static void SDL_Vout_SetOutputView_l(SDL_Vout *vout, UIView<FSVideoOutputProtocol>* view)
+static void SDL_Vout_SetOutputView_l(SDL_Vout *vout, UIView<FLVideoOutputProtocol>* view)
 {
     SDL_Vout_Opaque *opaque = vout->opaque;
     if (opaque->outputView != view) {
@@ -237,7 +237,7 @@ static void SDL_Vout_SetOutputView_l(SDL_Vout *vout, UIView<FSVideoOutputProtoco
     }
 }
 
-void SDL_Vout_SetOutputView(SDL_Vout *vout, UIView<FSVideoOutputProtocol>* view)
+void SDL_Vout_SetOutputView(SDL_Vout *vout, UIView<FLVideoOutputProtocol>* view)
 {
     SDL_LockMutex(vout->mutex);
     SDL_Vout_SetOutputView_l(vout, view);

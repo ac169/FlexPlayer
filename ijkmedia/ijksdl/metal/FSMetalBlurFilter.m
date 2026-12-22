@@ -1,20 +1,20 @@
 //
-//  FSMetalBlurFilter.m
-//  FSPlayer
+//  FLMetalBlurFilter.m
+//  FlexPlayer
 //
 //  Created by debugly on 2026/6/16.
 //
 
-#import "FSMetalBlurFilter.h"
+#import "FLMetalBlurFilter.h"
 #import <MetalPerformanceShaders/MetalPerformanceShaders.h>
 
-@interface FSMetalBlurFilter ()
+@interface FLMetalBlurFilter ()
 {
     id<MTLDevice> _device;
 }
 @end
 
-@implementation FSMetalBlurFilter
+@implementation FLMetalBlurFilter
 
 - (instancetype)initWithDevice:(id<MTLDevice>)device
 {

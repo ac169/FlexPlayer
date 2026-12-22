@@ -5,25 +5,25 @@
  * Copyright (c) 2013 Zhang Rui <bbcallen@gmail.com>
  * Copyright (c) 2019 debugly <qianlongxu@gmail.com>
  *
- * This file is part of FSPlayer.
+ * This file is part of FlexPlayer.
  *
- * FSPlayer is free software; you can redistribute it and/or
+ * FlexPlayer is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
  *
- * FSPlayer is distributed in the hope that it will be useful,
+ * FlexPlayer is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public
- * License along with FSPlayer; if not, write to the Free Software
+ * License along with FlexPlayer; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
-#ifndef FSPLAYER_ANDROID__IJKPLAYER_H
-#define FSPLAYER_ANDROID__IJKPLAYER_H
+#ifndef FLEXPLAYER_ANDROID__IJKPLAYER_H
+#define FLEXPLAYER_ANDROID__IJKPLAYER_H
 
 #include <stdbool.h>
 #include "ff_hwdec_recovery.h"
@@ -143,14 +143,14 @@ struct SDL_Vout;
 
 
 
-#define FSMP_IO_STAT_READ 1
+#define FLMP_IO_STAT_READ 1
 
 
-#define FSMP_OPT_CATEGORY_FORMAT FFP_OPT_CATEGORY_FORMAT
-#define FSMP_OPT_CATEGORY_CODEC  FFP_OPT_CATEGORY_CODEC
-#define FSMP_OPT_CATEGORY_SWS    FFP_OPT_CATEGORY_SWS
-#define FSMP_OPT_CATEGORY_PLAYER FFP_OPT_CATEGORY_PLAYER
-#define FSMP_OPT_CATEGORY_SWR    FFP_OPT_CATEGORY_SWR
+#define FLMP_OPT_CATEGORY_FORMAT FFP_OPT_CATEGORY_FORMAT
+#define FLMP_OPT_CATEGORY_CODEC  FFP_OPT_CATEGORY_CODEC
+#define FLMP_OPT_CATEGORY_SWS    FFP_OPT_CATEGORY_SWS
+#define FLMP_OPT_CATEGORY_PLAYER FFP_OPT_CATEGORY_PLAYER
+#define FLMP_OPT_CATEGORY_SWR    FFP_OPT_CATEGORY_SWR
 
 
 void            ijkmp_global_init(void);
@@ -238,8 +238,8 @@ void ijkmp_set_enable_accurate_seek(IjkMediaPlayer *mp, int open);
 /* step to next frame */
 void ijkmp_step_to_next_frame(IjkMediaPlayer *mp);
 
-typedef struct FSSubtitlePreference FSSubtitlePreference;
-void ijkmp_set_subtitle_preference(IjkMediaPlayer *mp, FSSubtitlePreference* sp);
+typedef struct FLSubtitlePreference FLSubtitlePreference;
+void ijkmp_set_subtitle_preference(IjkMediaPlayer *mp, FLSubtitlePreference* sp);
 void ijkmp_set_deinterlace(IjkMediaPlayer *mp, int deinterlace);
 int  ijkmp_get_deinterlace(IjkMediaPlayer *mp);
 const char * ijkmp_get_iformat_extensions(IjkMediaPlayer *mp);

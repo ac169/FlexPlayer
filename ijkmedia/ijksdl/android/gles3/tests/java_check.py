@@ -7,11 +7,11 @@ import os
 import subprocess
 import tempfile
 repo = Path(__file__).resolve().parents[5]
-helper = repo/'ijkmedia/wrapper/android/fsplayer/src/main/java/com/debugly/fsplayer/player/FSGLESCodecSurface.java'
+helper = repo/'ijkmedia/wrapper/android/flexplayer/src/main/java/com/acbot/flexplayer/player/FLGLESCodecSurface.java'
 assert helper.exists(), 'private MediaCodec SurfaceTexture helper is missing'
 scratch = Path.home()/'.hermes/cache/scratch'
 scratch.mkdir(parents=True, exist_ok=True)
-build = Path(tempfile.mkdtemp(prefix='fs-gles-java-', dir=scratch))
+build = Path(tempfile.mkdtemp(prefix='fl-gles-java-', dir=scratch))
 sources = {
 'android/os/Looper.java': 'package android.os; public class Looper {}',
 'android/os/Handler.java': 'package android.os; public class Handler { public Handler(Looper l) {} }',
@@ -36,13 +36,13 @@ public class SurfaceTexture {
 public class Surface {public static int live; public Surface(SurfaceTexture t){live++;}
  public void release(){live--;}}
 ''',
-'com/debugly/fsplayer/player/CodecSurfaceTest.java': '''package com.debugly.fsplayer.player;
+'com/acbot/flexplayer/player/CodecSurfaceTest.java': '''package com.acbot.flexplayer.player;
 import android.graphics.SurfaceTexture;
 public class CodecSurfaceTest {
  static void check(boolean v){if(!v)throw new AssertionError();}
  public static void main(String[] args)throws Exception {
   Thread.setDefaultUncaughtExceptionHandler((thread,error)->{error.printStackTrace();System.exit(2);});
-  FSGLESCodecSurface s=new FSGLESCodecSurface(7); float[] m=new float[16];
+  FLGLESCodecSurface s=new FLGLESCodecSurface(7); float[] m=new float[16];
   check(s.getSurface()!=null); check(!s.latch(m,0));
   SurfaceTexture t=SurfaceTexture.last; t.signal(); check(s.latch(m,100));
   check(t.updates==1 && m[15]==15); check(!s.latch(m,0));
@@ -65,5 +65,5 @@ for name, content in sources.items():
  p=build/name; p.parent.mkdir(parents=True,exist_ok=True);p.write_text(content);paths.append(str(p))
 java_home=os.environ.get('JAVA_HOME','/Applications/Android Studio.app/Contents/jbr/Contents/Home')
 subprocess.run([java_home+'/bin/javac','-source','8','-target','8','-Xlint:-options','-d',str(build),str(helper)]+paths,check=True)
-subprocess.run([java_home+'/bin/java','-cp',str(build),'com.debugly.fsplayer.player.CodecSurfaceTest'],check=True)
+subprocess.run([java_home+'/bin/java','-cp',str(build),'com.acbot.flexplayer.player.CodecSurfaceTest'],check=True)
 print('JAVA CHECK PASS',build)

@@ -28,9 +28,9 @@
 #include <unistd.h>
 #include "j4a/class/java/util/ArrayList.h"
 #include "j4a/class/android/os/Bundle.h"
-#include "j4a/class/com/debugly/fsplayer/player/FSPlayer.h"
-#include "j4a/class/com/debugly/fsplayer/player/misc/IMediaDataSource.h"
-#include "j4a/class/com/debugly/fsplayer/player/misc/IAndroidIO.h"
+#include "j4a/class/com/acbot/flexplayer/player/FlexPlayer.h"
+#include "j4a/class/com/acbot/flexplayer/player/misc/IMediaDataSource.h"
+#include "j4a/class/com/acbot/flexplayer/player/misc/IAndroidIO.h"
 #include "ijksdl/ijksdl_log.h"
 #include "../ff_ffplay.h"
 #include "ffmpeg_api_jni.h"
@@ -39,9 +39,9 @@
 #include "ijksdl/android/ijksdl_android_jni.h"
 #include "ijkavformat/ijkavformat.h"
 
-#define JNI_MODULE_PACKAGE      "com/debugly/fsplayer/player"
-#define JNI_CLASS_IJKPLAYER     "com/debugly/fsplayer/player/FSPlayer"
-#define JNI_IJK_MEDIA_EXCEPTION "com/debugly/fsplayer/player/exceptions/FSException"
+#define JNI_MODULE_PACKAGE      "com/acbot/flexplayer/player"
+#define JNI_CLASS_IJKPLAYER     "com/acbot/flexplayer/player/FlexPlayer"
+#define JNI_IJK_MEDIA_EXCEPTION "com/acbot/flexplayer/player/exceptions/FLException"
 
 #define IJK_CHECK_MPRET_GOTO(retval, env, label) \
     JNI_CHECK_GOTO((retval != EIJK_INVALID_STATE), env, "java/lang/IllegalStateException", NULL, label); \
@@ -147,7 +147,7 @@ fail:
 static int message_loop(void *arg);
 
 static void
-FSPlayer_setDataSourceAndHeaders(
+FlexPlayer_setDataSourceAndHeaders(
     JNIEnv *env, jobject thiz, jstring path,
     jobjectArray keys, jobjectArray values)
 {
@@ -172,7 +172,7 @@ LABEL_RETURN:
 }
 
 static void
-FSPlayer_setDataSourceFd(JNIEnv *env, jobject thiz, jint fd)
+FlexPlayer_setDataSourceFd(JNIEnv *env, jobject thiz, jint fd)
 {
     MPTRACE("%s\n", __func__);
     int retval = 0;
@@ -195,7 +195,7 @@ LABEL_RETURN:
 }
 
 static void
-FSPlayer_setDataSourceCallback(JNIEnv *env, jobject thiz, jobject callback)
+FlexPlayer_setDataSourceCallback(JNIEnv *env, jobject thiz, jobject callback)
 {
     MPTRACE("%s\n", __func__);
     int retval = 0;
@@ -220,7 +220,7 @@ LABEL_RETURN:
 }
 
 static void
-FSPlayer_setAndroidIOCallback(JNIEnv *env, jobject thiz, jobject callback) {
+FlexPlayer_setAndroidIOCallback(JNIEnv *env, jobject thiz, jobject callback) {
     MPTRACE("%s\n", __func__);
     int64_t nativeAndroidIO = 0;
 
@@ -238,7 +238,7 @@ LABEL_RETURN:
 }
 
 static void
-FSPlayer_setVideoSurface(JNIEnv *env, jobject thiz, jobject jsurface)
+FlexPlayer_setVideoSurface(JNIEnv *env, jobject thiz, jobject jsurface)
 {
     MPTRACE("%s\n", __func__);
     IjkMediaPlayer *mp = jni_get_media_player(env, thiz);
@@ -252,7 +252,7 @@ LABEL_RETURN:
 }
 
 static void
-FSPlayer_prepareAsync(JNIEnv *env, jobject thiz)
+FlexPlayer_prepareAsync(JNIEnv *env, jobject thiz)
 {
     MPTRACE("%s\n", __func__);
     int retval = 0;
@@ -267,7 +267,7 @@ LABEL_RETURN:
 }
 
 static void
-FSPlayer_start(JNIEnv *env, jobject thiz)
+FlexPlayer_start(JNIEnv *env, jobject thiz)
 {
     MPTRACE("%s\n", __func__);
     IjkMediaPlayer *mp = jni_get_media_player(env, thiz);
@@ -280,7 +280,7 @@ LABEL_RETURN:
 }
 
 static void
-FSPlayer_stop(JNIEnv *env, jobject thiz)
+FlexPlayer_stop(JNIEnv *env, jobject thiz)
 {
     IjkMediaPlayer *mp = jni_get_media_player(env, thiz);
     JNI_CHECK_GOTO(mp, env, "java/lang/IllegalStateException", "mpjni: stop: null mp", LABEL_RETURN);
@@ -292,7 +292,7 @@ LABEL_RETURN:
 }
 
 static void
-FSPlayer_pause(JNIEnv *env, jobject thiz)
+FlexPlayer_pause(JNIEnv *env, jobject thiz)
 {
     IjkMediaPlayer *mp = jni_get_media_player(env, thiz);
     JNI_CHECK_GOTO(mp, env, "java/lang/IllegalStateException", "mpjni: pause: null mp", LABEL_RETURN);
@@ -304,7 +304,7 @@ LABEL_RETURN:
 }
 
 static void
-FSPlayer_seekTo(JNIEnv *env, jobject thiz, jlong msec)
+FlexPlayer_seekTo(JNIEnv *env, jobject thiz, jlong msec)
 {
     MPTRACE("%s\n", __func__);
     IjkMediaPlayer *mp = jni_get_media_player(env, thiz);
@@ -317,7 +317,7 @@ LABEL_RETURN:
 }
 
 static jboolean
-FSPlayer_isPlaying(JNIEnv *env, jobject thiz)
+FlexPlayer_isPlaying(JNIEnv *env, jobject thiz)
 {
     jboolean retval = JNI_FALSE;
     IjkMediaPlayer *mp = jni_get_media_player(env, thiz);
@@ -331,7 +331,7 @@ LABEL_RETURN:
 }
 
 static jlong
-FSPlayer_getCurrentPosition(JNIEnv *env, jobject thiz)
+FlexPlayer_getCurrentPosition(JNIEnv *env, jobject thiz)
 {
     jlong retval = 0;
     IjkMediaPlayer *mp = jni_get_media_player(env, thiz);
@@ -345,7 +345,7 @@ LABEL_RETURN:
 }
 
 static jlong
-FSPlayer_getDuration(JNIEnv *env, jobject thiz)
+FlexPlayer_getDuration(JNIEnv *env, jobject thiz)
 {
     jlong retval = 0;
     IjkMediaPlayer *mp = jni_get_media_player(env, thiz);
@@ -359,7 +359,7 @@ LABEL_RETURN:
 }
 
 static void
-FSPlayer_release(JNIEnv *env, jobject thiz)
+FlexPlayer_release(JNIEnv *env, jobject thiz)
 {
     MPTRACE("%s\n", __func__);
     IjkMediaPlayer *mp = jni_get_media_player(env, thiz);
@@ -378,9 +378,9 @@ FSPlayer_release(JNIEnv *env, jobject thiz)
     ijkmp_dec_ref_p(&mp);
 }
 
-static void FSPlayer_native_setup(JNIEnv *env, jobject thiz, jobject weak_this);
+static void FlexPlayer_native_setup(JNIEnv *env, jobject thiz, jobject weak_this);
 static void
-FSPlayer_reset(JNIEnv *env, jobject thiz)
+FlexPlayer_reset(JNIEnv *env, jobject thiz)
 {
     MPTRACE("%s\n", __func__);
     IjkMediaPlayer *mp = jni_get_media_player(env, thiz);
@@ -389,14 +389,14 @@ FSPlayer_reset(JNIEnv *env, jobject thiz)
 
     jobject weak_thiz = (jobject) ijkmp_set_weak_thiz(mp, NULL );
 
-    FSPlayer_release(env, thiz);
-    FSPlayer_native_setup(env, thiz, weak_thiz);
+    FlexPlayer_release(env, thiz);
+    FlexPlayer_native_setup(env, thiz, weak_thiz);
 
     ijkmp_dec_ref_p(&mp);
 }
 
 static void
-FSPlayer_setLoopCount(JNIEnv *env, jobject thiz, jint loop_count)
+FlexPlayer_setLoopCount(JNIEnv *env, jobject thiz, jint loop_count)
 {
     MPTRACE("%s\n", __func__);
     IjkMediaPlayer *mp = jni_get_media_player(env, thiz);
@@ -409,7 +409,7 @@ LABEL_RETURN:
 }
 
 static jint
-FSPlayer_getLoopCount(JNIEnv *env, jobject thiz)
+FlexPlayer_getLoopCount(JNIEnv *env, jobject thiz)
 {
     jint loop_count = 1;
     MPTRACE("%s\n", __func__);
@@ -496,7 +496,7 @@ LABEL_RETURN:
 }
 
 static void
-FSPlayer_setVolume(JNIEnv *env, jobject thiz, jfloat leftVolume, jfloat rightVolume)
+FlexPlayer_setVolume(JNIEnv *env, jobject thiz, jfloat leftVolume, jfloat rightVolume)
 {
     MPTRACE("%s\n", __func__);
     IjkMediaPlayer *mp = jni_get_media_player(env, thiz);
@@ -509,7 +509,7 @@ LABEL_RETURN:
 }
 
 static jint
-FSPlayer_getAudioSessionId(JNIEnv *env, jobject thiz)
+FlexPlayer_getAudioSessionId(JNIEnv *env, jobject thiz)
 {
     jint audio_session_id = 0;
     MPTRACE("%s\n", __func__);
@@ -524,7 +524,7 @@ LABEL_RETURN:
 }
 
 static void
-FSPlayer_setOption(JNIEnv *env, jobject thiz, jint category, jobject name, jobject value)
+FlexPlayer_setOption(JNIEnv *env, jobject thiz, jint category, jobject name, jobject value)
 {
     MPTRACE("%s\n", __func__);
     IjkMediaPlayer *mp = jni_get_media_player(env, thiz);
@@ -538,7 +538,7 @@ FSPlayer_setOption(JNIEnv *env, jobject thiz, jint category, jobject name, jobje
 
     c_name = (*env)->GetStringUTFChars(env, name, NULL );
     JNI_CHECK_GOTO(c_name, env, "java/lang/OutOfMemoryError", "mpjni: setOption: name.string oom", LABEL_RETURN);
-    JNI_CHECK_GOTO(mp, env, NULL, "mpjni: FSPlayer_setOption: null name", LABEL_RETURN);
+    JNI_CHECK_GOTO(mp, env, NULL, "mpjni: FlexPlayer_setOption: null name", LABEL_RETURN);
 
     if (value) {
         c_value = (*env)->GetStringUTFChars(env, value, NULL );
@@ -556,7 +556,7 @@ LABEL_RETURN:
 }
 
 static void
-FSPlayer_setOptionLong(JNIEnv *env, jobject thiz, jint category, jobject name, jlong value)
+FlexPlayer_setOptionLong(JNIEnv *env, jobject thiz, jint category, jobject name, jlong value)
 {
     MPTRACE("%s\n", __func__);
     IjkMediaPlayer *mp = jni_get_media_player(env, thiz);
@@ -575,7 +575,7 @@ LABEL_RETURN:
 }
 
 static jstring
-FSPlayer_getColorFormatName(JNIEnv *env, jclass clazz, jint mediaCodecColorFormat)
+FlexPlayer_getColorFormatName(JNIEnv *env, jclass clazz, jint mediaCodecColorFormat)
 {
     (void)env; (void)clazz; (void)mediaCodecColorFormat;
     /* 最小可播放（软解，无 MediaCodec）：返回 NULL */
@@ -583,7 +583,7 @@ FSPlayer_getColorFormatName(JNIEnv *env, jclass clazz, jint mediaCodecColorForma
 }
 
 static jstring
-FSPlayer_getVideoCodecInfo(JNIEnv *env, jobject thiz)
+FlexPlayer_getVideoCodecInfo(JNIEnv *env, jobject thiz)
 {
     (void)env; (void)thiz;
     /* 最小可播放（软解，无 MediaCodec）：返回 NULL */
@@ -591,7 +591,7 @@ FSPlayer_getVideoCodecInfo(JNIEnv *env, jobject thiz)
 }
 
 static jstring
-FSPlayer_getAudioCodecInfo(JNIEnv *env, jobject thiz)
+FlexPlayer_getAudioCodecInfo(JNIEnv *env, jobject thiz)
 {
     (void)env; (void)thiz;
     /* 最小可播放（软解，无 MediaCodec）：返回 NULL */
@@ -608,7 +608,7 @@ inline static void fillMetaInternal(JNIEnv *env, jobject jbundle, IjkMediaMeta *
 }
 
 static jobject
-FSPlayer_getMediaMeta(JNIEnv *env, jobject thiz)
+FlexPlayer_getMediaMeta(JNIEnv *env, jobject thiz)
 {
     MPTRACE("%s\n", __func__);
     bool is_locked = false;
@@ -632,14 +632,14 @@ FSPlayer_getMediaMeta(JNIEnv *env, jobject thiz)
         goto LABEL_RETURN;
     }
 
-    fillMetaInternal(env, jlocal_bundle, meta, FSM_KEY_FORMAT, NULL );
-    fillMetaInternal(env, jlocal_bundle, meta, FSM_KEY_DURATION_US, NULL );
-    fillMetaInternal(env, jlocal_bundle, meta, FSM_KEY_START_US, NULL );
-    fillMetaInternal(env, jlocal_bundle, meta, FSM_KEY_BITRATE, NULL );
+    fillMetaInternal(env, jlocal_bundle, meta, FLM_KEY_FORMAT, NULL );
+    fillMetaInternal(env, jlocal_bundle, meta, FLM_KEY_DURATION_US, NULL );
+    fillMetaInternal(env, jlocal_bundle, meta, FLM_KEY_START_US, NULL );
+    fillMetaInternal(env, jlocal_bundle, meta, FLM_KEY_BITRATE, NULL );
 
-    fillMetaInternal(env, jlocal_bundle, meta, FSM_KEY_VIDEO_STREAM, "-1");
-    fillMetaInternal(env, jlocal_bundle, meta, FSM_KEY_AUDIO_STREAM, "-1");
-    fillMetaInternal(env, jlocal_bundle, meta, FSM_KEY_TIMEDTEXT_STREAM, "-1");
+    fillMetaInternal(env, jlocal_bundle, meta, FLM_KEY_VIDEO_STREAM, "-1");
+    fillMetaInternal(env, jlocal_bundle, meta, FLM_KEY_AUDIO_STREAM, "-1");
+    fillMetaInternal(env, jlocal_bundle, meta, FLM_KEY_TIMEDTEXT_STREAM, "-1");
 
     jarray_list = J4AC_ArrayList__ArrayList(env);
     if (J4A_ExceptionCheck__throwAny(env)) {
@@ -655,35 +655,35 @@ FSPlayer_getMediaMeta(JNIEnv *env, jobject thiz)
                 goto LABEL_RETURN;
             }
 
-            fillMetaInternal(env, jstream_bundle, streamRawMeta, FSM_KEY_TYPE,     FSM_VAL_TYPE__UNKNOWN);
-            fillMetaInternal(env, jstream_bundle, streamRawMeta, FSM_KEY_LANGUAGE, NULL);
-            const char *type = ijkmeta_get_string_l(streamRawMeta, FSM_KEY_TYPE);
+            fillMetaInternal(env, jstream_bundle, streamRawMeta, FLM_KEY_TYPE,     FLM_VAL_TYPE__UNKNOWN);
+            fillMetaInternal(env, jstream_bundle, streamRawMeta, FLM_KEY_LANGUAGE, NULL);
+            const char *type = ijkmeta_get_string_l(streamRawMeta, FLM_KEY_TYPE);
             if (type) {
-                fillMetaInternal(env, jstream_bundle, streamRawMeta, FSM_KEY_CODEC_NAME, NULL );
-                fillMetaInternal(env, jstream_bundle, streamRawMeta, FSM_KEY_CODEC_PROFILE, NULL );
-                fillMetaInternal(env, jstream_bundle, streamRawMeta, FSM_KEY_CODEC_LEVEL, NULL );
-                fillMetaInternal(env, jstream_bundle, streamRawMeta, FSM_KEY_CODEC_LONG_NAME, NULL );
-                fillMetaInternal(env, jstream_bundle, streamRawMeta, FSM_KEY_CODEC_PIXEL_FORMAT, NULL );
-                fillMetaInternal(env, jstream_bundle, streamRawMeta, FSM_KEY_BITRATE, NULL );
-                fillMetaInternal(env, jstream_bundle, streamRawMeta, FSM_KEY_CODEC_PROFILE_ID, NULL );
+                fillMetaInternal(env, jstream_bundle, streamRawMeta, FLM_KEY_CODEC_NAME, NULL );
+                fillMetaInternal(env, jstream_bundle, streamRawMeta, FLM_KEY_CODEC_PROFILE, NULL );
+                fillMetaInternal(env, jstream_bundle, streamRawMeta, FLM_KEY_CODEC_LEVEL, NULL );
+                fillMetaInternal(env, jstream_bundle, streamRawMeta, FLM_KEY_CODEC_LONG_NAME, NULL );
+                fillMetaInternal(env, jstream_bundle, streamRawMeta, FLM_KEY_CODEC_PIXEL_FORMAT, NULL );
+                fillMetaInternal(env, jstream_bundle, streamRawMeta, FLM_KEY_BITRATE, NULL );
+                fillMetaInternal(env, jstream_bundle, streamRawMeta, FLM_KEY_CODEC_PROFILE_ID, NULL );
 
-                if (0 == strcmp(type, FSM_VAL_TYPE__VIDEO)) {
-                    fillMetaInternal(env, jstream_bundle, streamRawMeta, FSM_KEY_WIDTH, NULL );
-                    fillMetaInternal(env, jstream_bundle, streamRawMeta, FSM_KEY_HEIGHT, NULL );
-                    fillMetaInternal(env, jstream_bundle, streamRawMeta, FSM_KEY_FPS_NUM, NULL );
-                    fillMetaInternal(env, jstream_bundle, streamRawMeta, FSM_KEY_FPS_DEN, NULL );
-                    fillMetaInternal(env, jstream_bundle, streamRawMeta, FSM_KEY_TBR_NUM, NULL );
-                    fillMetaInternal(env, jstream_bundle, streamRawMeta, FSM_KEY_TBR_DEN, NULL );
-                    fillMetaInternal(env, jstream_bundle, streamRawMeta, FSM_KEY_SAR_NUM, NULL );
-                    fillMetaInternal(env, jstream_bundle, streamRawMeta, FSM_KEY_SAR_DEN, NULL );
-                    fillMetaInternal(env, jstream_bundle, streamRawMeta, FSM_KEY_COLOR_SPACE, NULL );
-                    fillMetaInternal(env, jstream_bundle, streamRawMeta, FSM_KEY_COLOR_RANGE, NULL );
-                    fillMetaInternal(env, jstream_bundle, streamRawMeta, FSM_KEY_COLOR_PRIMARIES, NULL );
-                    fillMetaInternal(env, jstream_bundle, streamRawMeta, FSM_KEY_COLOR_TRANSFER, NULL );
-                    fillMetaInternal(env, jstream_bundle, streamRawMeta, FSM_KEY_CHROMA_LOCATION, NULL );
-                    fillMetaInternal(env, jstream_bundle, streamRawMeta, FSM_KEY_DESCRIBE, NULL );
-                } else if (0 == strcmp(type, FSM_VAL_TYPE__AUDIO)) {
-                    fillMetaInternal(env, jstream_bundle, streamRawMeta, FSM_KEY_SAMPLE_RATE, NULL );
+                if (0 == strcmp(type, FLM_VAL_TYPE__VIDEO)) {
+                    fillMetaInternal(env, jstream_bundle, streamRawMeta, FLM_KEY_WIDTH, NULL );
+                    fillMetaInternal(env, jstream_bundle, streamRawMeta, FLM_KEY_HEIGHT, NULL );
+                    fillMetaInternal(env, jstream_bundle, streamRawMeta, FLM_KEY_FPS_NUM, NULL );
+                    fillMetaInternal(env, jstream_bundle, streamRawMeta, FLM_KEY_FPS_DEN, NULL );
+                    fillMetaInternal(env, jstream_bundle, streamRawMeta, FLM_KEY_TBR_NUM, NULL );
+                    fillMetaInternal(env, jstream_bundle, streamRawMeta, FLM_KEY_TBR_DEN, NULL );
+                    fillMetaInternal(env, jstream_bundle, streamRawMeta, FLM_KEY_SAR_NUM, NULL );
+                    fillMetaInternal(env, jstream_bundle, streamRawMeta, FLM_KEY_SAR_DEN, NULL );
+                    fillMetaInternal(env, jstream_bundle, streamRawMeta, FLM_KEY_COLOR_SPACE, NULL );
+                    fillMetaInternal(env, jstream_bundle, streamRawMeta, FLM_KEY_COLOR_RANGE, NULL );
+                    fillMetaInternal(env, jstream_bundle, streamRawMeta, FLM_KEY_COLOR_PRIMARIES, NULL );
+                    fillMetaInternal(env, jstream_bundle, streamRawMeta, FLM_KEY_COLOR_TRANSFER, NULL );
+                    fillMetaInternal(env, jstream_bundle, streamRawMeta, FLM_KEY_CHROMA_LOCATION, NULL );
+                    fillMetaInternal(env, jstream_bundle, streamRawMeta, FLM_KEY_DESCRIBE, NULL );
+                } else if (0 == strcmp(type, FLM_VAL_TYPE__AUDIO)) {
+                    fillMetaInternal(env, jstream_bundle, streamRawMeta, FLM_KEY_SAMPLE_RATE, NULL );
                 }
                 J4AC_ArrayList__add(env, jarray_list, jstream_bundle);
                 if (J4A_ExceptionCheck__throwAny(env)) {
@@ -695,7 +695,7 @@ FSPlayer_getMediaMeta(JNIEnv *env, jobject thiz)
         }
     }
 
-    J4AC_Bundle__putParcelableArrayList__withCString__catchAll(env, jlocal_bundle, FSM_KEY_STREAMS, jarray_list);
+    J4AC_Bundle__putParcelableArrayList__withCString__catchAll(env, jlocal_bundle, FLM_KEY_STREAMS, jarray_list);
     jret_bundle = jlocal_bundle;
     jlocal_bundle = NULL;
 LABEL_RETURN:
@@ -711,13 +711,13 @@ LABEL_RETURN:
 }
 
 static void
-FSPlayer_native_init(JNIEnv *env)
+FlexPlayer_native_init(JNIEnv *env)
 {
     MPTRACE("%s\n", __func__);
 }
 
 static void
-FSPlayer_native_setup(JNIEnv *env, jobject thiz, jobject weak_this)
+FlexPlayer_native_setup(JNIEnv *env, jobject thiz, jobject weak_this)
 {
     MPTRACE("%s\n", __func__);
     IjkMediaPlayer *mp = ijkmp_android_create(message_loop);
@@ -734,10 +734,10 @@ LABEL_RETURN:
 }
 
 static void
-FSPlayer_native_finalize(JNIEnv *env, jobject thiz, jobject name, jobject value)
+FlexPlayer_native_finalize(JNIEnv *env, jobject thiz, jobject name, jobject value)
 {
     MPTRACE("%s\n", __func__);
-    FSPlayer_release(env, thiz);
+    FlexPlayer_release(env, thiz);
 }
 
 // NOTE: support to be called from read_thread
@@ -1024,7 +1024,7 @@ void monstartup(const char *libname);
 void moncleanup(void);
 
 static void
-FSPlayer_native_profileBegin(JNIEnv *env, jclass clazz, jstring libName)
+FlexPlayer_native_profileBegin(JNIEnv *env, jclass clazz, jstring libName)
 {
     MPTRACE("%s\n", __func__);
 
@@ -1052,7 +1052,7 @@ LABEL_RETURN:
 }
 
 static void
-FSPlayer_native_profileEnd(JNIEnv *env, jclass clazz)
+FlexPlayer_native_profileEnd(JNIEnv *env, jclass clazz)
 {
     MPTRACE("%s\n", __func__);
     static int s_moncleanup = 0;
@@ -1068,7 +1068,7 @@ FSPlayer_native_profileEnd(JNIEnv *env, jclass clazz)
 }
 
 static void
-FSPlayer_native_setLogLevel(JNIEnv *env, jclass clazz, jint level)
+FlexPlayer_native_setLogLevel(JNIEnv *env, jclass clazz, jint level)
 {
     MPTRACE("%s(%d)\n", __func__, level);
     ijkmp_global_set_log_level(level);
@@ -1076,10 +1076,10 @@ FSPlayer_native_setLogLevel(JNIEnv *env, jclass clazz, jint level)
 }
 
 static void
-FSPlayer_setFrameAtTime(JNIEnv *env, jobject thiz, jstring path, jlong start_time, jlong end_time, jint num, jint definition) {
+FlexPlayer_setFrameAtTime(JNIEnv *env, jobject thiz, jstring path, jlong start_time, jlong end_time, jint num, jint definition) {
     (void)thiz; (void)path; (void)start_time; (void)end_time; (void)num; (void)definition;
-    /* 最小可播放：截图功能（ijkmp_set_frame_at_time）在 fsplayer 中已移除，这里 no-op */
-    ALOGV("setFrameAtTime: no-op (removed in fsplayer)\n");
+    /* 最小可播放：截图功能（ijkmp_set_frame_at_time）在 flexplayer 中已移除，这里 no-op */
+    ALOGV("setFrameAtTime: no-op (removed in flexplayer)\n");
     (void)env;
 }
 
@@ -1088,12 +1088,12 @@ FSPlayer_setFrameAtTime(JNIEnv *env, jobject thiz, jstring path, jlong start_tim
 
 
 // ----------------------------------------------------------------------------
-// APIs ported from the iOS wrapper (FSMediaPlayback): they were already
+// APIs ported from the iOS wrapper (FLMediaPlayback): they were already
 // implemented in ijkplayer.h but had no JNI/Java front end on Android.
 // ----------------------------------------------------------------------------
 
 static void
-FSPlayer_setAudioExtraDelay(JNIEnv *env, jobject thiz, jfloat delay)
+FlexPlayer_setAudioExtraDelay(JNIEnv *env, jobject thiz, jfloat delay)
 {
     MPTRACE("%s(%f)\n", __func__, (double) delay);
     IjkMediaPlayer *mp = jni_get_media_player(env, thiz);
@@ -1106,7 +1106,7 @@ LABEL_RETURN:
 }
 
 static jfloat
-FSPlayer_getAudioExtraDelay(JNIEnv *env, jobject thiz)
+FlexPlayer_getAudioExtraDelay(JNIEnv *env, jobject thiz)
 {
     jfloat retval = 0;
     IjkMediaPlayer *mp = jni_get_media_player(env, thiz);
@@ -1120,7 +1120,7 @@ LABEL_RETURN:
 }
 
 static void
-FSPlayer_setSubtitleExtraDelay(JNIEnv *env, jobject thiz, jfloat delay)
+FlexPlayer_setSubtitleExtraDelay(JNIEnv *env, jobject thiz, jfloat delay)
 {
     MPTRACE("%s(%f)\n", __func__, (double) delay);
     IjkMediaPlayer *mp = jni_get_media_player(env, thiz);
@@ -1133,7 +1133,7 @@ LABEL_RETURN:
 }
 
 static jfloat
-FSPlayer_getSubtitleExtraDelay(JNIEnv *env, jobject thiz)
+FlexPlayer_getSubtitleExtraDelay(JNIEnv *env, jobject thiz)
 {
     jfloat retval = 0;
     IjkMediaPlayer *mp = jni_get_media_player(env, thiz);
@@ -1148,7 +1148,7 @@ LABEL_RETURN:
 
 /* add an external subtitle file and activate it right away */
 static jboolean
-FSPlayer_loadThenActiveSubtitle(JNIEnv *env, jobject thiz, jstring path)
+FlexPlayer_loadThenActiveSubtitle(JNIEnv *env, jobject thiz, jstring path)
 {
     jboolean retval = JNI_FALSE;
     const char *c_path = NULL;
@@ -1169,7 +1169,7 @@ LABEL_RETURN:
 
 /* add an external subtitle file but do not activate it; 0 means succ, 1 means already added */
 static jint
-FSPlayer_addOnlyExternalSubtitle(JNIEnv *env, jobject thiz, jstring path)
+FlexPlayer_addOnlyExternalSubtitle(JNIEnv *env, jobject thiz, jstring path)
 {
     jint retval = -1;
     const char *c_path = NULL;
@@ -1190,7 +1190,7 @@ LABEL_RETURN:
 
 /* add several external subtitle files at once; returns how many were added */
 static jint
-FSPlayer_addOnlyExternalSubtitles(JNIEnv *env, jobject thiz, jobjectArray paths)
+FlexPlayer_addOnlyExternalSubtitles(JNIEnv *env, jobject thiz, jobjectArray paths)
 {
     jint retval = -1;
     jsize count = 0;
@@ -1233,12 +1233,12 @@ LABEL_RETURN:
     return retval;
 }
 
-/* copy a java FSSubtitlePreference into the native struct; fields are read by
+/* copy a java FLSubtitlePreference into the native struct; fields are read by
  * name, so the java class has to keep exactly these field names. */
 static void
-FSPlayer_setSubtitlePreference(JNIEnv *env, jobject thiz, jobject sp)
+FlexPlayer_setSubtitlePreference(JNIEnv *env, jobject thiz, jobject sp)
 {
-    FSSubtitlePreference pref = fs_subtitle_default_preference();
+    FLSubtitlePreference pref = fl_subtitle_default_preference();
     IjkMediaPlayer *mp = jni_get_media_player(env, thiz);
     JNI_CHECK_GOTO(mp, env, NULL, "mpjni: setSubtitlePreference: null mp", LABEL_RETURN);
 
@@ -1258,7 +1258,7 @@ FSPlayer_setSubtitlePreference(JNIEnv *env, jobject thiz, jobject sp)
         if (!f_scale || !f_bottom_margin || !f_force_override || !f_font_name ||
             !f_primary_colour || !f_secondary_colour || !f_back_colour ||
             !f_outline_colour || !f_outline || !f_fonts_dir) {
-            ALOGE("setSubtitlePreference: FSSubtitlePreference fields not found\n");
+            ALOGE("setSubtitlePreference: FLSubtitlePreference fields not found\n");
             if (cls)
                 (*env)->DeleteLocalRef(env, cls);
             goto LABEL_RETURN;
@@ -1303,7 +1303,7 @@ LABEL_RETURN:
 }
 
 static void
-FSPlayer_stepToNextFrame(JNIEnv *env, jobject thiz)
+FlexPlayer_stepToNextFrame(JNIEnv *env, jobject thiz)
 {
     MPTRACE("%s\n", __func__);
     IjkMediaPlayer *mp = jni_get_media_player(env, thiz);
@@ -1316,7 +1316,7 @@ LABEL_RETURN:
 }
 
 static void
-FSPlayer_enableAccurateSeek(JNIEnv *env, jobject thiz, jboolean open)
+FlexPlayer_enableAccurateSeek(JNIEnv *env, jobject thiz, jboolean open)
 {
     MPTRACE("%s(%d)\n", __func__, (int) open);
     IjkMediaPlayer *mp = jni_get_media_player(env, thiz);
@@ -1329,7 +1329,7 @@ LABEL_RETURN:
 }
 
 static jlong
-FSPlayer_getPlayableDuration(JNIEnv *env, jobject thiz)
+FlexPlayer_getPlayableDuration(JNIEnv *env, jobject thiz)
 {
     jlong retval = 0;
     IjkMediaPlayer *mp = jni_get_media_player(env, thiz);
@@ -1344,10 +1344,10 @@ LABEL_RETURN:
 
 /*
  * 取当前画面的快照。返回 RGBA8888 像素（宽*高*4，行紧凑），失败返回 null；
- * outSize 回填 {width, height}，格式见 ijksdl/android/vulkan/fs_vulkan_renderer.h 的 FSSnapshotType。
+ * outSize 回填 {width, height}，格式见 ijksdl/android/vulkan/fl_vulkan_renderer.h 的 FLSnapshotType。
  */
 static jbyteArray
-FSPlayer_takeSnapshot(JNIEnv *env, jobject thiz, jint type, jintArray out_size)
+FlexPlayer_takeSnapshot(JNIEnv *env, jobject thiz, jint type, jintArray out_size)
 {
     jbyteArray retval = NULL;
     IjkMediaPlayer *mp = jni_get_media_player(env, thiz);
@@ -1381,7 +1381,7 @@ LABEL_RETURN:
  * 渲染器还没建好（还没 setSurface）时会失败，Java 侧会在设置 surface 后重试。
  */
 static void
-FSPlayer_setBackgroundImage(JNIEnv *env, jobject thiz, jbyteArray rgba, jint width, jint height)
+FlexPlayer_setBackgroundImage(JNIEnv *env, jobject thiz, jbyteArray rgba, jint width, jint height)
 {
     IjkMediaPlayer *mp = jni_get_media_player(env, thiz);
     JNI_CHECK_GOTO(mp, env, NULL, "mpjni: setBackgroundImage: null mp", LABEL_RETURN);
@@ -1404,7 +1404,7 @@ LABEL_RETURN:
 }
 
 static void
-FSPlayer_setBackgroundBlur(JNIEnv *env, jobject thiz, jint iterations, jfloat sigma)
+FlexPlayer_setBackgroundBlur(JNIEnv *env, jobject thiz, jint iterations, jfloat sigma)
 {
     IjkMediaPlayer *mp = jni_get_media_player(env, thiz);
     JNI_CHECK_GOTO(mp, env, NULL, "mpjni: setBackgroundBlur: null mp", LABEL_RETURN);
@@ -1420,7 +1420,7 @@ LABEL_RETURN:
  * 渲染器还没建好（还没 setSurface）时会失败，Java 侧会在设置 surface 后重试。
  */
 static void
-FSPlayer_setColorAdjust(JNIEnv *env, jobject thiz, jfloat brightness, jfloat saturation, jfloat contrast)
+FlexPlayer_setColorAdjust(JNIEnv *env, jobject thiz, jfloat brightness, jfloat saturation, jfloat contrast)
 {
     IjkMediaPlayer *mp = jni_get_media_player(env, thiz);
     JNI_CHECK_GOTO(mp, env, NULL, "mpjni: setColorAdjust: null mp", LABEL_RETURN);
@@ -1433,7 +1433,7 @@ LABEL_RETURN:
 
 /* 无视频区域（黑边）的背景色，0~255。对齐 iOS 的 -setBackgroundColor:g:b:。 */
 static void
-FSPlayer_setBackgroundColor(JNIEnv *env, jobject thiz, jint red, jint green, jint blue)
+FlexPlayer_setBackgroundColor(JNIEnv *env, jobject thiz, jint red, jint green, jint blue)
 {
     IjkMediaPlayer *mp = jni_get_media_player(env, thiz);
     JNI_CHECK_GOTO(mp, env, NULL, "mpjni: setBackgroundColor: null mp", LABEL_RETURN);
@@ -1446,7 +1446,7 @@ LABEL_RETURN:
 
 /* HDR 直显开关，对齐 iOS 的 allowHDRDirectDisplay */
 static void
-FSPlayer_native_setAllowHDRDirectDisplay(JNIEnv *env, jobject thiz, jboolean allow)
+FlexPlayer_native_setAllowHDRDirectDisplay(JNIEnv *env, jobject thiz, jboolean allow)
 {
     IjkMediaPlayer *mp = jni_get_media_player(env, thiz);
     JNI_CHECK_GOTO(mp, env, NULL, "mpjni: setAllowHDRDirectDisplay: null mp", LABEL_RETURN);
@@ -1458,7 +1458,7 @@ LABEL_RETURN:
 }
 
 static jboolean
-FSPlayer_native_isDirectDisplayHDRSupported(JNIEnv *env, jobject thiz)
+FlexPlayer_native_isDirectDisplayHDRSupported(JNIEnv *env, jobject thiz)
 {
     jboolean retval = JNI_FALSE;
     IjkMediaPlayer *mp = jni_get_media_player(env, thiz);
@@ -1472,7 +1472,7 @@ LABEL_RETURN:
 }
 
 static jboolean
-FSPlayer_native_isHDRContent(JNIEnv *env, jobject thiz)
+FlexPlayer_native_isHDRContent(JNIEnv *env, jobject thiz)
 {
     jboolean retval = JNI_FALSE;
     IjkMediaPlayer *mp = jni_get_media_player(env, thiz);
@@ -1487,7 +1487,7 @@ LABEL_RETURN:
 
 /* type: 1 audio, 2 video, 3 subtitle */
 static jint
-FSPlayer_getFrameCacheRemaining(JNIEnv *env, jobject thiz, jint type)
+FlexPlayer_getFrameCacheRemaining(JNIEnv *env, jobject thiz, jint type)
 {
     jint retval = 0;
     IjkMediaPlayer *mp = jni_get_media_player(env, thiz);
@@ -1501,7 +1501,7 @@ LABEL_RETURN:
 }
 
 static void
-FSPlayer_setDeinterlace(JNIEnv *env, jobject thiz, jint deinterlace)
+FlexPlayer_setDeinterlace(JNIEnv *env, jobject thiz, jint deinterlace)
 {
     MPTRACE("%s(%d)\n", __func__, (int) deinterlace);
     IjkMediaPlayer *mp = jni_get_media_player(env, thiz);
@@ -1514,7 +1514,7 @@ LABEL_RETURN:
 }
 
 static jint
-FSPlayer_getDeinterlace(JNIEnv *env, jobject thiz)
+FlexPlayer_getDeinterlace(JNIEnv *env, jobject thiz)
 {
     jint retval = 0;
     IjkMediaPlayer *mp = jni_get_media_player(env, thiz);
@@ -1529,7 +1529,7 @@ LABEL_RETURN:
 
 /* ask the vout to redraw the current frame, e.g. after the surface changed */
 static void
-FSPlayer_refreshPicture(JNIEnv *env, jobject thiz)
+FlexPlayer_refreshPicture(JNIEnv *env, jobject thiz)
 {
     MPTRACE("%s\n", __func__);
     IjkMediaPlayer *mp = jni_get_media_player(env, thiz);
@@ -1542,7 +1542,7 @@ LABEL_RETURN:
 }
 
 static jint
-FSPlayer_reloadVideoStream(JNIEnv *env, jobject thiz)
+FlexPlayer_reloadVideoStream(JNIEnv *env, jobject thiz)
 {
     jint retval = 0;
     MPTRACE("%s\n", __func__);
@@ -1557,7 +1557,7 @@ LABEL_RETURN:
 }
 
 static jstring
-FSPlayer_getIFormatExtensions(JNIEnv *env, jobject thiz)
+FlexPlayer_getIFormatExtensions(JNIEnv *env, jobject thiz)
 {
     jstring retval = NULL;
     const char *extensions = NULL;
@@ -1574,19 +1574,19 @@ LABEL_RETURN:
 }
 
 static jstring
-FSPlayer_getPlayerVersion(JNIEnv *env, jclass clazz)
+FlexPlayer_getPlayerVersion(JNIEnv *env, jclass clazz)
 {
     return (*env)->NewStringUTF(env, ijkmp_version());
 }
 
 static jstring
-FSPlayer_getFFmpegVersion(JNIEnv *env, jclass clazz)
+FlexPlayer_getFFmpegVersion(JNIEnv *env, jclass clazz)
 {
     return (*env)->NewStringUTF(env, av_version_info());
 }
 
 static jint
-FSPlayer_startFastRecord(JNIEnv *env, jobject thiz, jstring path)
+FlexPlayer_startFastRecord(JNIEnv *env, jobject thiz, jstring path)
 {
     jint retval = -1;
     const char *c_path = NULL;
@@ -1606,7 +1606,7 @@ LABEL_RETURN:
 }
 
 static jint
-FSPlayer_stopFastRecord(JNIEnv *env, jobject thiz)
+FlexPlayer_stopFastRecord(JNIEnv *env, jobject thiz)
 {
     jint retval = -1;
     MPTRACE("%s\n", __func__);
@@ -1621,7 +1621,7 @@ LABEL_RETURN:
 }
 
 static jint
-FSPlayer_startExactRecord(JNIEnv *env, jobject thiz, jstring path)
+FlexPlayer_startExactRecord(JNIEnv *env, jobject thiz, jstring path)
 {
     jint retval = -1;
     const char *c_path = NULL;
@@ -1641,7 +1641,7 @@ LABEL_RETURN:
 }
 
 static jint
-FSPlayer_stopExactRecord(JNIEnv *env, jobject thiz)
+FlexPlayer_stopExactRecord(JNIEnv *env, jobject thiz)
 {
     jint retval = -1;
     MPTRACE("%s\n", __func__);
@@ -1656,14 +1656,14 @@ LABEL_RETURN:
 }
 
 static jint
-FSPlayer_native_getLogLevel(JNIEnv *env, jclass clazz)
+FlexPlayer_native_getLogLevel(JNIEnv *env, jclass clazz)
 {
     (void) env; (void) clazz;
     return ijkmp_global_get_log_level();
 }
 
 static void
-FSPlayer_native_setLogReport(JNIEnv *env, jclass clazz, jint useReport)
+FlexPlayer_native_setLogReport(JNIEnv *env, jclass clazz, jint useReport)
 {
     (void) env; (void) clazz;
     MPTRACE("%s(%d)\n", __func__, (int) useReport);
@@ -1731,7 +1731,7 @@ audio_samples_callback(void *opaque, int16_t *samples, int sampleSize, int sampl
 }
 
 static void
-FSPlayer_setAudioSamplesObserver(JNIEnv *env, jobject thiz, jboolean enable)
+FlexPlayer_setAudioSamplesObserver(JNIEnv *env, jobject thiz, jboolean enable)
 {
     MPTRACE("%s(%d)\n", __func__, (int) enable);
     IjkMediaPlayer *mp = jni_get_media_player(env, thiz);
@@ -1749,85 +1749,85 @@ static JNINativeMethod g_methods[] = {
     {
         "_setDataSource",
         "(Ljava/lang/String;[Ljava/lang/String;[Ljava/lang/String;)V",
-        (void *) FSPlayer_setDataSourceAndHeaders
+        (void *) FlexPlayer_setDataSourceAndHeaders
     },
-    { "_setDataSourceFd",       "(I)V",     (void *) FSPlayer_setDataSourceFd },
-    { "_setDataSource",         "(Lcom/debugly/fsplayer/player/misc/IMediaDataSource;)V", (void *)FSPlayer_setDataSourceCallback },
-    { "_setAndroidIOCallback",  "(Lcom/debugly/fsplayer/player/misc/IAndroidIO;)V", (void *)FSPlayer_setAndroidIOCallback },
+    { "_setDataSourceFd",       "(I)V",     (void *) FlexPlayer_setDataSourceFd },
+    { "_setDataSource",         "(Lcom/acbot/flexplayer/player/misc/IMediaDataSource;)V", (void *)FlexPlayer_setDataSourceCallback },
+    { "_setAndroidIOCallback",  "(Lcom/acbot/flexplayer/player/misc/IAndroidIO;)V", (void *)FlexPlayer_setAndroidIOCallback },
 
-    { "_setVideoSurface",       "(Landroid/view/Surface;)V", (void *) FSPlayer_setVideoSurface },
-    { "_prepareAsync",          "()V",      (void *) FSPlayer_prepareAsync },
-    { "_start",                 "()V",      (void *) FSPlayer_start },
-    { "_stop",                  "()V",      (void *) FSPlayer_stop },
-    { "seekTo",                 "(J)V",     (void *) FSPlayer_seekTo },
-    { "_pause",                 "()V",      (void *) FSPlayer_pause },
-    { "isPlaying",              "()Z",      (void *) FSPlayer_isPlaying },
-    { "getCurrentPosition",     "()J",      (void *) FSPlayer_getCurrentPosition },
-    { "getDuration",            "()J",      (void *) FSPlayer_getDuration },
-    { "_release",               "()V",      (void *) FSPlayer_release },
-    { "_reset",                 "()V",      (void *) FSPlayer_reset },
-    { "setVolume",              "(FF)V",    (void *) FSPlayer_setVolume },
-    { "getAudioSessionId",      "()I",      (void *) FSPlayer_getAudioSessionId },
-    { "native_init",            "()V",      (void *) FSPlayer_native_init },
-    { "native_setup",           "(Ljava/lang/Object;)V", (void *) FSPlayer_native_setup },
-    { "native_finalize",        "()V",      (void *) FSPlayer_native_finalize },
+    { "_setVideoSurface",       "(Landroid/view/Surface;)V", (void *) FlexPlayer_setVideoSurface },
+    { "_prepareAsync",          "()V",      (void *) FlexPlayer_prepareAsync },
+    { "_start",                 "()V",      (void *) FlexPlayer_start },
+    { "_stop",                  "()V",      (void *) FlexPlayer_stop },
+    { "seekTo",                 "(J)V",     (void *) FlexPlayer_seekTo },
+    { "_pause",                 "()V",      (void *) FlexPlayer_pause },
+    { "isPlaying",              "()Z",      (void *) FlexPlayer_isPlaying },
+    { "getCurrentPosition",     "()J",      (void *) FlexPlayer_getCurrentPosition },
+    { "getDuration",            "()J",      (void *) FlexPlayer_getDuration },
+    { "_release",               "()V",      (void *) FlexPlayer_release },
+    { "_reset",                 "()V",      (void *) FlexPlayer_reset },
+    { "setVolume",              "(FF)V",    (void *) FlexPlayer_setVolume },
+    { "getAudioSessionId",      "()I",      (void *) FlexPlayer_getAudioSessionId },
+    { "native_init",            "()V",      (void *) FlexPlayer_native_init },
+    { "native_setup",           "(Ljava/lang/Object;)V", (void *) FlexPlayer_native_setup },
+    { "native_finalize",        "()V",      (void *) FlexPlayer_native_finalize },
 
-    { "_setOption",             "(ILjava/lang/String;Ljava/lang/String;)V", (void *) FSPlayer_setOption },
-    { "_setOption",             "(ILjava/lang/String;J)V",                  (void *) FSPlayer_setOptionLong },
+    { "_setOption",             "(ILjava/lang/String;Ljava/lang/String;)V", (void *) FlexPlayer_setOption },
+    { "_setOption",             "(ILjava/lang/String;J)V",                  (void *) FlexPlayer_setOptionLong },
 
-    { "_getColorFormatName",    "(I)Ljava/lang/String;",    (void *) FSPlayer_getColorFormatName },
-    { "_getVideoCodecInfo",     "()Ljava/lang/String;",     (void *) FSPlayer_getVideoCodecInfo },
-    { "_getAudioCodecInfo",     "()Ljava/lang/String;",     (void *) FSPlayer_getAudioCodecInfo },
-    { "_getMediaMeta",          "()Landroid/os/Bundle;",    (void *) FSPlayer_getMediaMeta },
-    { "_setLoopCount",          "(I)V",                     (void *) FSPlayer_setLoopCount },
-    { "_getLoopCount",          "()I",                      (void *) FSPlayer_getLoopCount },
+    { "_getColorFormatName",    "(I)Ljava/lang/String;",    (void *) FlexPlayer_getColorFormatName },
+    { "_getVideoCodecInfo",     "()Ljava/lang/String;",     (void *) FlexPlayer_getVideoCodecInfo },
+    { "_getAudioCodecInfo",     "()Ljava/lang/String;",     (void *) FlexPlayer_getAudioCodecInfo },
+    { "_getMediaMeta",          "()Landroid/os/Bundle;",    (void *) FlexPlayer_getMediaMeta },
+    { "_setLoopCount",          "(I)V",                     (void *) FlexPlayer_setLoopCount },
+    { "_getLoopCount",          "()I",                      (void *) FlexPlayer_getLoopCount },
     { "_getPropertyFloat",      "(IF)F",                    (void *) ijkMediaPlayer_getPropertyFloat },
     { "_setPropertyFloat",      "(IF)V",                    (void *) ijkMediaPlayer_setPropertyFloat },
     { "_getPropertyLong",       "(IJ)J",                    (void *) ijkMediaPlayer_getPropertyLong },
     { "_setPropertyLong",       "(IJ)V",                    (void *) ijkMediaPlayer_setPropertyLong },
     { "_setStreamSelected",     "(IZ)V",                    (void *) ijkMediaPlayer_setStreamSelected },
 
-    { "native_profileBegin",    "(Ljava/lang/String;)V",    (void *) FSPlayer_native_profileBegin },
-    { "native_profileEnd",      "()V",                      (void *) FSPlayer_native_profileEnd },
+    { "native_profileBegin",    "(Ljava/lang/String;)V",    (void *) FlexPlayer_native_profileBegin },
+    { "native_profileEnd",      "()V",                      (void *) FlexPlayer_native_profileEnd },
 
-    { "native_setLogLevel",     "(I)V",                     (void *) FSPlayer_native_setLogLevel },
-    { "_setFrameAtTime",        "(Ljava/lang/String;JJII)V", (void *) FSPlayer_setFrameAtTime },
+    { "native_setLogLevel",     "(I)V",                     (void *) FlexPlayer_native_setLogLevel },
+    { "_setFrameAtTime",        "(Ljava/lang/String;JJII)V", (void *) FlexPlayer_setFrameAtTime },
 
     /* ported from the iOS wrapper */
-    { "setAudioExtraDelay",       "(F)V",                     (void *) FSPlayer_setAudioExtraDelay },
-    { "getAudioExtraDelay",       "()F",                      (void *) FSPlayer_getAudioExtraDelay },
-    { "setSubtitleExtraDelay",    "(F)V",                     (void *) FSPlayer_setSubtitleExtraDelay },
-    { "getSubtitleExtraDelay",    "()F",                      (void *) FSPlayer_getSubtitleExtraDelay },
-    { "loadThenActiveSubtitle",   "(Ljava/lang/String;)Z",    (void *) FSPlayer_loadThenActiveSubtitle },
-    { "addOnlyExternalSubtitle",  "(Ljava/lang/String;)I",    (void *) FSPlayer_addOnlyExternalSubtitle },
-    { "addOnlyExternalSubtitles", "([Ljava/lang/String;)I",   (void *) FSPlayer_addOnlyExternalSubtitles },
-    { "setSubtitlePreference",    "(Lcom/debugly/fsplayer/player/FSSubtitlePreference;)V", (void *) FSPlayer_setSubtitlePreference },
-    { "stepToNextFrame",          "()V",                      (void *) FSPlayer_stepToNextFrame },
-    { "enableAccurateSeek",       "(Z)V",                     (void *) FSPlayer_enableAccurateSeek },
-    { "getPlayableDuration",      "()J",                      (void *) FSPlayer_getPlayableDuration },
-    { "getFrameCacheRemaining",   "(I)I",                     (void *) FSPlayer_getFrameCacheRemaining },
-    { "takeSnapshot",             "(I[I)[B",                  (void *) FSPlayer_takeSnapshot },
-    { "setBackgroundImage",       "([BII)V",                   (void *) FSPlayer_setBackgroundImage },
-    { "setBackgroundBlur",         "(IF)V",                    (void *) FSPlayer_setBackgroundBlur },
-    { "setColorAdjust",            "(FFF)V",                   (void *) FSPlayer_setColorAdjust },
-    { "native_setBackgroundColor", "(III)V",                   (void *) FSPlayer_setBackgroundColor },
-    { "native_setAllowHDRDirectDisplay", "(Z)V",               (void *) FSPlayer_native_setAllowHDRDirectDisplay },
-    { "native_isDirectDisplayHDRSupported", "()Z",             (void *) FSPlayer_native_isDirectDisplayHDRSupported },
-    { "native_isHDRContent",       "()Z",                      (void *) FSPlayer_native_isHDRContent },
-    { "setDeinterlace",           "(I)V",                     (void *) FSPlayer_setDeinterlace },
-    { "getDeinterlace",           "()I",                      (void *) FSPlayer_getDeinterlace },
-    { "refreshPicture",           "()V",                      (void *) FSPlayer_refreshPicture },
-    { "reloadVideoStream",        "()I",                      (void *) FSPlayer_reloadVideoStream },
-    { "getIFormatExtensions",     "()Ljava/lang/String;",     (void *) FSPlayer_getIFormatExtensions },
-    { "getPlayerVersion",         "()Ljava/lang/String;",     (void *) FSPlayer_getPlayerVersion },
-    { "getFFmpegVersion",         "()Ljava/lang/String;",     (void *) FSPlayer_getFFmpegVersion },
-    { "startFastRecord",          "(Ljava/lang/String;)I",    (void *) FSPlayer_startFastRecord },
-    { "stopFastRecord",           "()I",                      (void *) FSPlayer_stopFastRecord },
-    { "startExactRecord",         "(Ljava/lang/String;)I",    (void *) FSPlayer_startExactRecord },
-    { "stopExactRecord",          "()I",                      (void *) FSPlayer_stopExactRecord },
-    { "_setAudioSamplesObserver", "(Z)V",                     (void *) FSPlayer_setAudioSamplesObserver },
-    { "native_getLogLevel",       "()I",                      (void *) FSPlayer_native_getLogLevel },
-    { "native_setLogReport",      "(I)V",                     (void *) FSPlayer_native_setLogReport },
+    { "setAudioExtraDelay",       "(F)V",                     (void *) FlexPlayer_setAudioExtraDelay },
+    { "getAudioExtraDelay",       "()F",                      (void *) FlexPlayer_getAudioExtraDelay },
+    { "setSubtitleExtraDelay",    "(F)V",                     (void *) FlexPlayer_setSubtitleExtraDelay },
+    { "getSubtitleExtraDelay",    "()F",                      (void *) FlexPlayer_getSubtitleExtraDelay },
+    { "loadThenActiveSubtitle",   "(Ljava/lang/String;)Z",    (void *) FlexPlayer_loadThenActiveSubtitle },
+    { "addOnlyExternalSubtitle",  "(Ljava/lang/String;)I",    (void *) FlexPlayer_addOnlyExternalSubtitle },
+    { "addOnlyExternalSubtitles", "([Ljava/lang/String;)I",   (void *) FlexPlayer_addOnlyExternalSubtitles },
+    { "setSubtitlePreference",    "(Lcom/acbot/flexplayer/player/FLSubtitlePreference;)V", (void *) FlexPlayer_setSubtitlePreference },
+    { "stepToNextFrame",          "()V",                      (void *) FlexPlayer_stepToNextFrame },
+    { "enableAccurateSeek",       "(Z)V",                     (void *) FlexPlayer_enableAccurateSeek },
+    { "getPlayableDuration",      "()J",                      (void *) FlexPlayer_getPlayableDuration },
+    { "getFrameCacheRemaining",   "(I)I",                     (void *) FlexPlayer_getFrameCacheRemaining },
+    { "takeSnapshot",             "(I[I)[B",                  (void *) FlexPlayer_takeSnapshot },
+    { "setBackgroundImage",       "([BII)V",                   (void *) FlexPlayer_setBackgroundImage },
+    { "setBackgroundBlur",         "(IF)V",                    (void *) FlexPlayer_setBackgroundBlur },
+    { "setColorAdjust",            "(FFF)V",                   (void *) FlexPlayer_setColorAdjust },
+    { "native_setBackgroundColor", "(III)V",                   (void *) FlexPlayer_setBackgroundColor },
+    { "native_setAllowHDRDirectDisplay", "(Z)V",               (void *) FlexPlayer_native_setAllowHDRDirectDisplay },
+    { "native_isDirectDisplayHDRSupported", "()Z",             (void *) FlexPlayer_native_isDirectDisplayHDRSupported },
+    { "native_isHDRContent",       "()Z",                      (void *) FlexPlayer_native_isHDRContent },
+    { "setDeinterlace",           "(I)V",                     (void *) FlexPlayer_setDeinterlace },
+    { "getDeinterlace",           "()I",                      (void *) FlexPlayer_getDeinterlace },
+    { "refreshPicture",           "()V",                      (void *) FlexPlayer_refreshPicture },
+    { "reloadVideoStream",        "()I",                      (void *) FlexPlayer_reloadVideoStream },
+    { "getIFormatExtensions",     "()Ljava/lang/String;",     (void *) FlexPlayer_getIFormatExtensions },
+    { "getPlayerVersion",         "()Ljava/lang/String;",     (void *) FlexPlayer_getPlayerVersion },
+    { "getFFmpegVersion",         "()Ljava/lang/String;",     (void *) FlexPlayer_getFFmpegVersion },
+    { "startFastRecord",          "(Ljava/lang/String;)I",    (void *) FlexPlayer_startFastRecord },
+    { "stopFastRecord",           "()I",                      (void *) FlexPlayer_stopFastRecord },
+    { "startExactRecord",         "(Ljava/lang/String;)I",    (void *) FlexPlayer_startExactRecord },
+    { "stopExactRecord",          "()I",                      (void *) FlexPlayer_stopExactRecord },
+    { "_setAudioSamplesObserver", "(Z)V",                     (void *) FlexPlayer_setAudioSamplesObserver },
+    { "native_getLogLevel",       "()I",                      (void *) FlexPlayer_native_getLogLevel },
+    { "native_setLogReport",      "(I)V",                     (void *) FlexPlayer_native_setLogReport },
 };
 
 JNIEXPORT jint JNI_OnLoad(JavaVM *vm, void *reserved)

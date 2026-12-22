@@ -1,6 +1,6 @@
 //
-//  FSMetalFBO.h
-//  FSPlayer
+//  FLMetalFBO.h
+//  FlexPlayer
 //
 //  Created by debugly on 2024/4/10.
 //
@@ -14,7 +14,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 @protocol MTLRenderCommandEncoder,MTLParallelRenderCommandEncoder,MTLCommandBuffer,MTLDevice;
 
-@interface FSMetalFBO : NSObject
+@interface FLMetalFBO : NSObject
 
 - (instancetype)init:(id<MTLDevice>)device
                 size:(CGSize)targetSize;

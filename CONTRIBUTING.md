@@ -36,7 +36,7 @@ open ./examples/tvos/FSPlayerTVDemo.xcworkspace
 
 ### Android AAR 与 Aura APK
 
-安装好 JDK 17、Android NDK `27.3.13750724`、CMake `3.22.1` 和 Android SDK Platform 35。
+安装好 JDK 17、Android NDK `25.2.9519653`、CMake `3.22.1` 和 Android SDK Platform 35。
 
 ```bash
 # 安装依赖库

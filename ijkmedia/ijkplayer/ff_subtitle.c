@@ -3,20 +3,20 @@
  *
  * Copyright (c) 2022 debugly <qianlongxu@gmail.com>
  *
- * This file is part of FSPlayer.
+ * This file is part of FlexPlayer.
  *
- * FSPlayer is free software; you can redistribute it and/or
+ * FlexPlayer is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
  *
- * FSPlayer is distributed in the hope that it will be useful,
+ * FlexPlayer is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public
- * License along with FSPlayer; if not, write to the Free Software
+ * License along with FlexPlayer; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
@@ -30,12 +30,12 @@
 #include "ijksdl/ijksdl_gpu.h"
 #include "ff_subtitle_preference.h"
 
-#define FS_SUBTITLE_STREAM_UNDEF -2
-#define FS_SUBTITLE_STREAM_NONE -1
+#define FL_SUBTITLE_STREAM_UNDEF -2
+#define FL_SUBTITLE_STREAM_NONE -1
 
-#define FS_EX_SUBTITLE_STREAM_MAX_COUNT    512
-#define FS_EX_SUBTITLE_STREAM_MIN_OFFSET   1000
-#define FS_EX_SUBTITLE_STREAM_MAX_OFFSET   (FS_EX_SUBTITLE_STREAM_MIN_OFFSET + FS_EX_SUBTITLE_STREAM_MAX_COUNT)
+#define FL_EX_SUBTITLE_STREAM_MAX_COUNT    512
+#define FL_EX_SUBTITLE_STREAM_MIN_OFFSET   1000
+#define FL_EX_SUBTITLE_STREAM_MAX_OFFSET   (FL_EX_SUBTITLE_STREAM_MIN_OFFSET + FL_EX_SUBTITLE_STREAM_MAX_COUNT)
 
 static const char * ff_sub_backup_charenc[] = {"GBK","BIG5-2003"};//没有使用GB18030，否则会把BIG5编码显示成乱码
 static const int ff_sub_backup_charenc_len = 2;
@@ -58,11 +58,11 @@ typedef struct FFSubtitle {
     double streamStartTime;//ic start_time (s)
     
     FFExSubtitle* exSub;
-    char* pathArr[FS_EX_SUBTITLE_STREAM_MAX_COUNT];
+    char* pathArr[FL_EX_SUBTITLE_STREAM_MAX_COUNT];
     int next_idx;
     
     int video_w, video_h;
-    FSSubtitlePreference sp;
+    FLSubtitlePreference sp;
     SDL_TextureOverlay *assTexture;
     SDL_FBOOverlay *fbo;
     SDL_TextureOverlay *preTexture;
@@ -116,10 +116,10 @@ int ff_sub_init(FFSubtitle **subp, AVDictionary *opts)
     sub->delay = 0.0f;
     sub->current_pts = 0.0f;
     sub->maxStream_internal = -1;
-    sub->need_update_stream = FS_SUBTITLE_STREAM_UNDEF;
-    sub->last_stream = FS_SUBTITLE_STREAM_UNDEF;
+    sub->need_update_stream = FL_SUBTITLE_STREAM_UNDEF;
+    sub->last_stream = FL_SUBTITLE_STREAM_UNDEF;
     sub->need_update_preference = 0;
-    sub->sp = fs_subtitle_default_preference();
+    sub->sp = fl_subtitle_default_preference();
     av_dict_copy(&sub->opts, opts, 0);
     
     *subp = sub;
@@ -364,7 +364,7 @@ int ff_sub_is_need_update_stream(FFSubtitle *sub)
 {
     int r;
     SDL_LockMutex(sub->mutex);
-    r = sub->need_update_stream != FS_SUBTITLE_STREAM_UNDEF;
+    r = sub->need_update_stream != FL_SUBTITLE_STREAM_UNDEF;
     SDL_UnlockMutex(sub->mutex);
     return r;
 }
@@ -399,8 +399,8 @@ int ff_sub_is_need_update_preference(FFSubtitle *sub)
 static int convert_ext_idx_to_fileIdx(int idx)
 {
     int arr_idx = -1;
-    if (idx >= FS_EX_SUBTITLE_STREAM_MIN_OFFSET && idx < FS_EX_SUBTITLE_STREAM_MAX_OFFSET) {
-        arr_idx = (idx - FS_EX_SUBTITLE_STREAM_MIN_OFFSET) % FS_EX_SUBTITLE_STREAM_MAX_COUNT;
+    if (idx >= FL_EX_SUBTITLE_STREAM_MIN_OFFSET && idx < FL_EX_SUBTITLE_STREAM_MAX_OFFSET) {
+        arr_idx = (idx - FL_EX_SUBTITLE_STREAM_MIN_OFFSET) % FL_EX_SUBTITLE_STREAM_MAX_COUNT;
     }
     return arr_idx;
 }
@@ -523,7 +523,7 @@ static int ff_sub_close_current(FFSubtitle *sub)
     if (!sub) {
         return -1;
     }
-    sub->last_stream = FS_SUBTITLE_STREAM_UNDEF;
+    sub->last_stream = FL_SUBTITLE_STREAM_UNDEF;
     
     int r = 0;
     
@@ -547,14 +547,14 @@ int ff_sub_update_stream_if_need(FFSubtitle *sub, int *update_stream, int *pre_s
     int r = -1;
     SDL_LockMutex(sub->mutex);
     if (update_stream) {
-        *update_stream = FS_SUBTITLE_STREAM_NONE;
+        *update_stream = FL_SUBTITLE_STREAM_NONE;
     }
     if (pre_stream) {
-        *pre_stream = FS_SUBTITLE_STREAM_NONE;
+        *pre_stream = FL_SUBTITLE_STREAM_NONE;
     }
-    if (sub->need_update_stream != FS_SUBTITLE_STREAM_UNDEF) {
+    if (sub->need_update_stream != FL_SUBTITLE_STREAM_UNDEF) {
         //close current
-        if (sub->last_stream != FS_SUBTITLE_STREAM_UNDEF) {
+        if (sub->last_stream != FL_SUBTITLE_STREAM_UNDEF) {
             if (pre_stream) {
                 *pre_stream = sub->last_stream;
             }
@@ -564,7 +564,7 @@ int ff_sub_update_stream_if_need(FFSubtitle *sub, int *update_stream, int *pre_s
         }
         
         //open new
-        if (sub->need_update_stream != FS_SUBTITLE_STREAM_NONE) {
+        if (sub->need_update_stream != FL_SUBTITLE_STREAM_NONE) {
             if (update_stream) {
                 *update_stream = sub->need_update_stream;
             }
@@ -574,13 +574,13 @@ int ff_sub_update_stream_if_need(FFSubtitle *sub, int *update_stream, int *pre_s
             int err = open_any_stream(sub, sub->need_update_stream, NULL);
             if (err) {
                 r = err;
-                sub->last_stream = FS_SUBTITLE_STREAM_UNDEF;
+                sub->last_stream = FL_SUBTITLE_STREAM_UNDEF;
             } else {
                 sub->last_stream = sub->need_update_stream;
                 r = 1;
             }
         }
-        sub->need_update_stream = FS_SUBTITLE_STREAM_UNDEF;
+        sub->need_update_stream = FL_SUBTITLE_STREAM_UNDEF;
     }
     SDL_UnlockMutex(sub->mutex);
     return r;
@@ -729,7 +729,7 @@ int ff_sub_packet_queue_flush(FFSubtitle *sub)
     return -1;
 }
 
-int ff_update_sub_preference(FFSubtitle *sub, FSSubtitlePreference* sp)
+int ff_update_sub_preference(FFSubtitle *sub, FLSubtitlePreference* sp)
 {
     int r = 0;
     if (sub) {
@@ -754,13 +754,13 @@ static void create_meta(IjkMediaMeta **out_meta, int idx, const char *url)
     if (!stream_meta)
         return;
     
-    int stream_idx = idx + FS_EX_SUBTITLE_STREAM_MIN_OFFSET;
-    ijkmeta_set_int64_l(stream_meta, FSM_KEY_STREAM_IDX, stream_idx);
-    ijkmeta_set_string_l(stream_meta, FSM_KEY_TYPE, FSM_VAL_TYPE__TIMEDTEXT);
-    ijkmeta_set_string_l(stream_meta, FSM_KEY_EX_SUBTITLE_URL, url);
+    int stream_idx = idx + FL_EX_SUBTITLE_STREAM_MIN_OFFSET;
+    ijkmeta_set_int64_l(stream_meta, FLM_KEY_STREAM_IDX, stream_idx);
+    ijkmeta_set_string_l(stream_meta, FLM_KEY_TYPE, FLM_VAL_TYPE__TIMEDTEXT);
+    ijkmeta_set_string_l(stream_meta, FLM_KEY_EX_SUBTITLE_URL, url);
     char title[16] = {0};
     snprintf(title, 16, "Track%d", idx + 1);
-    ijkmeta_set_string_l(stream_meta, FSM_KEY_TITLE, title);
+    ijkmeta_set_string_l(stream_meta, FLM_KEY_TITLE, title);
     
     *out_meta = stream_meta;
 }
@@ -786,20 +786,20 @@ int ff_sub_add_ex_subtitle(FFSubtitle *sub, const char *file_name, IjkMediaMeta 
     
     if (already_added) {
         if (out_idx) {
-            *out_idx = i + FS_EX_SUBTITLE_STREAM_MIN_OFFSET;
+            *out_idx = i + FL_EX_SUBTITLE_STREAM_MIN_OFFSET;
         }
         return 1;
     }
     
     int r;
     SDL_LockMutex(sub->mutex);
-    if (sub->next_idx < FS_EX_SUBTITLE_STREAM_MAX_COUNT) {
+    if (sub->next_idx < FL_EX_SUBTITLE_STREAM_MAX_COUNT) {
         int idx = sub->next_idx;
         sub->pathArr[idx] = av_strdup(file_name);
         sub->next_idx++;
         create_meta(out_meta, idx, sub->pathArr[idx]);
         if (out_idx) {
-            *out_idx = idx + FS_EX_SUBTITLE_STREAM_MIN_OFFSET;
+            *out_idx = idx + FL_EX_SUBTITLE_STREAM_MIN_OFFSET;
         }
         r = 0;
     } else {

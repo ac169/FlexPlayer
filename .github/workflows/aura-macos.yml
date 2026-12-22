@@ -98,7 +98,7 @@ jobs:
     - name: Download Pre Compiled Dependencies
       if: ${{ env.HAS_MACOS == '1' }}
       run: |
-        ./FFToolChain/main.sh install -p macos -l 'ass ffmpeg8'
+        ./FFToolChain/main.sh install -p macos -l 'ass ffmpeg6'
 
     - name: Determine next version from GitHub tags
       if: ${{ env.HAS_MACOS == '1' }}

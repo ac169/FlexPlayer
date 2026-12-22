@@ -1,12 +1,12 @@
 /*
- * This file is part of FSPlayer.
+ * This file is part of FlexPlayer.
  *
- * FSPlayer is free software; you can redistribute it and/or
+ * FlexPlayer is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
  *
- * FSPlayer is distributed in the hope that it will be useful,
+ * FlexPlayer is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
@@ -27,22 +27,22 @@
  *  where applicable, which uses AVL trees to achieve O(log n) performance.
  */
 
-#ifndef FSAVUTIL_IJKDICT_H
-#define FSAVUTIL_IJKDICT_H
+#ifndef FLAVUTIL_IJKDICT_H
+#define FLAVUTIL_IJKDICT_H
 
 #include <stdint.h>
 
-#define FS_AV_DICT_MATCH_CASE      1   /**< Only get an entry with exact-case key match. Only relevant in av_dict_get(). */
-#define FS_AV_DICT_IGNORE_SUFFIX   2   /**< Return first entry in a dictionary whose first part corresponds to the search key,
+#define FL_AV_DICT_MATCH_CASE      1   /**< Only get an entry with exact-case key match. Only relevant in av_dict_get(). */
+#define FL_AV_DICT_IGNORE_SUFFIX   2   /**< Return first entry in a dictionary whose first part corresponds to the search key,
                                          ignoring the suffix of the found key string. Only relevant in av_dict_get(). */
-#define FS_AV_DICT_DONT_STRDUP_KEY 4   /**< Take ownership of a key that's been
+#define FL_AV_DICT_DONT_STRDUP_KEY 4   /**< Take ownership of a key that's been
                                          allocated with av_malloc() or another memory allocation function. */
-#define FS_AV_DICT_DONT_STRDUP_VAL 8   /**< Take ownership of a value that's been
+#define FL_AV_DICT_DONT_STRDUP_VAL 8   /**< Take ownership of a value that's been
                                          allocated with av_malloc() or another memory allocation function. */
-#define FS_AV_DICT_DONT_OVERWRITE 16   ///< Don't overwrite existing entries.
-#define FS_AV_DICT_APPEND         32   /**< If the entry already exists, append to it.  Note that no
+#define FL_AV_DICT_DONT_OVERWRITE 16   ///< Don't overwrite existing entries.
+#define FL_AV_DICT_APPEND         32   /**< If the entry already exists, append to it.  Note that no
                                       delimiter is added, the strings are simply concatenated. */
-#define FS_AV_DICT_MULTIKEY       64   /**< Allow to store several equal keys in the dictionary */
+#define FL_AV_DICT_MULTIKEY       64   /**< Allow to store several equal keys in the dictionary */
 
 typedef struct IjkAVDictionaryEntry {
     char *key;
@@ -126,4 +126,4 @@ void ijk_av_dict_free(IjkAVDictionary **m);
  * @}
  */
 
-#endif /* FSAVUTIL_IJKDICT_H */
+#endif /* FLAVUTIL_IJKDICT_H */

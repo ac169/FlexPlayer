@@ -34,15 +34,15 @@ typedef void *jobject;
 typedef struct ANativeWindow { int refs; } ANativeWindow;
 typedef struct SDL_GPU { int detached; } SDL_GPU;
 typedef struct SDL_TextureOverlay { int unused; } SDL_TextureOverlay;
-typedef struct FSVulkanContext { int unused; } FSVulkanContext;
+typedef struct FLVulkanContext { int unused; } FLVulkanContext;
 typedef struct Backend {
     int scale, bg[3], hdr, iterations, image_byte, image_w, image_h;
     float x,y,z,brightness,saturation,contrast,sigma;
     ANativeWindow *window;
 } Backend;
-typedef Backend FSGLES3Renderer;
-typedef Backend FSGLES2Renderer;
-typedef Backend FSVulkanRenderer;
+typedef Backend FLGLES3Renderer;
+typedef Backend FLGLES2Renderer;
+typedef Backend FLVulkanRenderer;
 typedef struct AVFrame { int width,height; } AVFrame;
 typedef struct SDL_VoutOverlay { int unused; } SDL_VoutOverlay;
 typedef struct Frame { AVFrame *frame; int disp_w,disp_h,auto_z_rotate_degrees;
@@ -77,7 +77,7 @@ static ANativeWindow *ANativeWindow_fromSurface(JNIEnv *e,jobject s) {
 static SDL_VoutOverlay *SDL_VoutFFmpeg_CreateOverlay(int a,int b,int c,SDL_Vout *v) {
     (void)a;(void)b;(void)c;(void)v;return NULL;
 }
-static SDL_GPU *SDL_VulkanGPU_Create(const FSVulkanContext *c) {
+static SDL_GPU *SDL_VulkanGPU_Create(const FLVulkanContext *c) {
     (void)c; return &gpu_pool[gpu_shells++];
 }
 static void SDL_VulkanGPU_DetachDevice(SDL_GPU *g) {g->detached++;gpu_detaches++;}
@@ -87,10 +87,10 @@ static void SDL_GPUFreeP(SDL_GPU **g) { *g = NULL; }
 
 def backend_stubs():
     result = []
-    for header, backend in [(SDL / "gles3/fs_gles_renderer.h", "gles"),
-                            (SDL / "vulkan/fs_vulkan_renderer.h", "vulkan")]:
+    for header, backend in [(SDL / "gles3/fl_gles_renderer.h", "gles"),
+                            (SDL / "vulkan/fl_vulkan_renderer.h", "vulkan")]:
         text = re.sub(r"/\*.*?\*/", "", header.read_text(), flags=re.S)
-        for m in re.finditer(r"([\w\s*]+\b(fs_(?:gles|vulkan)_renderer_\w+)\s*\([^;{}]*\));", text):
+        for m in re.finditer(r"([\w\s*]+\b(fl_(?:gles|vulkan)_renderer_\w+)\s*\([^;{}]*\));", text):
             proto, name = m.group(1).strip(), m.group(2)
             proto = proto[proto.rfind("\n#endif") + len("\n#endif"):] if "\n#endif" in proto else proto
             suffix = name.split("_renderer_")[1]
@@ -266,7 +266,7 @@ def main():
         c = Path(tmp) / "test.c"
         c.write_text(PRELUDE + backend_stubs() + header + source + TESTS)
         exe = Path(tmp) / "test"
-        subprocess.run(["cc", "-std=c11", "-g", "-fsanitize=address,undefined", str(c), "-o", str(exe)], check=True)
+        subprocess.run(["cc", "-std=c11", "-g", "-flanitize=address,undefined", str(c), "-o", str(exe)], check=True)
         subprocess.run([str(exe)], check=True)
 
 

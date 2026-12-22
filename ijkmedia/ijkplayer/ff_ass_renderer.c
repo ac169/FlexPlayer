@@ -3,20 +3,20 @@
  *
  * Copyright (c) 2024 debugly <qianlongxu@gmail.com>
  *
- * This file is part of FSPlayer.
+ * This file is part of FlexPlayer.
  *
- * FSPlayer is free software; you can redistribute it and/or
+ * FlexPlayer is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
  *
- * FSPlayer is distributed in the hope that it will be useful,
+ * FlexPlayer is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public
- * License along with FSPlayer; if not, write to the Free Software
+ * License along with FlexPlayer; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
@@ -385,56 +385,56 @@ static void parse_style(ASS_Style *style, char *overrides)
     char *temp = NULL;
     char *ptr = av_strtok(overrides, ",", &temp);
     while (ptr) {
-        char *fs=ptr,*token;
-        char *eq = strrchr(fs, '=');
+        char *fl=ptr,*token;
+        char *eq = strrchr(fl, '=');
         if (!eq)
             break;
         *eq = '\0';
         token = eq + 1;
-        if (!av_strcasecmp(fs, "FontName")) {
+        if (!av_strcasecmp(fl, "FontName")) {
             style->FontName = strdup(token);
-        } else if (!av_strcasecmp(fs, "PrimaryColour")) {
-            style->PrimaryColour = fs_str_to_uint32_color(token);
-        } else if (!av_strcasecmp(fs, "SecondaryColour")) {
-            style->SecondaryColour = fs_str_to_uint32_color(token);
-        } else if (!av_strcasecmp(fs, "OutlineColour")) {
-            style->OutlineColour = fs_str_to_uint32_color(token);
-        } else if (!av_strcasecmp(fs, "BackColour")) {
-            style->BackColour = fs_str_to_uint32_color(token);
-        } else if (!av_strcasecmp(fs, "Bold")) {
+        } else if (!av_strcasecmp(fl, "PrimaryColour")) {
+            style->PrimaryColour = fl_str_to_uint32_color(token);
+        } else if (!av_strcasecmp(fl, "SecondaryColour")) {
+            style->SecondaryColour = fl_str_to_uint32_color(token);
+        } else if (!av_strcasecmp(fl, "OutlineColour")) {
+            style->OutlineColour = fl_str_to_uint32_color(token);
+        } else if (!av_strcasecmp(fl, "BackColour")) {
+            style->BackColour = fl_str_to_uint32_color(token);
+        } else if (!av_strcasecmp(fl, "Bold")) {
             style->Bold = atoi(token);
-        } else if (!av_strcasecmp(fs, "Italic")) {
+        } else if (!av_strcasecmp(fl, "Italic")) {
             style->Italic = atoi(token);
-        } else if (!av_strcasecmp(fs, "Underline")) {
+        } else if (!av_strcasecmp(fl, "Underline")) {
             style->Underline = atoi(token);
-        } else if (!av_strcasecmp(fs, "StrikeOut")) {
+        } else if (!av_strcasecmp(fl, "StrikeOut")) {
             style->StrikeOut = atoi(token);
-        } else if (!av_strcasecmp(fs, "ScaleX")) {
+        } else if (!av_strcasecmp(fl, "ScaleX")) {
             style->ScaleX = strtod(token, NULL);
-        } else if (!av_strcasecmp(fs, "ScaleY")) {
+        } else if (!av_strcasecmp(fl, "ScaleY")) {
             style->ScaleY = strtod(token, NULL);
-        } else if (!av_strcasecmp(fs, "Spacing")) {
+        } else if (!av_strcasecmp(fl, "Spacing")) {
             style->Spacing = strtod(token, NULL);
-        } else if (!av_strcasecmp(fs, "Angle")) {
+        } else if (!av_strcasecmp(fl, "Angle")) {
             style->Angle = strtod(token, NULL);
-        } else if (!av_strcasecmp(fs, "BorderStyle")) {
+        } else if (!av_strcasecmp(fl, "BorderStyle")) {
             style->BorderStyle = atoi(token);
-        } else if (!av_strcasecmp(fs, "Outline")) {
+        } else if (!av_strcasecmp(fl, "Outline")) {
             style->Outline = strtod(token, NULL);
-        } else if (!av_strcasecmp(fs, "Shadow")) {
+        } else if (!av_strcasecmp(fl, "Shadow")) {
             style->Shadow = strtod(token, NULL);
-        } else if (!av_strcasecmp(fs, "Alignment")) {
+        } else if (!av_strcasecmp(fl, "Alignment")) {
             style->Alignment = atoi(token);
-        } else if (!av_strcasecmp(fs, "MarginL")) {
+        } else if (!av_strcasecmp(fl, "MarginL")) {
             style->MarginL = atoi(token);
-        } else if (!av_strcasecmp(fs, "MarginR")) {
+        } else if (!av_strcasecmp(fl, "MarginR")) {
             style->MarginR = atoi(token);
-        } else if (!av_strcasecmp(fs, "MarginV")) {
+        } else if (!av_strcasecmp(fl, "MarginV")) {
             style->MarginV = atoi(token);
-        } else if (!av_strcasecmp(fs, "Encoding")) {
+        } else if (!av_strcasecmp(fl, "Encoding")) {
             style->Encoding = atoi(token);
         } else {
-            av_log(NULL, AV_LOG_ERROR, "todo force style:%s=%s\n",fs,token);
+            av_log(NULL, AV_LOG_ERROR, "todo force style:%s=%s\n",fl,token);
         }
         ptr = av_strtok(NULL, ",", &temp);
     }
@@ -448,7 +448,7 @@ static void set_force_style(FF_ASS_Renderer *s, char * overrides, int bits)
     }
     
     ASS_Style style = { 0 };
-    style.Name = "FSPlayer";
+    style.Name = "FlexPlayer";
     style.FontSize = ASS_DEFAULT_FONST_SIZE;
     style.ScaleX = 1.;
     style.ScaleY = 1.;

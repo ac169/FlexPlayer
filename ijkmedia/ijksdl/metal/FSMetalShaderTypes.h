@@ -1,5 +1,5 @@
 //
-//  FSMetalShaderTypes.h
+//  FLMetalShaderTypes.h
 //  FFmpegTutorial-macOS
 //
 //  Created by debugly on 2022/11/23.
@@ -17,27 +17,27 @@
   #endif
 #endif
 
-typedef enum FSYUV2RGBColorMatrixType
+typedef enum FLYUV2RGBColorMatrixType
 {
-    FSYUV2RGBColorMatrixNone,
-    FSYUV2RGBColorMatrixBT601,
-    FSYUV2RGBColorMatrixBT709,
-    FSYUV2RGBColorMatrixBT2020
-} FSYUV2RGBColorMatrixType;
+    FLYUV2RGBColorMatrixNone,
+    FLYUV2RGBColorMatrixBT601,
+    FLYUV2RGBColorMatrixBT709,
+    FLYUV2RGBColorMatrixBT2020
+} FLYUV2RGBColorMatrixType;
 
-typedef enum FSColorTransferFunc
+typedef enum FLColorTransferFunc
 {
-    FSColorTransferFuncLINEAR,
-    FSColorTransferFuncPQ,
-    FSColorTransferFuncHLG,
-} FSColorTransferFunc;
+    FLColorTransferFuncLINEAR,
+    FLColorTransferFuncPQ,
+    FLColorTransferFuncHLG,
+} FLColorTransferFunc;
 
 // Buffer index values shared between shader and C code to ensure Metal shader buffer inputs
 // match Metal API buffer set calls.
-typedef enum FSVertexInputIndex
+typedef enum FLVertexInputIndex
 {
-    FSVertexInputIndexVertices  = 0,
-} FSVertexInputIndex;
+    FLVertexInputIndexVertices  = 0,
+} FLVertexInputIndex;
 
 //  This structure defines the layout of vertices sent to the vertex
 //  shader. This header is shared between the .metal shader and C code, to guarantee that
@@ -48,36 +48,36 @@ typedef struct
 {
     vector_float2 position;
     vector_float2 textureCoordinate;
-} FSVertex;
+} FLVertex;
 
 typedef struct
 {
-    FSVertex vertexes[4];
+    FLVertex vertexes[4];
     matrix_float4x4 modelMatrix;
-} FSVertexData;
+} FLVertexData;
 
 typedef struct {
     matrix_float3x3 colorMatrix;
     vector_float3 offset;
     vector_float4 adjustment;
-    FSColorTransferFunc transferFun;
+    FLColorTransferFunc transferFun;
     int hdrContent;  // 1 when the video content itself is HDR (PQ/HLG transfer function)
     // When 1, output linear light values for EDR/HDR display instead of tone-mapping to SDR.
     int hdrDisplay;
-} FSConvertMatrix;
+} FLConvertMatrix;
 
-typedef enum FSFragmentBufferArguments
+typedef enum FLFragmentBufferArguments
 {
-    FSFragmentTextureIndexTextureY,
-    FSFragmentTextureIndexTextureU,
-    FSFragmentTextureIndexTextureV,
-    FSFragmentMatrixIndexConvert
-} FSFragmentBufferArguments;
+    FLFragmentTextureIndexTextureY,
+    FLFragmentTextureIndexTextureU,
+    FLFragmentTextureIndexTextureV,
+    FLFragmentMatrixIndexConvert
+} FLFragmentBufferArguments;
 
-typedef enum FSFragmentBufferLocation
+typedef enum FLFragmentBufferLocation
 {
-    FSFragmentBufferLocation0,
-} FSFragmentBufferLocation;
+    FLFragmentBufferLocation0,
+} FLFragmentBufferLocation;
 
 struct SubtitlePaletteFragmentData
 {
@@ -92,4 +92,4 @@ typedef struct mp_format {
     uint32_t formats[3];
 } mp_format;
 
-FSConvertMatrix ijk_metal_create_color_matrix(FSYUV2RGBColorMatrixType matrixType, int fullRange);
+FLConvertMatrix ijk_metal_create_color_matrix(FLYUV2RGBColorMatrixType matrixType, int fullRange);

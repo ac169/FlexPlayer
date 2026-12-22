@@ -1,19 +1,19 @@
 //
-//  FSMetalView.h
+//  FLMetalView.h
 //  FFmpegTutorial-macOS
 //
 //  Created by debugly on 2022/11/22.
 //  Copyright © 2022 debugly's Awesome FFmpeg Tutorial. All rights reserved.
 //
 
-#import "FSVideoRenderingProtocol.h"
+#import "FLVideoRenderingProtocol.h"
 @import MetalKit;
 
 @class AVSampleBufferDisplayLayer;
 
 NS_ASSUME_NONNULL_BEGIN
 
-@interface FSMetalView : MTKView <FSVideoRenderingProtocol>
+@interface FLMetalView : MTKView <FLVideoRenderingProtocol>
 
 /// 默认 NO。开启后，带 alpha 的视频帧自动使用透明背景，backgroundImage 仍正常绘制。
 /// 普通视频或关闭此选项时将渲染 setBackgroundColor 设置的颜色与透明状态。
@@ -42,7 +42,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// 关闭后画中画窗口停住最后一帧。
 @property (nonatomic, assign) BOOL pictureInPictureFeedEnabled;
 
-/// 画中画是否正在运行；运行期间内容层可见并持续接收画面（由 FSPlayer 维护）。
+/// 画中画是否正在运行；运行期间内容层可见并持续接收画面（由 FlexPlayer 维护）。
 @property (nonatomic, assign) BOOL pictureInPictureActive;
 #endif
 

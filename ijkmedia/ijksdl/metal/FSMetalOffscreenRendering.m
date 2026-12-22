@@ -1,5 +1,5 @@
 //
-//  FSMetalOffscreenRendering.m
+//  FLMetalOffscreenRendering.m
 //  FFmpegTutorial-macOS
 //
 //  Created by debugly on 2022/12/2.
@@ -7,18 +7,18 @@
 //
 
 
-#import "FSMetalOffscreenRendering.h"
-#import "FSMetalFBO.h"
+#import "FLMetalOffscreenRendering.h"
+#import "FLMetalFBO.h"
 @import CoreImage;
 @import Metal;
 
-@interface FSMetalOffscreenRendering ()
+@interface FLMetalOffscreenRendering ()
 {
-    FSMetalFBO* _fbo;
+    FLMetalFBO* _fbo;
 }
 @end
 
-@implementation FSMetalOffscreenRendering
+@implementation FLMetalOffscreenRendering
 
 - (CGImageRef)_snapshot
 {
@@ -43,7 +43,7 @@
        doUploadPicture:(void(^)(id<MTLRenderCommandEncoder>))block
 {
     if (![_fbo canReuse:targetSize]) {
-        _fbo = [[FSMetalFBO alloc] init:device size:targetSize];
+        _fbo = [[FLMetalFBO alloc] init:device size:targetSize];
     }
     
     id<MTLRenderCommandEncoder> renderEncoder = [_fbo createRenderEncoder:commandBuffer];

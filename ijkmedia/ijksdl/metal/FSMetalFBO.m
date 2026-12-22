@@ -1,22 +1,22 @@
 //
-//  FSMetalFBO.m
-//  FSPlayer
+//  FLMetalFBO.m
+//  FlexPlayer
 //
 //  Created by debugly on 2024/4/10.
 //
 
-#import "FSMetalFBO.h"
+#import "FLMetalFBO.h"
 @import Metal;
 @import CoreVideo;
 
-@interface FSMetalFBO()
+@interface FLMetalFBO()
 {
     CVPixelBufferRef _pixelBuffer;
     MTLRenderPassDescriptor* _passDescriptor;
 }
 @end
 
-@implementation FSMetalFBO
+@implementation FLMetalFBO
 
 - (void)dealloc
 {

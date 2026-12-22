@@ -6,7 +6,7 @@
 //   rect   = (x0, y0, x1, y1)，目标矩形，NDC；Vulkan 下 (-1,-1) 是左上角
 //   uvmat  = 2x2 旋转/翻转矩阵，uv' = uvmat * (uv - 0.5) + 0.5（恒为单位阵，保留兼容）
 //   posmat = 2x2 位置矩阵（列主序），pos' = posmat * pos；画面三轴旋转（含自动 Z）
-//            就靠它做正交投影，和 iOS FSMetalRenderer 的 viewMatrix 等价。
+//            就靠它做正交投影，和 iOS FLMetalRenderer 的 viewMatrix 等价。
 // rect = (-1,-1,1,1)、uvmat = 单位阵、posmat = 单位阵时，与未做变换的旧行为完全一致。
 
 layout(location = 0) in vec2 aPos;   // -1..1（NDC）

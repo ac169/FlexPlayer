@@ -5,20 +5,20 @@
  * Copyright (c) 2013 Zhang Rui <bbcallen@gmail.com>
  * Copyright (c) 2019 debugly <qianlongxu@gmail.com>
  *
- * This file is part of FSPlayer.
+ * This file is part of FlexPlayer.
  *
- * FSPlayer is free software; you can redistribute it and/or
+ * FlexPlayer is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
  *
- * FSPlayer is distributed in the hope that it will be useful,
+ * FlexPlayer is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public
- * License along with FSPlayer; if not, write to the Free Software
+ * License along with FlexPlayer; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
@@ -57,7 +57,7 @@ fail:
     return NULL;
 }
 
-static void ijkmp_apple_set_glview_l(IjkMediaPlayer *mp, UIView<FSVideoOutputProtocol>* view)
+static void ijkmp_apple_set_glview_l(IjkMediaPlayer *mp, UIView<FLVideoOutputProtocol>* view)
 {
     assert(mp);
     assert(mp->ffplayer);
@@ -74,7 +74,7 @@ static void ijkmp_apple_set_glview_l(IjkMediaPlayer *mp, UIView<FSVideoOutputPro
     }
 }
 
-static void ijkmp_apple_set_audio_controller_l(IjkMediaPlayer *mp, id<FSAudioRenderingProtocol> audioRendering)
+static void ijkmp_apple_set_audio_controller_l(IjkMediaPlayer *mp, id<FLAudioRenderingProtocol> audioRendering)
 {
     assert(mp);
     assert(mp->ffplayer);
@@ -92,7 +92,7 @@ static void ijkmp_apple_automatically_setup_audio_session_l(IjkMediaPlayer *mp, 
     SDL_AoutSetAutomaticallySetupAudioSession(mp->ffplayer->aout, automaticallySetupAudioSession);
 }
 
-void ijkmp_apple_set_glview(IjkMediaPlayer *mp, UIView<FSVideoOutputProtocol>* glView)
+void ijkmp_apple_set_glview(IjkMediaPlayer *mp, UIView<FLVideoOutputProtocol>* glView)
 {
     assert(mp);
     MPTRACE("ijkmp_apple_set_view(glView=%p)\n", (__bridge void*)glView);
@@ -102,7 +102,7 @@ void ijkmp_apple_set_glview(IjkMediaPlayer *mp, UIView<FSVideoOutputProtocol>* g
     MPTRACE("ijkmp_apple_set_view(glView=%p)=void\n", (__bridge void*)glView);
 }
 
-void ijkmp_apple_set_audio_controller(IjkMediaPlayer *mp, id<FSAudioRenderingProtocol> audioRendering)
+void ijkmp_apple_set_audio_controller(IjkMediaPlayer *mp, id<FLAudioRenderingProtocol> audioRendering)
 {
     assert(mp);
     MPTRACE("ijkmp_apple_set_audio_controller(audioRendering=%p)\n", (__bridge void*)audioRendering);

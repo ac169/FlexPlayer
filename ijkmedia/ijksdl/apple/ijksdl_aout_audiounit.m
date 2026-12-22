@@ -5,20 +5,20 @@
  * Copyright (c) 2013 Zhang Rui <bbcallen@gmail.com>
  * Copyright (c) 2019 debugly <qianlongxu@gmail.com>
  *
- * This file is part of FSPlayer.
+ * This file is part of FlexPlayer.
  *
- * FSPlayer is free software; you can redistribute it and/or
+ * FlexPlayer is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
  *
- * FSPlayer is distributed in the hope that it will be useful,
+ * FlexPlayer is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public
- * License along with FSPlayer; if not, write to the Free Software
+ * License along with FlexPlayer; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
@@ -29,12 +29,12 @@
 #include "ijksdl/ijksdl_inc_internal.h"
 #include "ijksdl/ijksdl_thread.h"
 #include "ijksdl/ijksdl_aout_internal.h"
-#import "FSAudioRendering.h"
+#import "FLAudioRendering.h"
 
 #define SDL_IOS_AUDIO_MAX_CALLBACKS_PER_SEC 15
 
 struct SDL_Aout_Opaque {
-    __strong id<FSAudioRenderingProtocol> aoutController;
+    __strong id<FLAudioRenderingProtocol> aoutController;
     bool automaticallySetupAudioSession;
 };
 
@@ -45,7 +45,7 @@ static int aout_open_audio(SDL_Aout *aout, const SDL_AudioSpec *desired, SDL_Aud
     SDL_Aout_Opaque *opaque = aout->opaque;
     NSError * error = nil;
     
-    FSAudioSpec *spec = [[FSAudioSpec alloc] init];
+    FLAudioSpec *spec = [[FLAudioSpec alloc] init];
     spec.freq = desired->freq;
     spec.format = desired->format;
     spec.channels = desired->channels;
@@ -57,7 +57,7 @@ static int aout_open_audio(SDL_Aout *aout, const SDL_AudioSpec *desired, SDL_Aud
     spec.userdata = desired->userdata;
     
     if (!opaque->aoutController) {
-        opaque->aoutController = [FSAudioRendering createAudioQueueRendering];
+        opaque->aoutController = [FLAudioRendering createAudioQueueRendering];
     }
     opaque->aoutController.automaticallySetupAudioSession = opaque->automaticallySetupAudioSession;
     
@@ -86,7 +86,7 @@ static void aout_set_controller(SDL_Aout *aout, void *aoutController)
 {
     SDL_Aout_Opaque *opaque = aout->opaque;
     if (opaque->aoutController != aoutController) {
-        opaque->aoutController = (__bridge id<FSAudioRenderingProtocol>)(aoutController);
+        opaque->aoutController = (__bridge id<FLAudioRenderingProtocol>)(aoutController);
     }
 }
 

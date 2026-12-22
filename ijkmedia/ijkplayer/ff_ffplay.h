@@ -6,20 +6,20 @@
  * Copyright (c) 2013 Zhang Rui <bbcallen@gmail.com>
  * Copyright (c) 2019 debugly <qianlongxu@gmail.com>
  *
- * This file is part of FSPlayer.
+ * This file is part of FlexPlayer.
  *
- * FSPlayer is free software; you can redistribute it and/or
+ * FlexPlayer is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
  *
- * FSPlayer is distributed in the hope that it will be useful,
+ * FlexPlayer is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public
- * License along with FSPlayer; if not, write to the Free Software
+ * License along with FlexPlayer; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
@@ -107,7 +107,7 @@ void      ffp_step_to_next_frame(FFPlayer *ffp);
 /* set subtitle preference*/
 void      ffp_set_deinterlace(FFPlayer *ffp, int deinterlace);
 int       ffp_get_deinterlace(FFPlayer *ffp);
-void      ffp_set_subtitle_preference(FFPlayer *ffp, FSSubtitlePreference* sp);
+void      ffp_set_subtitle_preference(FFPlayer *ffp, FLSubtitlePreference* sp);
 /* get current input format extensions*/
 const char * ffp_get_iformat_extensions(FFPlayer *ffp);
 /* record */
