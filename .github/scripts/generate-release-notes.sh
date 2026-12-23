@@ -20,7 +20,7 @@ if [[ -z "$VERSION" || -z "$TAG" || -z "$BASE_VERSION" ]]; then
   exit 1
 fi
 
-# 只从当前分支可达的 FSPlayer 发布 tag 中选上一版，包含正式版和 beta。
+# 只从当前分支可达的 FlexPlayer 发布 tag 中选上一版，包含正式版和 beta。
 # 版本排序时正式版排在同版本 beta 后面；排除本次 tag，支持重新生成说明。
 # 用 awk 过滤，空列表也正常退出，让首次发布能进入下面的兜底逻辑。
 PREV_TAG=$(git -c versionsort.suffix=-beta- tag --merged HEAD --sort=-v:refname \
@@ -35,7 +35,7 @@ fi
 # 从 config.h 的 FFMPEG_LICENSE 读实际值，而不是写死LGPL-2.1——写死的话，
 # configure 参数一旦变了（比如有人加了 --enable-gpl），说明会继续声称是 LGPL，
 # 那才是真正的许可事故。CONFIG_GPL / CONFIG_NONFREE 被打开时也在说明里点出来，
-# 不中断构建：FFToolChain 用什么参数编是上游的决定，发布流程只负责如实记录。
+# 不中断构建：flexffmpeg 用什么参数编是上游的决定，发布流程只负责如实记录。
 #
 # 用法: ffmpeg_license <platform-dir>
 ffmpeg_license() {
@@ -65,7 +65,7 @@ ffmpeg_license() {
   esac
 
   # GPL / nonfree 会改变整个产物的许可，光写 LGPL 会误导下游，所以明确标出来。
-  # 不中断构建：FFToolChain 用什么参数编是上游的决定，这里只负责如实记录。
+  # 不中断构建：flexffmpeg 用什么参数编是上游的决定，这里只负责如实记录。
   if grep -qE '^#define CONFIG_(GPL|NONFREE) 1' "$cfg"; then
     echo "::warning::$(basename "$(dirname "$(dirname "$(dirname "$cfg")")")") 里CONFIG_GPL/CONFIG_NONFREE 被打开了，产物不是纯 LGPL，发布说明里已注明" >&2
     printf '%s, plus --enable-gpl/--enable-nonfree' "$spdx"
@@ -75,11 +75,11 @@ ffmpeg_license() {
   printf '%s' "$spdx"
 }
 
-# 参照 FFToolChain 的 generate_dependency_notes，读取各平台的预编译发布 tag。
+# 参照 flexffmpeg 的 generate_dependency_notes，读取各平台的预编译发布 tag。
 # 在子 shell 中加载配置，避免库配置里的 export 污染发布脚本的环境。
 dependency_tag() {
   local name="$1" platform="$2"
-  local cfg="FFToolChain/configs/libs/${name}.sh"
+  local cfg="flexffmpeg/configs/libs/${name}.sh"
   local key="PRE_COMPILE_TAG_$(printf '%s' "$platform" | tr '[:lower:]' '[:upper:]')"
   if [[ ! -f "$cfg" ]]; then
     echo "::error::找不到 ${cfg}，无法读取 ${name} 的发布 tag" >&2
@@ -137,25 +137,25 @@ android_section() {
   # 这里会自动跟上。解析失败直接失败，不发空坐标的说明。
   local artifact_id group_id
   artifact_id=$(sed -n "s/.*coordinates(fsPublishGroupId, '\([^']*\)'.*/\1/p" \
-    ijkmedia/wrapper/android/fsplayer/build.gradle | head -1)
+    ijkmedia/wrapper/android/flexplayer/build.gradle | head -1)
   group_id=$(sed -n "s/.*findProperty('publishGroupId') ?: '\([^']*\)'.*/\1/p" \
-    ijkmedia/wrapper/android/fsplayer/build.gradle | head -1)
+    ijkmedia/wrapper/android/flexplayer/build.gradle | head -1)
   if [[ -z "$artifact_id" || -z "$group_id" ]]; then
-    echo "::error::无法从 ijkmedia/wrapper/android/fsplayer/build.gradle 解析出 Maven 坐标" >&2
+    echo "::error::无法从 ijkmedia/wrapper/android/flexplayer/build.gradle 解析出 Maven 坐标" >&2
     return 1
   fi
 
   local third_party license
   third_party=$(list_third_party android) || return 1
-  license=$(ffmpeg_license FFToolChain/build/product/android/universal)
+  license=$(ffmpeg_license flexffmpeg/build/product/android/universal)
 
   cat <<EOF
 ## Android AAR
 
 - ABIs: ${ABIS}
-- Changelog: [${PREV_TAG}...${TAG}](https://github.com/debugly/fsplayer/compare/${PREV_TAG}...${TAG})
+- Changelog: [${PREV_TAG}...${TAG}](https://github.com/debugly/flexplayer/compare/${PREV_TAG}...${TAG})
 - license: ${license}
-- note: FFmpeg was linked into libfsplayer.so statically(namespace com.debugly.fsplayer)
+- note: FFmpeg was linked into libflexplayer.so statically(namespace com.debugly.flexplayer)
 - third-party: ${third_party}
 
 ### Gradle
@@ -182,13 +182,13 @@ apple_section() {
   local third_party license
   third_party=$(list_third_party_apple) || return 1
   # 三个平台的 config.h 内容一致，取 iOS 那份即可。
-  license=$(ffmpeg_license FFToolChain/build/product/ios/universal)
+  license=$(ffmpeg_license flexffmpeg/build/product/ios/universal)
 
   cat <<EOF
 ## Apple xcframeworks
 
 - platforms: iOS 12+, macOS 10.14+, tvOS 12+
-- Changelog: [${PREV_TAG}...${TAG}](https://github.com/debugly/fsplayer/compare/${PREV_TAG}...${TAG})
+- Changelog: [${PREV_TAG}...${TAG}](https://github.com/debugly/flexplayer/compare/${PREV_TAG}...${TAG})
 - license: ${license}
 - note: Objective-C framework, FFmpeg statically linked
 ${third_party}
@@ -196,7 +196,7 @@ ${third_party}
 ### CocoaPods
 
 \`\`\`ruby
-pod "FSPlayer", :podspec => 'https://github.com/debugly/fsplayer/releases/download/${TAG}/FSPlayer.spec.json'
+pod "FlexPlayer", :podspec => 'https://github.com/debugly/flexplayer/releases/download/${TAG}/FlexPlayer.spec.json'
 \`\`\`
 
 ### Swift Package Manager
@@ -204,19 +204,19 @@ pod "FSPlayer", :podspec => 'https://github.com/debugly/fsplayer/releases/downlo
 #### Xcode 工程
 
 1. 在 Xcode 中打开 App 工程，选择 **File → Add Package Dependencies…**。
-2. 输入仓库地址：\`https://github.com/debugly/fsplayer-spm.git\`。
+2. 输入仓库地址：\`https://github.com/debugly/flexplayer-spm.git\`。
 3. Dependency Rule 选择 **Exact Version**，填写 \`${VERSION}\`，点击 **Add Package**。
-4. 选择 **FSPlayer** 产品，在 **Add to Target** 中选择使用它的 App target，完成添加。
-5. 在 Swift 文件中通过 \`import FSPlayer\` 使用；Objective-C 文件使用 \`#import <FSPlayer/FSPlayer.h>\`。
+4. 选择 **FlexPlayer** 产品，在 **Add to Target** 中选择使用它的 App target，完成添加。
+5. 在 Swift 文件中通过 \`import FlexPlayer\` 使用；Objective-C 文件使用 \`#import <FlexPlayer/FlexPlayer.h>\`。
 
 #### Package.swift
 
-在现有 Swift Package 的 \`Package.swift\` 中添加依赖，并关联到使用 FSPlayer 的 target（将 \`MyLibrary\` 替换为实际 target 名称）：
+在现有 Swift Package 的 \`Package.swift\` 中添加依赖，并关联到使用 FlexPlayer 的 target（将 \`MyLibrary\` 替换为实际 target 名称）：
 
 \`\`\`swift
 // 合并到 Package(...) 的 dependencies 中
 .package(
-    url: "https://github.com/debugly/fsplayer-spm.git",
+    url: "https://github.com/debugly/flexplayer-spm.git",
     exact: "${VERSION}"
 )
 
@@ -224,7 +224,7 @@ pod "FSPlayer", :podspec => 'https://github.com/debugly/fsplayer/releases/downlo
 .target(
     name: "MyLibrary",
     dependencies: [
-        .product(name: "FSPlayer", package: "fsplayer-spm")
+        .product(name: "FlexPlayer", package: "flexplayer-spm")
     ]
 )
 \`\`\`
@@ -237,15 +237,15 @@ pod "FSPlayer", :podspec => 'https://github.com/debugly/fsplayer/releases/downlo
 
 \`\`\`yaml
 packages:
-  FSPlayer:
-    url: https://github.com/debugly/fsplayer-spm.git
+  FlexPlayer:
+    url: https://github.com/debugly/flexplayer-spm.git
     exactVersion: "${VERSION}"
 
 targets:
   MyApp:
     dependencies:
-      - package: FSPlayer
-        product: FSPlayer
+      - package: FlexPlayer
+        product: FlexPlayer
 \`\`\`
 
 生成工程并解析依赖（将工程名替换为实际名称）：
@@ -255,7 +255,7 @@ xcodegen generate
 xcodebuild -resolvePackageDependencies -project MyApp.xcodeproj
 \`\`\`
 
-集成后，Swift 代码通过 \`import FSPlayer\` 使用。SPM 仓库需先同步本次发布的 ${VERSION} 版本 tag。
+集成后，Swift 代码通过 \`import FlexPlayer\` 使用。SPM 仓库需先同步本次发布的 ${VERSION} 版本 tag。
 EOF
 }
 
@@ -280,7 +280,7 @@ changelog_section() {
   # 去掉尾部那行下一个小节的标题（sed 范围包含它），否则会多出一个空标题。
   section=$(printf '%s\n' "$section" | sed '$d')
 
-  # 去掉段首的 '## tag 1.1.1' 标题行：release 页面顶部已经有 'FSPlayer <tag>'
+  # 去掉段首的 '## tag 1.1.1' 标题行：release 页面顶部已经有 'FlexPlayer <tag>'
   # 大标题，再放一个版本号标题是重复的。正文直接跟在 '## What's Changed' 下。
   # 如果正文里还有 '## ' 小标题，降一级成 '### '，让整份说明只有一层二级标题
   # （What's Changed / Apple / Android）。

@@ -34,7 +34,7 @@ cd "$THIS_DIR"
 
 for plat in "" "-iOS" "-macOS" "-tvOS"; do
     template="template${plat}.spec.json"
-    fn="FSPlayer${plat}.spec.json"
+    fn="FlexPlayer${plat}.spec.json"
     if [[ -f "$template" ]]; then
         cat "$template" \
             | sed "s/__VERSION__/${version}/" \

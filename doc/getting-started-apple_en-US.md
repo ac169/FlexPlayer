@@ -6,12 +6,12 @@ Choose one integration method. You can replace the example versions with the pub
 
 ### Swift Package Manager
 
-Add FSPlayer to the dependencies in your existing Swift package's `Package.swift`, then add the FSPlayer product to the target that uses it. Replace `MyLibrary` with your target name.
+Add FlexPlayer to the dependencies in your existing Swift package's `Package.swift`, then add the FlexPlayer product to the target that uses it. Replace `MyLibrary` with your target name.
 
 ```swift
 // Add to the dependencies array in Package(...).
 .package(
-    url: "https://github.com/debugly/fsplayer-spm.git",
+    url: "https://github.com/debugly/flexplayer-spm.git",
     exact: "1.1.3-beta-3"
 )
 
@@ -19,43 +19,43 @@ Add FSPlayer to the dependencies in your existing Swift package's `Package.swift
 .target(
     name: "MyLibrary",
     dependencies: [
-        .product(name: "FSPlayer", package: "fsplayer-spm")
+        .product(name: "FlexPlayer", package: "flexplayer-spm")
     ]
 )
 ```
 
-For an Xcode app project, choose **File → Add Package Dependencies…**, enter the same repository URL, and add the `FSPlayer` product to your app target.
+For an Xcode app project, choose **File → Add Package Dependencies…**, enter the same repository URL, and add the `FlexPlayer` product to your app target.
 
 ### CocoaPods
 
 ```ruby
-pod "FSPlayer", :podspec => 'https://github.com/debugly/fsplayer/releases/download/1.1.2/FSPlayer.spec.json'
+pod "FlexPlayer", :podspec => 'https://github.com/debugly/flexplayer/releases/download/1.1.2/FlexPlayer.spec.json'
 ```
 
 ### Add the XCFramework directly
 
-Download `FSPlayer.zip`, extract it, and drag `FSPlayer.xcframework` into your Xcode project. [GitHub Releases](https://github.com/debugly/fsplayer/releases)
+Download `FlexPlayer.zip`, extract it, and drag `FlexPlayer.xcframework` into your Xcode project. [GitHub Releases](https://github.com/debugly/flexplayer/releases)
 
 ### Git submodule
 
-If you need to modify the source, add FSPlayer as a Git submodule. Install the dependencies for your platform and run `./generate-proj.sh` from the submodule directory. Add the generated `FSPlayer.xcodeproj` to your project or workspace. In your app target, open **General → Frameworks, Libraries, and Embedded Content** and add the `FSPlayer.framework` built by the target for your platform. [Development setup](CONTRIBUTING_en-US.md)
+If you need to modify the source, add FlexPlayer as a Git submodule. Install the dependencies for your platform and run `./generate-proj.sh` from the submodule directory. Add the generated `FlexPlayer.xcodeproj` to your project or workspace. In your app target, open **General → Frameworks, Libraries, and Embedded Content** and add the `FlexPlayer.framework` built by the target for your platform. [Development setup](CONTRIBUTING_en-US.md)
 
 ## Common tasks
 
 ### Set the log level
 
 ```objc
-[FSPlayer setLogLevel:FS_LOG_DEBUG];
+[FlexPlayer setLogLevel:FS_LOG_DEBUG];
 ```
 
 ### Play media
 
 ```objc
-#import <FSPlayer/FSPlayer.h>
+#import <FlexPlayer/FlexPlayer.h>
 
 FSOptions *options = [FSOptions optionsByDefault];
 NSString *mediaURL = @"https://example.com/video.mov"; // Replace with your media URL.
-self.player = [[FSPlayer alloc] initWithContent:mediaURL options:options];
+self.player = [[FlexPlayer alloc] initWithContent:mediaURL options:options];
 
 UIView<FSVideoOutputProtocol> *playerView = self.player.view;
 playerView.frame = self.playerContainer.bounds;
@@ -109,7 +109,7 @@ Set the options you need before creating the player.
 options.showHudView = self.shouldShowHudView;
 // Set a fallback authentication method for HTTP seek requests. 1 selects Basic.
 [options setFormatOptionValue:@"1" forKey:@"auth_type2"];
-// Pass the ijkapplication option to segment requests when using FSPlayer’s ijkhls protocol.
+// Pass the ijkapplication option to segment requests when using FlexPlayer’s ijkhls protocol.
 [options setFormatOptionValue:@"ijkapplication" forKey:@"seg_inherit_options"];
 // Set a cookie.
 [options setFormatOptionValue:@"test=cookie" forKey:@"cookies"];
@@ -167,13 +167,13 @@ Use the same method to close a subtitle, audio, or video stream.
 
 Set `subtitlePreference` to customize the font, text color, outline color, and background color.
 
-Once the player posts `FSPlayerIsPreparedToPlayNotification`, read the embedded video, audio, and subtitle streams from `self.player.monitor.mediaMeta`. After you load an external subtitle or close a stream, the player posts `FSPlayerSelectedStreamDidChangeNotification`. Read `mediaMeta` again to get the updated stream information.
+Once the player posts `FlexPlayerIsPreparedToPlayNotification`, read the embedded video, audio, and subtitle streams from `self.player.monitor.mediaMeta`. After you load an external subtitle or close a stream, the player posts `FlexPlayerSelectedStreamDidChangeNotification`. Read `mediaMeta` again to get the updated stream information.
 
 ### Set the scaling mode
 
 Set `scalingMode` on the default rendering view. Use `FSScalingModeAspectFit` to fit, `FSScalingModeAspectFill` to fill while preserving the aspect ratio, or `FSScalingModeFill` to stretch.
 
-Import `<FSPlayer/FSVideoRenderingProtocol.h>` to use the rendering controls. A custom rendering view must implement the controls you use.
+Import `<FlexPlayer/FSVideoRenderingProtocol.h>` to use the rendering controls. A custom rendering view must implement the controls you use.
 
 ### Advance one frame
 

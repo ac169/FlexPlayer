@@ -1,7 +1,7 @@
-# FSPlayer 依赖库明细
+# FlexPlayer 依赖库明细
 
 数据来源：各版本 `.github/workflows/apple.yml` install 的库（`ass` + `ffmpeg`/`ffmpeg8`），
-通过实际执行 `main.sh install` 后观察 `build/product/<plat>/universal/` 解压出的目录，确认每个预编译包捆绑的依赖库，再从对应 FFToolChain commit 的 `configs/libs/` 读取各平台 PRE\_COMPILE\_TAG。
+通过实际执行 `main.sh install` 后观察 `build/product/<plat>/universal/` 解压出的目录，确认每个预编译包捆绑的依赖库，再从对应 flexffmpeg commit 的 `configs/libs/` 读取各平台 PRE\_COMPILE\_TAG。
 
 说明：
 
@@ -340,10 +340,10 @@
 
 ---
 
-## FFToolChain commit 对应关系
+## flexffmpeg commit 对应关系
 
 
-| FSPlayer    | FFToolChain commit |
+| FlexPlayer    | flexffmpeg commit |
 | ----------- | ------------------ |
 | 1.0.0       | 0c1224941f         |
 | 1.0.1       | 51481ce5e9         |

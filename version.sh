@@ -18,16 +18,16 @@ V='[[:digit:]][[:digit:].]*'
 do_version_readme() {
     for f in README.md README_zh-CN.md; do
         sed -i "" \
-            -e "s#\(releases/download/\)$V\(/FSPlayer\.spec\.json\)#\1$VERSION_NAME\2#g" \
-            -e "s#\(io\.github\.debugly:fsplayer:\)$V#\1$VERSION_NAME#g" \
+            -e "s#\(releases/download/\)$V\(/FlexPlayer\.spec\.json\)#\1$VERSION_NAME\2#g" \
+            -e "s#\(io\.github\.debugly:flexplayer:\)$V#\1$VERSION_NAME#g" \
             "$f"
     done
 }
 
-# Xcode 工程：FSPlayer.yml 是 xcodegen 的输入，xcodeproj 是它的产物，
+# Xcode 工程：FlexPlayer.yml 是 xcodegen 的输入，xcodeproj 是它的产物，
 # 所以改完 yml 必须重新生成，否则构建用的还是旧版本号。
 do_version_xcode() {
-    sed -i "" "s/\([[:space:]]*MARKETING_VERSION:[[:space:]]*\)$V/\1$VERSION_NAME/g" FSPlayer.yml
+    sed -i "" "s/\([[:space:]]*MARKETING_VERSION:[[:space:]]*\)$V/\1$VERSION_NAME/g" FlexPlayer.yml
     ./generate-proj.sh
 }
 
@@ -38,7 +38,7 @@ do_version_android() {
     sed -i "" \
         -e "s#\(findProperty('versionName') ?: '\)$V#\1$VERSION_NAME#g" \
         -e "s#\(version\.sh 读），本地默认 \)$V#\1$VERSION_NAME#g" \
-        ijkmedia/wrapper/android/fsplayer/build.gradle
+        ijkmedia/wrapper/android/flexplayer/build.gradle
 }
 
 if [ "$VERSION_TARGET" = "readme" ]; then

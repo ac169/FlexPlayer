@@ -2,19 +2,19 @@
 
 # Android 快速入门
 
-FSPlayer Android SDK 以 AAR 分发，最低支持 Android 5.0（API 21）。正式发布的 AAR 包含 `arm64-v8a` 和 `armeabi-v7a`。如果要用其他 ABI，请从源码构建。 [Android 构建说明](../CONTRIBUTING.md)
+FlexPlayer Android SDK 以 AAR 分发，最低支持 Android 5.0（API 21）。正式发布的 AAR 包含 `arm64-v8a` 和 `armeabi-v7a`。如果要用其他 ABI，请从源码构建。 [Android 构建说明](../CONTRIBUTING.md)
 
 ## 接入 SDK
 
-确保依赖仓库包含 `mavenCentral()`，然后在应用模块的 `build.gradle` 中添加依赖。这里以 `1.1.2` 为例。后文的渲染选项以当前源码为准，请根据所用版本的发布说明确认接口是否可用。 [GitHub Releases](https://github.com/debugly/fsplayer/releases)
+确保依赖仓库包含 `mavenCentral()`，然后在应用模块的 `build.gradle` 中添加依赖。这里以 `1.1.2` 为例。后文的渲染选项以当前源码为准，请根据所用版本的发布说明确认接口是否可用。 [GitHub Releases](https://github.com/debugly/flexplayer/releases)
 
 ```groovy
 dependencies {
-    implementation 'io.github.debugly:fsplayer:1.1.2'
+    implementation 'io.github.debugly:flexplayer:1.1.2'
 }
 ```
 
-也可以从发布页下载 `fsplayer-<版本>.aar`，放入应用模块的 `libs/`，然后使用 `implementation files('libs/fsplayer-<版本>.aar')`。当前源码构建的 AAR 包含 JNI 所需的 consumer keep 规则，接入方启用 R8 时会自动应用。
+也可以从发布页下载 `flexplayer-<版本>.aar`，放入应用模块的 `libs/`，然后使用 `implementation files('libs/flexplayer-<版本>.aar')`。当前源码构建的 AAR 包含 JNI 所需的 consumer keep 规则，接入方启用 R8 时会自动应用。
 
 播放网络媒体时，在应用的 `AndroidManifest.xml` 中声明网络权限：
 
@@ -31,21 +31,21 @@ import android.util.Log;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 
-import com.debugly.fsplayer.player.FSPlayer;
+import com.debugly.flexplayer.player.FlexPlayer;
 
 import java.io.IOException;
 
-private FSPlayer player;
+private FlexPlayer player;
 
 private void bindPlayer(SurfaceView surfaceView) {
     surfaceView.getHolder().addCallback(new SurfaceHolder.Callback() {
         @Override
         public void surfaceCreated(SurfaceHolder holder) {
             releasePlayer();
-            FSPlayer current = new FSPlayer();
+            FlexPlayer current = new FlexPlayer();
             player = current;
             current.setDisplay(holder);
-            current.setOption(FSPlayer.OPT_CATEGORY_PLAYER, "mediacodec", 1);
+            current.setOption(FlexPlayer.OPT_CATEGORY_PLAYER, "mediacodec", 1);
             current.setOnPreparedListener(mp -> mp.start());
             current.setOnErrorListener((mp, what, extra) -> {
                 Log.e("Playback", "Playback error " + what + "/" + extra);
@@ -90,7 +90,7 @@ private void releasePlayer() {
 在 `prepareAsync()` 之前设置渲染模式。默认使用 `auto`：
 
 ```java
-player.setOption(FSPlayer.OPT_CATEGORY_PLAYER, "video-renderer", "auto");
+player.setOption(FlexPlayer.OPT_CATEGORY_PLAYER, "video-renderer", "auto");
 ```
 
 | 值 | 行为 |
@@ -99,7 +99,7 @@ player.setOption(FSPlayer.OPT_CATEGORY_PLAYER, "video-renderer", "auto");
 | `opengl` | 直接使用 OpenGL ES 3。 |
 | `vulkan` | 显式优先使用 Vulkan，初始化失败时回退到 OpenGL ES 3。缺少 AHB 时，Vulkan 仍可能播放软解画面。 |
 
-设置 `mediacodec=1` 表示允许 MediaCodec 解码。准备完成后，可用 `getVideoDecoder() == FSPlayer.FFP_PROPV_DECODER_MEDIACODEC` 检查当前是否使用 MediaCodec。渲染后端和解码器可以分别查看。将应用创建的 `FSHudView` 传给 `attachHudView(hudView)`，再调用 `setShouldShowHudView(true)`，即可在调试视图中查看实际渲染后端。 [渲染与回退说明](../ijkmedia/ijksdl/android/gles3/README.md)
+设置 `mediacodec=1` 表示允许 MediaCodec 解码。准备完成后，可用 `getVideoDecoder() == FlexPlayer.FFP_PROPV_DECODER_MEDIACODEC` 检查当前是否使用 MediaCodec。渲染后端和解码器可以分别查看。将应用创建的 `FSHudView` 传给 `attachHudView(hudView)`，再调用 `setShouldShowHudView(true)`，即可在调试视图中查看实际渲染后端。 [渲染与回退说明](../ijkmedia/ijksdl/android/gles3/README.md)
 
 `setAllowHDRDirectDisplay(true)` 表示允许 HDR 直出。当前 Android 的 8 位渲染目标仍会将 HDR 内容映射到 SDR。
 
@@ -125,7 +125,7 @@ player.setOption(FSPlayer.OPT_CATEGORY_PLAYER, "video-renderer", "auto");
 
 ```java
 // 等比适配，可换成 FS_SCALING_MODE_ASPECT_FILL 或 FS_SCALING_MODE_FILL。
-player.setScalingMode(FSPlayer.FS_SCALING_MODE_ASPECT_FIT);
+player.setScalingMode(FlexPlayer.FS_SCALING_MODE_ASPECT_FIT);
 player.setRotateDegrees(0.0f, 0.0f, 90.0f);
 
 // 依次为亮度、饱和度和对比度，1.0f 为原值。

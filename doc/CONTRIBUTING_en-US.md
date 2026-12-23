@@ -1,16 +1,16 @@
 [简体中文](../CONTRIBUTING.md) · **English**
 
-# Contributing to FSPlayer
+# Contributing to FlexPlayer
 
-Thanks for your interest in FSPlayer. This guide covers setting up your development environment and submitting changes.
+Thanks for your interest in FlexPlayer. This guide covers setting up your development environment and submitting changes.
 
 ## Development setup
 
 ### Clone the repository with its submodules
 
 ```bash
-git clone --recurse-submodules https://github.com/debugly/fsplayer.git
-cd fsplayer
+git clone --recurse-submodules https://github.com/debugly/flexplayer.git
+cd flexplayer
 ```
 
 ### Apple XCFramework
@@ -19,19 +19,19 @@ Install Xcode and XcodeGen on macOS.
 
 ```bash
 # Run the iOS sample app
-./FFToolChain/main.sh install -p ios -l 'ass ffmpeg'
+./flexffmpeg/main.sh install -p ios -l 'ass ffmpeg'
 ./generate-proj.sh
-open ./examples/ios/FSPlayerDemo.xcworkspace
+open ./examples/ios/FlexPlayerDemo.xcworkspace
 
 # Run the macOS sample app
-./FFToolChain/main.sh install -p macos -l 'ass ffmpeg'
+./flexffmpeg/main.sh install -p macos -l 'ass ffmpeg'
 ./generate-proj.sh
 open ./examples/macos/AuraPlayer.xcworkspace
 
 # Run the tvOS sample app
-./FFToolChain/main.sh install -p tvos -l 'ass ffmpeg'
+./flexffmpeg/main.sh install -p tvos -l 'ass ffmpeg'
 ./generate-proj.sh
-open ./examples/tvos/FSPlayerTVDemo.xcworkspace
+open ./examples/tvos/FlexPlayerTVDemo.xcworkspace
 ```
 
 ### Android AAR and Aura APK
@@ -40,10 +40,10 @@ Install JDK 17, Android NDK `25.2.9519653`, CMake `3.22.1`, and Android SDK Plat
 
 ```bash
 # Install the native dependencies
-./FFToolChain/main.sh install -p android -l 'ass yuv ffmpeg'
+./flexffmpeg/main.sh install -p android -l 'ass yuv ffmpeg'
 
-# Build the FSPlayer AAR
-(cd ijkmedia/wrapper/android && ./gradlew :fsplayer:assembleRelease)
+# Build the FlexPlayer AAR
+(cd ijkmedia/wrapper/android && ./gradlew :flexplayer:assembleRelease)
 
 # Build the Android sample app
 (cd examples/android && ./gradlew :aura:assembleDebug)
@@ -81,7 +81,7 @@ Use the corresponding commit type as your branch prefix, such as `feat/`, `fix/`
 
 ## Pull request process
 
-1. Search [existing pull requests](https://github.com/debugly/fsplayer/pulls) to avoid duplicating work.
+1. Search [existing pull requests](https://github.com/debugly/flexplayer/pulls) to avoid duplicating work.
 2. Fork the repository and create your branch from the current development branch. Use that branch as your base instead of `main`.
 3. Verify that your changes build locally.
 4. Open a pull request against the current development branch and complete each section of the PR template.

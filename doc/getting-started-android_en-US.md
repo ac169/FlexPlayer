@@ -2,19 +2,19 @@
 
 # Getting started on Android
 
-The FSPlayer Android SDK is distributed as an AAR and supports Android 5.0 (API 21) and later. Release AARs include `arm64-v8a` and `armeabi-v7a`. Build from source if you need a different ABI. [Android build instructions](CONTRIBUTING_en-US.md#android-aar-and-aura-apk)
+The FlexPlayer Android SDK is distributed as an AAR and supports Android 5.0 (API 21) and later. Release AARs include `arm64-v8a` and `armeabi-v7a`. Build from source if you need a different ABI. [Android build instructions](CONTRIBUTING_en-US.md#android-aar-and-aura-apk)
 
 ## Add the SDK
 
-Make sure your dependency repositories include `mavenCentral()`, then add FSPlayer to your app module's `build.gradle`. This example uses `1.1.2`. The rendering options below describe the current source tree. Check the release notes for API availability in the version you use. [GitHub Releases](https://github.com/debugly/fsplayer/releases)
+Make sure your dependency repositories include `mavenCentral()`, then add FlexPlayer to your app module's `build.gradle`. This example uses `1.1.2`. The rendering options below describe the current source tree. Check the release notes for API availability in the version you use. [GitHub Releases](https://github.com/debugly/flexplayer/releases)
 
 ```groovy
 dependencies {
-    implementation 'io.github.debugly:fsplayer:1.1.2'
+    implementation 'io.github.debugly:flexplayer:1.1.2'
 }
 ```
 
-You can also download `fsplayer-<version>.aar` from the release page, place it in your app module's `libs/` directory, and add it with `implementation files('libs/fsplayer-<version>.aar')`. AARs built from the current source include the consumer keep rules required by JNI. R8 applies those rules automatically in the consuming app.
+You can also download `flexplayer-<version>.aar` from the release page, place it in your app module's `libs/` directory, and add it with `implementation files('libs/flexplayer-<version>.aar')`. AARs built from the current source include the consumer keep rules required by JNI. R8 applies those rules automatically in the consuming app.
 
 To play media over the network, add the internet permission to your app's `AndroidManifest.xml`.
 
@@ -31,21 +31,21 @@ import android.util.Log;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 
-import com.debugly.fsplayer.player.FSPlayer;
+import com.debugly.flexplayer.player.FlexPlayer;
 
 import java.io.IOException;
 
-private FSPlayer player;
+private FlexPlayer player;
 
 private void bindPlayer(SurfaceView surfaceView) {
     surfaceView.getHolder().addCallback(new SurfaceHolder.Callback() {
         @Override
         public void surfaceCreated(SurfaceHolder holder) {
             releasePlayer();
-            FSPlayer current = new FSPlayer();
+            FlexPlayer current = new FlexPlayer();
             player = current;
             current.setDisplay(holder);
-            current.setOption(FSPlayer.OPT_CATEGORY_PLAYER, "mediacodec", 1);
+            current.setOption(FlexPlayer.OPT_CATEGORY_PLAYER, "mediacodec", 1);
             current.setOnPreparedListener(mp -> mp.start());
             current.setOnErrorListener((mp, what, extra) -> {
                 Log.e("Playback", "Playback error " + what + "/" + extra);
@@ -90,7 +90,7 @@ private void releasePlayer() {
 Set the renderer before calling `prepareAsync()`. The default is `auto`.
 
 ```java
-player.setOption(FSPlayer.OPT_CATEGORY_PLAYER, "video-renderer", "auto");
+player.setOption(FlexPlayer.OPT_CATEGORY_PLAYER, "video-renderer", "auto");
 ```
 
 | Value | Behavior |
@@ -99,7 +99,7 @@ player.setOption(FSPlayer.OPT_CATEGORY_PLAYER, "video-renderer", "auto");
 | `opengl` | Uses OpenGL ES 3. |
 | `vulkan` | Prefers Vulkan and falls back to OpenGL ES 3 if initialization fails. Vulkan may still render software-decoded frames on devices without AHB support. |
 
-Set `mediacodec=1` to allow MediaCodec decoding. After preparation, check `getVideoDecoder() == FSPlayer.FFP_PROPV_DECODER_MEDIACODEC` to see whether MediaCodec is in use. To see the active rendering backend, create an `FSHudView` in your app, pass it to `attachHudView(hudView)`, and call `setShouldShowHudView(true)`. [Rendering and fallback](../ijkmedia/ijksdl/android/gles3/README.md)
+Set `mediacodec=1` to allow MediaCodec decoding. After preparation, check `getVideoDecoder() == FlexPlayer.FFP_PROPV_DECODER_MEDIACODEC` to see whether MediaCodec is in use. To see the active rendering backend, create an `FSHudView` in your app, pass it to `attachHudView(hudView)`, and call `setShouldShowHudView(true)`. [Rendering and fallback](../ijkmedia/ijksdl/android/gles3/README.md)
 
 Calling `setAllowHDRDirectDisplay(true)` permits direct HDR output. The current 8-bit Android render targets still tone-map HDR content to SDR.
 
@@ -126,7 +126,7 @@ Use `setAudioExtraDelay(seconds)` and `setSubtitleExtraDelay(seconds)` to adjust
 ```java
 // Fit while preserving the aspect ratio. Also available are
 // FS_SCALING_MODE_ASPECT_FILL and FS_SCALING_MODE_FILL.
-player.setScalingMode(FSPlayer.FS_SCALING_MODE_ASPECT_FIT);
+player.setScalingMode(FlexPlayer.FS_SCALING_MODE_ASPECT_FIT);
 player.setRotateDegrees(0.0f, 0.0f, 90.0f);
 
 // Brightness, saturation, and contrast. 1.0f keeps the original value.

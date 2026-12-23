@@ -1,5 +1,5 @@
-framework module FSPlayer {
-  umbrella header "FSPlayerKit.h"
+framework module FlexPlayer {
+  umbrella header "FlexPlayerKit.h"
   export *
   module * { export * }
 }

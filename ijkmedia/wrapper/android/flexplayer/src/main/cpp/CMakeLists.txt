@@ -95,7 +95,7 @@ target_include_directories(flexplayer PRIVATE
     "${UNI_DIR}/ass/ass-${ARCH}/include"
     "${YUV_DIR}/include")
 
-# 排查用（二分定位）：./gradlew :flexplayer:assembleDebug -PfsNoVulkan=1
+# 排查用（二分定位）：./gradlew :flexplayer:assembleDebug -PflNoVulkan=1
 # 让 SDL_VoutAndroid_CreateForVulkan 直接返回 NULL，用来判断崩溃是否来自 Vulkan 渲染器本身。
 if (flNoVulkan)
     add_compile_definitions(FL_NO_VULKAN=1)

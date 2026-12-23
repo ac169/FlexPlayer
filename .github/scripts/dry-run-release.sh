@@ -1,5 +1,5 @@
 #! /usr/bin/env bash
-# 本地演练 fsplayer-release.yml：每次都编全部平台，看 dist/ 和 notes 分别是什么。
+# 本地演练 flexplayer-release.yml：每次都编全部平台，看 dist/ 和 notes 分别是什么。
 # 编译产物用假文件代替，真跑版本号计算、notes 生成和发布组装。
 # 用法: dry-run-release.sh [beta]  —— 参数是 beta=true/false，默认 true
 set -uo pipefail
@@ -36,7 +36,7 @@ echo "[download] install 平台: ${PLATFORMS[*]}"
 
 # ---- 编译（用假产物代替）----
 mkdir -p dist
-for n in FSPlayer FSPlayer-iOS FSPlayer-macOS FSPlayer-tvOS; do
+for n in FlexPlayer FlexPlayer-iOS FlexPlayer-macOS FlexPlayer-tvOS; do
   mkdir -p "dist/$n"
   cp COPYING.LGPLv2.1 "dist/$n/LICENSE"
   cp NOTICE README.md CHANGELOG.md "dist/$n/"
@@ -52,8 +52,8 @@ classes = BytesIO()
 with ZipFile(classes, "w") as archive:
     for name, source in {"LICENSE": "COPYING.LGPLv2.1", "NOTICE": "NOTICE",
                          "README.md": "README.md", "CHANGELOG.md": "CHANGELOG.md"}.items():
-        archive.writestr(f"META-INF/fsplayer/{name}", Path(source).read_bytes())
-with ZipFile("dist/fsplayer-release.aar", "w") as aar:
+        archive.writestr(f"META-INF/flexplayer/{name}", Path(source).read_bytes())
+with ZipFile("dist/flexplayer-release.aar", "w") as aar:
     aar.writestr("classes.jar", classes.getvalue())
 PY
 
@@ -64,7 +64,7 @@ mv constants.env release-constants.env
 # ---- Stamp Version Into Artifacts ----
 ( set -a; . release-constants.env; set +a; echo "  VERSION=$VERSION"
   ./.github/scripts/xcframewrok/make-podspec.sh "$VERSION" >/dev/null
-  mv dist/fsplayer-release.aar "dist/fsplayer-${VERSION}.aar" )
+  mv dist/flexplayer-release.aar "dist/flexplayer-${VERSION}.aar" )
 
 # ---- Generate Release Notes ----
 .github/scripts/generate-release-notes.sh release-constants.env release-notes.md >/dev/null

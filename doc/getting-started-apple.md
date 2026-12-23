@@ -1,17 +1,17 @@
 **简体中文** · [English](getting-started-apple_en-US.md)
 
-## 在 iOS、macOS 和 tvOS 上接入 FSPlayer
+## 在 iOS、macOS 和 tvOS 上接入 FlexPlayer
 
 选择一种集成方式。示例中的版本号可以替换为所需的已发布版本。
 
 ### Swift Package Manager 集成
 
-在现有 Swift Package 的 `Package.swift` 中添加依赖，并关联到使用 FSPlayer 的 target（将 `MyLibrary` 替换为实际 target 名称）：
+在现有 Swift Package 的 `Package.swift` 中添加依赖，并关联到使用 FlexPlayer 的 target（将 `MyLibrary` 替换为实际 target 名称）：
 
 ```swift
 // 合并到 Package(...) 的 dependencies 中
 .package(
-    url: "https://github.com/debugly/fsplayer-spm.git",
+    url: "https://github.com/debugly/flexplayer-spm.git",
     exact: "1.1.3-beta-3"
 )
 
@@ -19,44 +19,44 @@
 .target(
     name: "MyLibrary",
     dependencies: [
-        .product(name: "FSPlayer", package: "fsplayer-spm")
+        .product(name: "FlexPlayer", package: "flexplayer-spm")
     ]
 )
 ```
 
-如果使用 Xcode App 工程，可通过 **File → Add Package Dependencies…** 添加同一仓库地址，再将 `FSPlayer` 产品关联到应用 target。
+如果使用 Xcode App 工程，可通过 **File → Add Package Dependencies…** 添加同一仓库地址，再将 `FlexPlayer` 产品关联到应用 target。
 
 ### CocoaPods 集成
 
 ```
-pod "FSPlayer", :podspec => 'https://github.com/debugly/fsplayer/releases/download/1.1.2/FSPlayer.spec.json'
+pod "FlexPlayer", :podspec => 'https://github.com/debugly/flexplayer/releases/download/1.1.2/FlexPlayer.spec.json'
 ```
 
 ### 直接集成 xcframework
 
-下载并解压 `FSPlayer.zip`，将其中的 `FSPlayer.xcframework` 添加到应用 target。 [GitHub Releases](https://github.com/debugly/fsplayer/releases)
+下载并解压 `FlexPlayer.zip`，将其中的 `FlexPlayer.xcframework` 添加到应用 target。 [GitHub Releases](https://github.com/debugly/flexplayer/releases)
 
 ### Git 子模块集成
 
-如果需要修改源码，可将 FSPlayer 添加为 Git 子模块，并在子模块目录中按平台安装依赖、运行 `./generate-proj.sh`。将生成的 `FSPlayer.xcodeproj` 加入应用工程或 workspace，再在应用 target 的 **General → Frameworks, Libraries, and Embedded Content** 中添加对应平台 target 生成的 `FSPlayer.framework`。 [开发环境与依赖安装](../CONTRIBUTING.md)
+如果需要修改源码，可将 FlexPlayer 添加为 Git 子模块，并在子模块目录中按平台安装依赖、运行 `./generate-proj.sh`。将生成的 `FlexPlayer.xcodeproj` 加入应用工程或 workspace，再在应用 target 的 **General → Frameworks, Libraries, and Embedded Content** 中添加对应平台 target 生成的 `FlexPlayer.framework`。 [开发环境与依赖安装](../CONTRIBUTING.md)
 
 ## 常用功能
 
 ### 日志级别
 
 ```objc
-#import <FSPlayer/FSPlayer.h>
-[FSPlayer setLogLevel:FS_LOG_DEBUG];
+#import <FlexPlayer/FlexPlayer.h>
+[FlexPlayer setLogLevel:FS_LOG_DEBUG];
 ```
 
 ### 播放
 
 ```objc
-#import <FSPlayer/FSPlayerKit.h>
+#import <FlexPlayer/FlexPlayerKit.h>
 
 FSOptions *options = [FSOptions optionsByDefault];
 NSString *mediaURL = @"https://example.com/video.mov"; // 替换为实际播放地址
-self.player = [[FSPlayer alloc] initWithContent:mediaURL options:options];
+self.player = [[FlexPlayer alloc] initWithContent:mediaURL options:options];
 
 UIView<FSVideoOutputProtocol> *playerView = self.player.view;
 playerView.frame = self.playerContainer.bounds;
@@ -110,7 +110,7 @@ self.player.shouldAutoplay = YES;
 options.showHudView = self.shouldShowHudView;
 // 为 HTTP seek 请求设置备用认证方式，1 表示 Basic。
 [options setFormatOptionValue:@"1" forKey:@"auth_type2"];
-// 使用 FSPlayer 的 ijkhls 协议时，让分片请求额外继承 ijkapplication 选项。
+// 使用 FlexPlayer 的 ijkhls 协议时，让分片请求额外继承 ijkapplication 选项。
 [options setFormatOptionValue:@"ijkapplication" forKey:@"seg_inherit_options"];
 //设置cookie
 [options setFormatOptionValue:@"test=cookie" forKey:@"cookies"];
@@ -167,15 +167,15 @@ options.showHudView = self.shouldShowHudView;
 
 通过 `subtitlePreference` 设置字体、文字颜色、描边颜色和背景颜色等。
 
-内嵌的音视频字幕流在 prepared 之后，会通过 FSPlayerIsPreparedToPlayNotification 通知，然后从 self.player.monitor.mediaMeta 里获取到流信息。
+内嵌的音视频字幕流在 prepared 之后，会通过 FlexPlayerIsPreparedToPlayNotification 通知，然后从 self.player.monitor.mediaMeta 里获取到流信息。
 
-当手动挂载字幕流或者关闭流之后，会通过 FSPlayerSelectedStreamDidChangeNotification 通知，然后重新获取 mediaMeta 字典拿到最新流信息。
+当手动挂载字幕流或者关闭流之后，会通过 FlexPlayerSelectedStreamDidChangeNotification 通知，然后重新获取 mediaMeta 字典拿到最新流信息。
 
 ### 设置画面填充模式
 
 在默认渲染视图上设置 `scalingMode`。可选择等比适配 `FSScalingModeAspectFit`、等比填满 `FSScalingModeAspectFill` 或拉伸填满 `FSScalingModeFill`。
 
-使用画面控制接口时，导入 `<FSPlayer/FSVideoRenderingProtocol.h>`。自定义渲染视图需实现相应的接口。
+使用画面控制接口时，导入 `<FlexPlayer/FSVideoRenderingProtocol.h>`。自定义渲染视图需实现相应的接口。
 
 ### 逐帧播放
 

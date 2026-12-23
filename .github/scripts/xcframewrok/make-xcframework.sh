@@ -19,7 +19,7 @@ set -e
 REPO_ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)
 EXAMPLES_DIR="$REPO_ROOT/examples"
 OUTPUT_DIR="$REPO_ROOT/build/xcframework"
-FRAMEWORK=FSPlayer.framework
+FRAMEWORK=FlexPlayer.framework
 
 ios=("$EXAMPLES_DIR/ios/Release-iphoneos" "$EXAMPLES_DIR/ios/Release-iphonesimulator")
 macos=("$EXAMPLES_DIR/macos/Release")
@@ -49,21 +49,21 @@ create_one_xcframework() {
 
 case "${1:-all_and_platforms}" in
     all)
-        create_one_xcframework "$OUTPUT_DIR/FSPlayer.xcframework" "${macos[@]}" "${ios[@]}" "${tvos[@]}"
+        create_one_xcframework "$OUTPUT_DIR/FlexPlayer.xcframework" "${macos[@]}" "${ios[@]}" "${tvos[@]}"
         ;;
     ios)
-        create_one_xcframework "$OUTPUT_DIR/ios/FSPlayer.xcframework" "${ios[@]}"
+        create_one_xcframework "$OUTPUT_DIR/ios/FlexPlayer.xcframework" "${ios[@]}"
         ;;
     macos)
-        create_one_xcframework "$OUTPUT_DIR/macos/FSPlayer.xcframework" "${macos[@]}"
+        create_one_xcframework "$OUTPUT_DIR/macos/FlexPlayer.xcframework" "${macos[@]}"
         ;;
     tvos)
-        create_one_xcframework "$OUTPUT_DIR/tvos/FSPlayer.xcframework" "${tvos[@]}"
+        create_one_xcframework "$OUTPUT_DIR/tvos/FlexPlayer.xcframework" "${tvos[@]}"
         ;;
     *)
-        create_one_xcframework "$OUTPUT_DIR/FSPlayer.xcframework" "${macos[@]}" "${ios[@]}" "${tvos[@]}"
-        create_one_xcframework "$OUTPUT_DIR/ios/FSPlayer.xcframework" "${ios[@]}"
-        create_one_xcframework "$OUTPUT_DIR/macos/FSPlayer.xcframework" "${macos[@]}"
-        create_one_xcframework "$OUTPUT_DIR/tvos/FSPlayer.xcframework" "${tvos[@]}"
+        create_one_xcframework "$OUTPUT_DIR/FlexPlayer.xcframework" "${macos[@]}" "${ios[@]}" "${tvos[@]}"
+        create_one_xcframework "$OUTPUT_DIR/ios/FlexPlayer.xcframework" "${ios[@]}"
+        create_one_xcframework "$OUTPUT_DIR/macos/FlexPlayer.xcframework" "${macos[@]}"
+        create_one_xcframework "$OUTPUT_DIR/tvos/FlexPlayer.xcframework" "${tvos[@]}"
         ;;
 esac

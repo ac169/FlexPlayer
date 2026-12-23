@@ -1,14 +1,14 @@
 {
-  "name": "FSPlayer-tvOS",
+  "name": "FlexPlayer-tvOS",
   "version": "__VERSION__",
-  "summary": "FSPlayer is a free (as in freedom) media player for tvOS apps.",
-  "description": "FSPlayer is a free (as in freedom) media player for tvOS apps.\n\nIt supports a wide variety of media file formats, audio and video codecs, and subtitle types.",
-  "homepage": "https://github.com/debugly/fsplayer",
-  "documentation_url": "https://github.com/debugly/fsplayer",
-  "social_media_url": "https://github.com/debugly/fsplayer",
+  "summary": "FlexPlayer is a free (as in freedom) media player for tvOS apps.",
+  "description": "FlexPlayer is a free (as in freedom) media player for tvOS apps.\n\nIt supports a wide variety of media file formats, audio and video codecs, and subtitle types.",
+  "homepage": "https://github.com/debugly/flexplayer",
+  "documentation_url": "https://github.com/debugly/flexplayer",
+  "social_media_url": "https://github.com/debugly/flexplayer",
   "license": {
     "type": "LGPL-2.1-or-later",
-    "file": "FSPlayer-tvOS/LICENSE"
+    "file": "FlexPlayer-tvOS/LICENSE"
   },
   "authors": {
     "MattReach": "qianlongxu@gmail.com"
@@ -17,14 +17,14 @@
     "tvos": "12.0"
   },
   "source": {
-    "http": "https://github.com/debugly/fsplayer/releases/download/__VERSION__/FSPlayer-tvOS.zip"
+    "http": "https://github.com/debugly/flexplayer/releases/download/__VERSION__/FlexPlayer-tvOS.zip"
   },
   "preserve_paths": [
-    "FSPlayer-tvOS/README.md",
-    "FSPlayer-tvOS/CHANGELOG.md",
-    "FSPlayer-tvOS/LICENSE"
+    "FlexPlayer-tvOS/README.md",
+    "FlexPlayer-tvOS/CHANGELOG.md",
+    "FlexPlayer-tvOS/LICENSE"
   ],
-  "vendored_frameworks": "FSPlayer.xcframework",
+  "vendored_frameworks": "FlexPlayer.xcframework",
   "libraries": [
     "z",
     "iconv",

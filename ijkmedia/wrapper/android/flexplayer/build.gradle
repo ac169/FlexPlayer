@@ -22,8 +22,8 @@ android {
                 // abiFilters(*((project.findProperty("abiFilters") ?: "arm64-v8a").split(",")))
                 // abiFilters "arm64-v8a", "armeabi-v7a", "x86_64", "x86"
                 abiFilters(*((project.findProperty("abiFilters") ?: "arm64-v8a,armeabi-v7a,x86_64,x86").toString().split(",")*.trim()))
-                // 排查用（二分定位）：./gradlew :flexplayer:assembleDebug -PfsNoVulkan=1
-                arguments "-DfsNoVulkan=" + (project.findProperty("flNoVulkan") ?: "0")
+                // 排查用（二分定位）：./gradlew :flexplayer:assembleDebug -PflNoVulkan=1
+                arguments "-DflNoVulkan=" + (project.findProperty("flNoVulkan") ?: "0")
             }
         }
         targetSdk 34

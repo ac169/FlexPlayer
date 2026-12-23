@@ -26,9 +26,9 @@ jobs:
     name: build-aura-apk
     # pin ubuntu-24.04：ubuntu-latest 将在 2026-10-19 迁移到 Ubuntu 26，自带 Android SDK 环境可能变化
     runs-on: ubuntu-24.04
-    # 复用 fsplayer-maven environment 里的 keystore secret（正式签名）；该 environment
+    # 复用 flexplayer-maven environment 里的 keystore secret（正式签名）；该 environment
     # 没有保护规则，不会卡住运行。没配 keystore 就退回 debug 签名。
-    environment: fsplayer-maven
+    environment: flexplayer-maven
 
     steps:
     - name: Checkout
@@ -42,11 +42,11 @@ jobs:
     # 这个 workflow 只在含 examples/android/ 的分支上有效；被 cherry-pick 到其它分支时静默跳过
     - name: Check android project present
       run: |
-        if [[ -f examples/android/settings.gradle && -f ijkmedia/wrapper/android/fsplayer/build.gradle ]]; then
+        if [[ -f examples/android/settings.gradle && -f ijkmedia/wrapper/android/flexplayer/build.gradle ]]; then
           echo "HAS_ANDROID=1" >> "$GITHUB_ENV"
         else
           echo "HAS_ANDROID=0" >> "$GITHUB_ENV"
-          echo "::notice::Aura or its local FSPlayer SDK is missing on ${GITHUB_REF_NAME}, nothing to build"
+          echo "::notice::Aura or its local FlexPlayer SDK is missing on ${GITHUB_REF_NAME}, nothing to build"
         fi
 
     - name: Set up JDK 17
@@ -75,7 +75,7 @@ jobs:
     - name: Download Pre Compiled Dependencies
       if: ${{ env.HAS_ANDROID == '1' }}
       run: |
-        ./FFToolChain/main.sh install -p android -l 'ass yuv ffmpeg'
+        ./flexffmpeg/main.sh install -p android -l 'ass yuv ffmpeg'
 
     - name: Decode release keystore
       if: ${{ env.HAS_ANDROID == '1' }}

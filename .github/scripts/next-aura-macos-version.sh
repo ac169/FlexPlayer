@@ -3,7 +3,7 @@
 # 查询失败时停止；没有正式版本 tag 时从 0.0.1 开始。
 set -euo pipefail
 
-REPO="${1:-${GITHUB_REPOSITORY:-debugly/fsplayer}}"
+REPO="${1:-${GITHUB_REPOSITORY:-debugly/flexplayer}}"
 TAGS=$(gh api --paginate "repos/${REPO}/git/matching-refs/tags/Aura-macos-" --jq '.[].ref')
 PREV_VERSION=$(
   printf '%s\n' "$TAGS" |

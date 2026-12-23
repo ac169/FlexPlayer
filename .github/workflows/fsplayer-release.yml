@@ -1,5 +1,5 @@
-name: fsplayer-release
-# Android 和 Apple 用同一个 job：两边都是 macOS runner（FFToolChain 本来就能在
+name: flexplayer-release
+# Android 和 Apple 用同一个 job：两边都是 macOS runner（flexffmpeg 本来就能在
 # macOS 上交叉编译 Android），共用一次 checkout、一次 NDK 安装，产物也在同一个
 # 工作目录里，不用通过 artifact 来回搬。每次发布都编全部平台。
 #
@@ -25,7 +25,7 @@ jobs:
     runs-on: macos-26
     # 发布用的凭据（Portal token + GPG）放在这个 environment 里，job 不声明就读不到
     # secrets.MAVEN_CENTRAL_*/GPG_*。
-    environment: fsplayer-maven
+    environment: flexplayer-maven
     # GH_TOKEN 要在 job 上给，Determine Version 那步要靠它跑 gh release list
     # 来算 beta 序号；runner 上没有 gh 的 keyring 凭据，缺了这个 token 时
     # next-beta-version.sh 会直接失败（它刻意不做兜底，见那里的注释）。
@@ -87,12 +87,12 @@ jobs:
 
         for p in "${PLATFORMS[@]}"; do
           echo "::group::install $p"
-          ./FFToolChain/main.sh install -p "$p" -l 'ass ffmpeg'
+          ./flexffmpeg/main.sh install -p "$p" -l 'ass ffmpeg'
           echo "::endgroup::"
         done
 
-        # Android 构建显式安装 libyuv，供 FSPlayer 原生链接。
-        ./FFToolChain/main.sh install -p android -l 'ass yuv ffmpeg'
+        # Android 构建显式安装 libyuv，供 FlexPlayer 原生链接。
+        ./flexffmpeg/main.sh install -p android -l 'ass yuv ffmpeg'
 
     - name: Build Apple Frameworks
       run: |
@@ -103,11 +103,11 @@ jobs:
         ./.github/scripts/xcframewrok/make-xcframework.sh
 
     # 四个 ZIP 与 AAR 共用同一份许可证和分发说明。
-    # Android Java resources 会进入 AAR 内 classes.jar 的 META-INF/fsplayer/。
+    # Android Java resources 会进入 AAR 内 classes.jar 的 META-INF/flexplayer/。
     - name: Prepare Distribution Documents
       run: |
         set -euo pipefail
-        docs="ijkmedia/wrapper/android/fsplayer/src/main/resources/META-INF/fsplayer"
+        docs="ijkmedia/wrapper/android/flexplayer/src/main/resources/META-INF/flexplayer"
         mkdir -p "$docs"
         cp COPYING.LGPLv2.1 "$docs/LICENSE"
         cp NOTICE README.md CHANGELOG.md "$docs/"
@@ -130,17 +130,17 @@ jobs:
         }
 
         mkdir -p dist
-        package_dist "FSPlayer" "build/xcframework/FSPlayer.xcframework"
-        package_dist "FSPlayer-iOS" "build/xcframework/ios/FSPlayer.xcframework"
-        package_dist "FSPlayer-macOS" "build/xcframework/macos/FSPlayer.xcframework"
-        package_dist "FSPlayer-tvOS" "build/xcframework/tvos/FSPlayer.xcframework"
+        package_dist "FlexPlayer" "build/xcframework/FlexPlayer.xcframework"
+        package_dist "FlexPlayer-iOS" "build/xcframework/ios/FlexPlayer.xcframework"
+        package_dist "FlexPlayer-macOS" "build/xcframework/macos/FlexPlayer.xcframework"
+        package_dist "FlexPlayer-tvOS" "build/xcframework/tvos/FlexPlayer.xcframework"
         ls -l dist
 
     - name: Build AAR
       working-directory: ijkmedia/wrapper/android
       run: |
         set -euo pipefail
-        ./gradlew :fsplayer:assembleRelease \
+        ./gradlew :flexplayer:assembleRelease \
           -PabiFilters="arm64-v8a,armeabi-v7a" \
           --no-daemon --stacktrace
 
@@ -149,7 +149,7 @@ jobs:
       run: |
         set -euo pipefail
         mkdir -p dist
-        cp ijkmedia/wrapper/android/fsplayer/build/outputs/aar/fsplayer-release.aar dist/fsplayer-release.aar
+        cp ijkmedia/wrapper/android/flexplayer/build/outputs/aar/flexplayer-release.aar dist/flexplayer-release.aar
         ls -l dist
 
     - name: Verify Distribution Documents
@@ -164,15 +164,15 @@ jobs:
             "LICENSE": Path("COPYING.LGPLv2.1").read_bytes(),
             **{name: Path(name).read_bytes() for name in ("NOTICE", "README.md", "CHANGELOG.md")},
         }
-        for name in ("FSPlayer", "FSPlayer-iOS", "FSPlayer-macOS", "FSPlayer-tvOS"):
+        for name in ("FlexPlayer", "FlexPlayer-iOS", "FlexPlayer-macOS", "FlexPlayer-tvOS"):
             with ZipFile(f"dist/{name}.zip") as archive:
                 for document, expected in documents.items():
                     if archive.read(document) != expected:
                         raise RuntimeError(f"{name}.zip: incorrect {document}")
-        with ZipFile("dist/fsplayer-release.aar") as aar:
+        with ZipFile("dist/flexplayer-release.aar") as aar:
             with ZipFile(BytesIO(aar.read("classes.jar"))) as classes:
                 for document, expected in documents.items():
-                    if classes.read(f"META-INF/fsplayer/{document}") != expected:
+                    if classes.read(f"META-INF/flexplayer/{document}") != expected:
                         raise RuntimeError(f"AAR: incorrect {document}")
         print("Verified LICENSE, NOTICE, README.md and CHANGELOG.md in all five packages")
         PY
@@ -201,10 +201,10 @@ jobs:
         set -a; source release-constants.env; set +a
         echo "version: $VERSION"
         ./.github/scripts/xcframewrok/make-podspec.sh "$VERSION"
-        mv dist/fsplayer-release.aar "dist/fsplayer-${VERSION}.aar"
+        mv dist/flexplayer-release.aar "dist/flexplayer-${VERSION}.aar"
 
     # 发布前最后一步才生成说明。放这么靠后是因为 third-party 要读
-    # FFToolChain 的产物目录，Changelog 要读 tag，越接近发布时刻读到的状态越准。
+    # flexffmpeg 的产物目录，Changelog 要读 tag，越接近发布时刻读到的状态越准。
     #
     # Apple 和 Android 两个部分一次写出：它们挂在同一个 release、共用同一个版本号，
     # 说明本身也只有一份。内容仍分开讲——两边的坐标和 third-party 不能互相替代。
@@ -233,40 +233,40 @@ jobs:
 
         echo "::notice::发布 ${TAG}：${#ASSETS[@]} 个资产"
         gh release create "$TAG" --target "$GITHUB_REF_NAME" \
-          --title "FSPlayer ${TAG}" --notes-file release-notes.md "${ASSETS[@]}"
+          --title "FlexPlayer ${TAG}" --notes-file release-notes.md "${ASSETS[@]}"
 
     # 跨仓库 dispatch 必须用 PAT / GitHub App token：内建的 github.token 只在
-    # 触发它的仓库里有权限，dispatch fsplayer-spm 一律 403
+    # 触发它的仓库里有权限，dispatch flexplayer-spm 一律 403
     # （Resource not accessible by integration）。给本 workflow 加
     # permissions: actions: write 也没用，别再试那条路。
     # 和 homebrew-aura 一样：直接改文件、推 commit，spm 那边不跑任何 workflow。
     # 这次发布对 spm 的唯一动作就是把 Package.swift 的 url/checksum 指到新版本，
     # 再补一个版本 tag，SPM 就能解析。用部署密钥（只对这一个仓库有写权限），
     # 不需要账号级 token，也不需要跨仓调 API。
-    - name: Update fsplayer-spm package
+    - name: Update flexplayer-spm package
       env:
         SPM_DEPLOY_KEY: ${{ secrets.SPM_DEPLOY_KEY }}
       run: |
         set -euo pipefail
         if [[ -z "$SPM_DEPLOY_KEY" ]]; then
-          echo "::error::请在 Environments -> fsplayer-maven 配置 SPM_DEPLOY_KEY（fsplayer-spm 的写权限部署密钥私钥）"
+          echo "::error::请在 Environments -> flexplayer-maven 配置 SPM_DEPLOY_KEY（flexplayer-spm 的写权限部署密钥私钥）"
           exit 1
         fi
         set -a; source release-constants.env; set +a
 
-        CHECKSUM=$(swift package compute-checksum dist/FSPlayer.zip)
-        echo "::notice::FSPlayer.zip 校验和：${CHECKSUM}"
+        CHECKSUM=$(swift package compute-checksum dist/FlexPlayer.zip)
+        echo "::notice::FlexPlayer.zip 校验和：${CHECKSUM}"
 
         KEY="$RUNNER_TEMP/spm-deploy-key"
         install -m 600 /dev/null "$KEY"
         printf '%s\n' "$SPM_DEPLOY_KEY" > "$KEY"
         export GIT_SSH_COMMAND="ssh -i $KEY -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
 
-        SPM_DIR=$(mktemp -d "$RUNNER_TEMP/fsplayer-spm.XXXXXX")
-        git clone --depth 1 git@github.com:debugly/fsplayer-spm.git "$SPM_DIR"
+        SPM_DIR=$(mktemp -d "$RUNNER_TEMP/flexplayer-spm.XXXXXX")
+        git clone --depth 1 git@github.com:debugly/flexplayer-spm.git "$SPM_DIR"
         cd "$SPM_DIR"
 
-        URL="https://github.com/debugly/fsplayer/releases/download/${VERSION}/FSPlayer.zip"
+        URL="https://github.com/debugly/flexplayer/releases/download/${VERSION}/FlexPlayer.zip"
         # -i.bak 而不是 -i ''：runner 上是 macOS，但这样在 Linux 上也能跑。
         sed -i.bak "s|^[[:space:]]*url:.*|            url: \"$URL\",|g"  Package.swift
         sed -i.bak "s|checksum:.*|checksum: \"$CHECKSUM\"|g"           Package.swift
@@ -305,7 +305,7 @@ jobs:
       run: |
         set -euo pipefail
         set -a; source release-constants.env; set +a
-        echo "::notice::Publish to Maven Central 已临时禁用；本次版本为 io.github.debugly:fsplayer:${VERSION}（未发布到 Central）"
+        echo "::notice::Publish to Maven Central 已临时禁用；本次版本为 io.github.debugly:flexplayer:${VERSION}（未发布到 Central）"
     # 下面是原实现，恢复时整段取消注释：
     #
     #   env:
@@ -325,16 +325,16 @@ jobs:
     #     set -a; source release-constants.env; set +a
     #     chmod +x ijkmedia/wrapper/android/gradlew
     #     cd ijkmedia/wrapper/android
-    #     ./gradlew :fsplayer:publishAndReleaseToMavenCentral \
+    #     ./gradlew :flexplayer:publishAndReleaseToMavenCentral \
     #       -PabiFilters="arm64-v8a,armeabi-v7a" \
     #       -PversionName="$VERSION" \
     #       --no-daemon --stacktrace
-    #     echo "::notice::fsplayer:${VERSION} 已发布到 Maven Central，同步通常需要几分钟"
+    #     echo "::notice::flexplayer:${VERSION} 已发布到 Maven Central，同步通常需要几分钟"
 
     # artifact 是给 CI 自查用的（run 页面底部，需要登录 GitHub 才能下载）。
     - name: Upload artifacts
       uses: actions/upload-artifact@v7
       with:
-        name: fsplayer-release
+        name: flexplayer-release
         path: dist/
         retention-days: 30

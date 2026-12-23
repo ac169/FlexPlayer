@@ -1,3 +1,4 @@
 [submodule "flexffmpeg"]
 	path = flexffmpeg
-	url = git@github.com:ac169/FlexFFmpeg.git
+	url = https://github.com/ac169/FlexFFmpeg.git
+	branch = main

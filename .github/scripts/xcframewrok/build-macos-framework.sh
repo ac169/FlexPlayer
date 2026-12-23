@@ -20,11 +20,11 @@ REPO_ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)
 PLATFORM_DIR="$REPO_ROOT/examples/macos"
 cd "$PLATFORM_DIR"
 
-PROJECT_NAME="$REPO_ROOT/FSPlayer.xcodeproj"
+PROJECT_NAME="$REPO_ROOT/FlexPlayer.xcodeproj"
 if [[ ! -d "$PROJECT_NAME" ]]; then
     "$REPO_ROOT/generate-proj.sh"
 fi
-TARGET_NAME="FSPlayer-macOS"
+TARGET_NAME="FlexPlayer-macOS"
 
 WORK_DIR="Release"
 

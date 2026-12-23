@@ -1,7 +1,7 @@
 ## 画中画（Picture in Picture）实现与踩坑记录
 
 适用范围：iOS 15+ / macOS 12+。渲染走 `FSMetalView`（`AVSampleBufferDisplayLayer` 作为画中画内容源），
-控制器封装在 `FSPlayer` 里，示例接入见 iOS `FSMoviePlayerViewController`、macOS `MRRootViewController`。
+控制器封装在 `FlexPlayer` 里，示例接入见 iOS `FSMoviePlayerViewController`、macOS `MRRootViewController`。
 
 ### 架构要点
 
@@ -10,7 +10,7 @@
   生成 `CMSampleBuffer` 喂给内容层（`FSMetalView -enqueuePictureInPictureSampleBuffer:`），只转换一次。
 - 内容层挂在一个**普通容器视图**下，不能直接挂到 `CAMetalLayer` 上：AVKit 会给内容层建 host view 并按父层
   坐标算几何，`CAMetalLayer` 下会算出 NaN，AppKit 校验几何直接崩（`Invalid view geometry: x is NaN`）。
-- `FSPlayer` 不是 `UIViewController`，界面层级（隐藏/恢复播放页）必须交给宿主，核心库只负责喂帧、状态同步、
+- `FlexPlayer` 不是 `UIViewController`，界面层级（隐藏/恢复播放页）必须交给宿主，核心库只负责喂帧、状态同步、
   发通知/回调。
 
 ### 坑 1：进入画中画后画面停止更新
@@ -21,16 +21,16 @@
 产出帧（ff_vout 线程无条件 enqueue），播放器一关，解码停止 → 不再有新帧。
 
 **修复**：画中画激活期间，`viewDidDisappear:` 不要关闭播放器；用一个静态强引用兜住被 dismiss 的播放页，防止它
-连同 `FSPlayer` 一起释放。`AVSampleBufferDisplayLayer` 内容源靠 enqueue 的 buffer 驱动，离屏也能继续显示，
+连同 `FlexPlayer` 一起释放。`AVSampleBufferDisplayLayer` 内容源靠 enqueue 的 buffer 驱动，离屏也能继续显示，
 只要播放器别停、承载 VC 别析构即可——不需要把渲染视图强留在窗口里。
 
 ### 坑 2：点击画中画“返回 App”崩溃
 
 **根因**：核心库在 `restoreUserInterfaceForPictureInPictureStopWithCompletionHandler:` 里对 `self`（一个
-`FSPlayer`）调用了 `presentViewController:`，而它根本不是 `UIViewController`；加上 dismiss 后没人强引用该 VC，
+`FlexPlayer`）调用了 `presentViewController:`，而它根本不是 `UIViewController`；加上 dismiss 后没人强引用该 VC，
 可能已析构。
 
-**修复**：`FSPlayer` 暴露 `pictureInPictureRestoreUIHandler` 回调，恢复界面交给宿主（宿主重新 present 播放页后
+**修复**：`FlexPlayer` 暴露 `pictureInPictureRestoreUIHandler` 回调，恢复界面交给宿主（宿主重新 present 播放页后
 回调 `completionHandler`）；未设置回调时核心库直接 `completionHandler(YES)`，不做任何界面操作、也不崩。
 
 ### 坑 3：画中画窗口不显示时长 / 进度
@@ -38,7 +38,7 @@
 **根因**：`AVSampleBufferDisplayLayer` 没有 `controlTimebase`，AVKit 无从推算“当前时间”，于是时长和进度条
 都不显示（纯喂帧 + `DisplayImmediately` 是直播模式，本就没有进度）。
 
-**修复**：`preparePictureInPicture` 时给内容层挂一个 `CMTimebase`（host clock 驱动），`FSPlayer` 通过
+**修复**：`preparePictureInPicture` 时给内容层挂一个 `CMTimebase`（host clock 驱动），`FlexPlayer` 通过
 `-updatePictureInPictureTimebaseWithTime:rate:` 设锚点时间与速率；配合 delegate 的
 `pictureInPictureControllerTimeRangeForPlayback:` 返回 `[0, duration]`，进度/时长就能显示。timebase 设好
 rate 后自行随墙钟推进，无需逐帧更新。
@@ -51,7 +51,7 @@ rate 后自行随墙钟推进，无需逐帧更新。
 **根因**：AVKit 会缓存 `AVPictureInPictureSampleBufferPlaybackDelegate` 的返回值，必须调用
 `invalidatePlaybackState` 才会重新查询暂停状态与时间轴。
 
-**修复**：`FSPlayer` 新增 `syncPictureInPicturePlaybackState`（更新 timebase + `invalidatePlaybackState`，
+**修复**：`FlexPlayer` 新增 `syncPictureInPicturePlaybackState`（更新 timebase + `invalidatePlaybackState`，
 主线程执行），在 play / pause / seek 完成 / 播放状态变化（含结束、出错）/ 控制器准备 / 启动 PiP 各处调用。
 注意 `postEvent:` 本身在主线程（`performSelectorOnMainThread`），消息回调里可直接调。
 

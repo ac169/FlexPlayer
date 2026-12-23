@@ -35,7 +35,7 @@
 
 - fix some intel device display green screen or snow pixel screen bug
 - optimize subtitle logic
-- FSPlayer support sync destroy
+- FlexPlayer support sync destroy
 
 ## tag 1.0.8
 
@@ -81,10 +81,10 @@
 ## tag 1.0.4
 
 - rename ijk\_ass\_\* to fs\_ass\_\*
-- user agent use **fsplayer** instead of ijkplayer by default
+- user agent use **flexplayer** instead of ijkplayer by default
 - update dar、scaling、rotate、color preference refresh picture automatically
 - fix some mp4 can't smoothly play bug #64
-- FSPlayer support async relese  by default #70
+- FlexPlayer support async relese  by default #70
 - improve rotate animation experience #76
 - deprecate initWithContentURL and initWithMoreContent API #78
 

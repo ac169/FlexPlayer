@@ -2,18 +2,18 @@
 
 ## FlexPlayer
 
-[![FSPlayer Version](https://img.shields.io/github/v/release/debugly/fsplayer?filter=%21Aura-%2A&sort=semver&color=green)](https://github.com/debugly/fsplayer/releases)
+[![FlexPlayer Version](https://img.shields.io/github/v/release/debugly/flexplayer?filter=%21Aura-%2A&sort=semver&color=green)](https://github.com/debugly/flexplayer/releases)
 ![iOS 12.0](https://img.shields.io/badge/iOS-12.0-blue)
 ![macOS 10.14](https://img.shields.io/badge/macOS-10.14-blue)
 ![tvOS 12.0](https://img.shields.io/badge/tvOS-12.0-blue)
 ![Android 5.0](https://img.shields.io/badge/Android-4.4-blue)
-![GitHub License](https://img.shields.io/github/license/debugly/fsplayer)
+![GitHub License](https://img.shields.io/github/license/debugly/flexplayer)
 
 </div>
 
 ## Why FlexPlayer
 
-**FlexPlayer** is a cross-platform media player engine derived from [debugly/fsplayer](https://github.com/debugly/fsplayer) (`v1.1.3`) and [ijkplayer](https://github.com). While preserving upstream capabilities such as FFmpeg 8 decoding, ASS subtitle rendering, and 4K/HDR playback, this project focuses on **Android runtime resilience and legacy device compatibility**.
+**FlexPlayer** is a cross-platform media player engine derived from [debugly/flexplayer](https://github.com/debugly/flexplayer) (`v1.1.3`) and [ijkplayer](https://github.com). While preserving upstream capabilities such as FFmpeg 8 decoding, ASS subtitle rendering, and 4K/HDR playback, this project focuses on **Android runtime resilience and legacy device compatibility**.
 
 ### Key Enhancements (Compared to Upstream v1.1.3)
 
