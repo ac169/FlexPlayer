@@ -3,7 +3,7 @@
 //  AuraPlayer
 //
 //  Created by debugly on 2021/11/1.
-//  Copyright © 2021 FSPlayer Mac. All rights reserved.
+//  Copyright © 2021 FlexPlayer Mac. All rights reserved.
 //
 
 #import "MRRootViewController.h"
@@ -11,8 +11,8 @@
 #import "MRDragView.h"
 #import "MRUtil+SystemPanel.h"
 #import "MRHoverColorButton.h"
-#import <FSPlayer/FSPlayer.h>
-#import <FSPlayer/FSPlayerKit.h>
+#import <FlexPlayer/FlexPlayer.h>
+#import <FlexPlayer/FlexPlayerKit.h>
 #import "MRRenderViewAuxProxy.h"
 #import "NSFileManager+Sandbox.h"
 #import "MRTrackingView.h"
@@ -87,7 +87,7 @@ static NSString *MRFormatPlayedTime(double currentPosition, double duration) {
 
 @end
 
-@interface MRRootViewController ()<MRDragViewDelegate,MRTrackingViewDelegate,NSMenuDelegate,FSVideoRenderingDelegate>
+@interface MRRootViewController ()<MRDragViewDelegate,MRTrackingViewDelegate,NSMenuDelegate,FLVideoRenderingDelegate>
 
 @property (nonatomic, weak) IBOutlet NSView *playerContainer;
 @property (nonatomic, weak) IBOutlet NSView *siderBarContainer;
@@ -102,7 +102,7 @@ static NSString *MRFormatPlayedTime(double currentPosition, double duration) {
 //
 @property (nonatomic, assign) int tickCount;
 //player
-@property (nonatomic, strong) FSPlayer * player;
+@property (nonatomic, strong) FlexPlayer * player;
 @property (nonatomic, strong) NSMutableArray *playList;
 @property (nonatomic, strong) NSMutableDictionary<NSString *, NSData *> *playlistBookmarks;
 @property (nonatomic, strong) NSMutableDictionary<NSString *, NSDictionary *> *playlistMeta;
@@ -1228,8 +1228,8 @@ typedef NS_ENUM(NSInteger, MRSidebarType) {
 
 - (void)applyBackgroundBlurInView:(NSView *)view image:(NSImage *)image
 {
-    if ([view conformsToProtocol:@protocol(FSVideoRenderingProtocol)]) {
-        NSView<FSVideoRenderingProtocol> *renderer = (NSView<FSVideoRenderingProtocol> *)view;
+    if ([view conformsToProtocol:@protocol(FLVideoRenderingProtocol)]) {
+        NSView<FLVideoRenderingProtocol> *renderer = (NSView<FLVideoRenderingProtocol> *)view;
         renderer.backgroundBlurIterations = 3;
         renderer.backgroundBlurSigma = 30.0;
         renderer.backgroundImage = image;
@@ -1249,8 +1249,8 @@ typedef NS_ENUM(NSInteger, MRSidebarType) {
 
 - (void)videoRenderingViewApplyTransparency:(BOOL)transparent inView:(NSView *)view
 {
-    if ([view conformsToProtocol:@protocol(FSVideoRenderingProtocol)]) {
-        NSView<FSVideoRenderingProtocol> *renderer = (NSView<FSVideoRenderingProtocol> *)view;
+    if ([view conformsToProtocol:@protocol(FLVideoRenderingProtocol)]) {
+        NSView<FLVideoRenderingProtocol> *renderer = (NSView<FLVideoRenderingProtocol> *)view;
         [renderer setBackgroundColor:0 g:0 b:0 transparent:transparent];
         [self superViewAndWindowsApplyTransparency:transparent fromView:view.superview];
         return;
@@ -1275,10 +1275,10 @@ typedef NS_ENUM(NSInteger, MRSidebarType) {
     [self applyPlayerTransparencySetting];
 }
 
-- (NSView <FSVideoRenderingProtocol> *)renderingView
+- (NSView <FLVideoRenderingProtocol> *)renderingView
 {
-    if ([self.player.view conformsToProtocol:@protocol(FSVideoRenderingProtocol)]) {
-        return (NSView <FSVideoRenderingProtocol> *)self.player.view;
+    if ([self.player.view conformsToProtocol:@protocol(FLVideoRenderingProtocol)]) {
+        return (NSView <FLVideoRenderingProtocol> *)self.player.view;
     }
     return nil;
 }
@@ -1371,13 +1371,13 @@ typedef NS_ENUM(NSInteger, MRSidebarType) {
             {
                 //快速切换字幕
                 NSDictionary *dic = self.player.monitor.mediaMeta;
-                int currentIdx = [dic[FS_VAL_TYPE__SUBTITLE] intValue];
+                int currentIdx = [dic[FL_VAL_TYPE__SUBTITLE] intValue];
                 int position = -1;
                 NSMutableArray *subStreamIdxArr = [NSMutableArray array];
-                for (NSDictionary *stream in dic[FS_KEY_STREAMS]) {
-                    NSString *type = stream[FS_KEY_STREAM_TYPE];
-                    if ([type isEqualToString:FS_VAL_TYPE__SUBTITLE]) {
-                        int streamIdx = [stream[FS_KEY_STREAM_IDX] intValue];
+                for (NSDictionary *stream in dic[FL_KEY_STREAMS]) {
+                    NSString *type = stream[FL_KEY_STREAM_TYPE];
+                    if ([type isEqualToString:FL_VAL_TYPE__SUBTITLE]) {
+                        int streamIdx = [stream[FL_KEY_STREAM_IDX] intValue];
                         if (currentIdx == streamIdx) {
                             position = (int)[subStreamIdxArr count];
                         }
@@ -1576,7 +1576,7 @@ typedef NS_ENUM(NSInteger, MRSidebarType) {
     return _playlistMeta;
 }
 
-- (void)perpareFSPlayer:(NSString *)urlStr hwaccel:(BOOL)hwaccel isLive:(BOOL)isLive
+- (void)perpareFlexPlayer:(NSString *)urlStr hwaccel:(BOOL)hwaccel isLive:(BOOL)isLive
 {
     if (self.playingUrl) {
         [self doStopPlay];
@@ -1586,7 +1586,7 @@ typedef NS_ENUM(NSInteger, MRSidebarType) {
     [self updatePlaylistView];
     self.seeking = NO;
     
-    FSOptions *options = [FSOptions optionsByDefault];
+    FLOptions *options = [FLOptions optionsByDefault];
     
     //isLive表示是直播还是点播
     if (isLive) {
@@ -1595,7 +1595,7 @@ typedef NS_ENUM(NSInteger, MRSidebarType) {
         [options setPlayerOptionIntValue:0 forKey:@"packet-buffering"];
         //[options setFormatOptionValue:@"1000000" forKey:@"probesize"];
         [options setFormatOptionValue:@"600000" forKey:@"analyzeduration"];
-        //issue https://github.com/debugly/fsplayer/issues/91
+        //issue https://github.com/debugly/flexplayer/issues/91
         [options setFormatOptionValue:@"5000000" forKey:@"rw_timeout"];
     } else {
         // Param for playback
@@ -1613,7 +1613,7 @@ typedef NS_ENUM(NSInteger, MRSidebarType) {
     [options setPlayerOptionIntValue:self.loop?0:1      forKey:@"loop"];
     int deinterlace = [MRCocoaBindingUserDefault deinterlace];
     [options setPlayerOptionIntValue:deinterlace forKey:@"deinterlace"];
-    // [options setCodecOptionIntValue:FS_AVDISCARD_DEFAULT forKey:@"skip_loop_filter"];
+    // [options setCodecOptionIntValue:FL_AVDISCARD_DEFAULT forKey:@"skip_loop_filter"];
     //for mgeg-ts seek
     [options setFormatOptionIntValue:1 forKey:@"seek_flag_keyframe"];
     //    default is 5000000,but some high bit rate video probe faild cause no audio.
@@ -1711,7 +1711,7 @@ typedef NS_ENUM(NSInteger, MRSidebarType) {
         if (fileName.length < 1) {
             fileName = cacheKey;
         }
-        NSString *cacheDir = [NSFileManager mr_DirWithType:NSCachesDirectory WithPathComponents:@[@".fsplayer",cacheKey]];
+        NSString *cacheDir = [NSFileManager mr_DirWithType:NSCachesDirectory WithPathComponents:@[@".flexplayer",cacheKey]];
         NSString *cacheFile = [cacheDir stringByAppendingPathComponent:[NSString stringWithFormat:@"%@.tmp",fileName]];
         NSString *mapFile = [cacheDir stringByAppendingPathComponent:[NSString stringWithFormat:@"%@-map.tmp",fileName]];
         
@@ -1741,14 +1741,14 @@ typedef NS_ENUM(NSInteger, MRSidebarType) {
     BOOL multiRenderer = [[NSUserDefaults standardUserDefaults] boolForKey:@"multi_renderer_enabled"];
     if (multiRenderer) {
         // Create two rendering views: one for main player screen, one for extra floating window
-        UIView<FSVideoRenderingProtocol> *render1 = [FSVideoRenderView createMetalRenderView];
-        UIView<FSVideoRenderingProtocol> *render2 = [FSVideoRenderView createMetalRenderView];
+        UIView<FLVideoRenderingProtocol> *render1 = [FLVideoRenderView createMetalRenderView];
+        UIView<FLVideoRenderingProtocol> *render2 = [FLVideoRenderView createMetalRenderView];
         
         MRRenderViewAuxProxy *videoAux = [[MRRenderViewAuxProxy alloc] init];
         [videoAux addRenderView:render1];
         [videoAux addRenderView:render2];
         
-        self.player = [[FSPlayer alloc] initWithContent:urlStr options:options videoRendering:videoAux audioRendering:[FSAudioRendering createAudioQueueRendering]];
+        self.player = [[FlexPlayer alloc] initWithContent:urlStr options:options videoRendering:videoAux audioRendering:[FLAudioRendering createAudioQueueRendering]];
         
         // Setup videoAux in container
         videoAux.frame = self.playerContainer.bounds;
@@ -1756,7 +1756,7 @@ typedef NS_ENUM(NSInteger, MRSidebarType) {
         [self.playerContainer addSubview:videoAux positioned:NSWindowBelow relativeTo:self.playerCtrlPanel];
         
         // Setup main render view inside videoAux
-        NSView<FSVideoRenderingProtocol> *playerView = render1;
+        NSView<FLVideoRenderingProtocol> *playerView = render1;
         playerView.frame = videoAux.bounds;
         playerView.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
         playerView.allowHDRDirectDisplay = [MRCocoaBindingUserDefault open_hdr];
@@ -1797,9 +1797,9 @@ typedef NS_ENUM(NSInteger, MRSidebarType) {
             self.extraRenderWindow = nil;
         }
         
-        self.player = [[FSPlayer alloc] initWithContent:urlStr options:options];
+        self.player = [[FlexPlayer alloc] initWithContent:urlStr options:options];
         
-        NSView <FSVideoRenderingProtocol>*playerView = self.renderingView;
+        NSView <FLVideoRenderingProtocol>*playerView = self.renderingView;
         playerView.frame = self.playerContainer.bounds;
         playerView.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
         playerView.allowHDRDirectDisplay = [MRCocoaBindingUserDefault open_hdr];
@@ -1815,35 +1815,35 @@ typedef NS_ENUM(NSInteger, MRSidebarType) {
     self.player.playbackRate = speed;
     self.player.deinterlace = [MRCocoaBindingUserDefault deinterlace];
     
-    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(fsPlayerOpenInput:) name:FSPlayerOpenInputNotification object:self.player];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(flexPlayerOpenInput:) name:FlexPlayerOpenInputNotification object:self.player];
     
-    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(fsPlayerFindStreamInfo:) name:FSPlayerFindStreamInfoNotification object:self.player];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(flexPlayerFindStreamInfo:) name:FlexPlayerFindStreamInfoNotification object:self.player];
     
-    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(fsPlayerPreparedToPlay:) name:FSPlayerIsPreparedToPlayNotification object:self.player];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(flexPlayerPreparedToPlay:) name:FlexPlayerIsPreparedToPlayNotification object:self.player];
     
-    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(fsPlayerFirstVideoFrameRendered:) name:FSPlayerFirstVideoFrameRenderedNotification object:self.player];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(flexPlayerFirstVideoFrameRendered:) name:FlexPlayerFirstVideoFrameRenderedNotification object:self.player];
     
-    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(fsPlayerSelectedStreamDidChange:) name:FSPlayerSelectedStreamDidChangeNotification object:self.player];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(flexPlayerSelectedStreamDidChange:) name:FlexPlayerSelectedStreamDidChangeNotification object:self.player];
     
-    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(fsPlayerDidFinish:) name:FSPlayerDidFinishNotification object:self.player];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(flexPlayerDidFinish:) name:FlexPlayerDidFinishNotification object:self.player];
     
-    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(fsPlayerCouldNotFindCodec:) name:FSPlayerNoCodecFoundNotification object:self.player];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(flexPlayerCouldNotFindCodec:) name:FlexPlayerNoCodecFoundNotification object:self.player];
     
-    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(fsPlayerNaturalSizeAvailable:) name:FSPlayerNaturalSizeAvailableNotification object:self.player];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(flexPlayerNaturalSizeAvailable:) name:FlexPlayerNaturalSizeAvailableNotification object:self.player];
     
-    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(fsPlayerAfterSeekFirstVideoFrameDisplay:) name:FSPlayerAfterSeekFirstVideoFrameDisplayNotification object:self.player];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(flexPlayerAfterSeekFirstVideoFrameDisplay:) name:FlexPlayerAfterSeekFirstVideoFrameDisplayNotification object:self.player];
     
-    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(fsPlayerVideoDecoderFatal:) name:FSPlayerVideoDecoderFatalNotification object:self.player];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(flexPlayerVideoDecoderFatal:) name:FlexPlayerVideoDecoderFatalNotification object:self.player];
     
-    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(fsPlayerPictureInPictureStateDidChange:) name:FSPlayerPictureInPictureStateDidChangeNotification object:self.player];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(flexPlayerPictureInPictureStateDidChange:) name:FlexPlayerPictureInPictureStateDidChangeNotification object:self.player];
 
-    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(fsPlayerRecvWarning:) name:FSPlayerRecvWarningNotification object:self.player];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(flexPlayerRecvWarning:) name:FlexPlayerRecvWarningNotification object:self.player];
     
-    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(fsPlayerSelectingStreamDidFailed:) name:FSPlayerSelectingStreamDidFailed object:self.player];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(flexPlayerSelectingStreamDidFailed:) name:FlexPlayerSelectingStreamDidFailed object:self.player];
     
-    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(fsPlayerICYMetaChanged:) name:FSPlayerICYMetaChangedNotification object:self.player];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(flexPlayerICYMetaChanged:) name:FlexPlayerICYMetaChangedNotification object:self.player];
     
-    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(playbackStateDidChange:) name:FSPlayerPlaybackStateDidChangeNotification object:self.player];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(playbackStateDidChange:) name:FlexPlayerPlaybackStateDidChangeNotification object:self.player];
 
     self.player.shouldAutoplay = YES;
     [self onVolumeChange:nil];
@@ -1854,9 +1854,9 @@ typedef NS_ENUM(NSInteger, MRSidebarType) {
     [self applySubtitlePreference];
 }
 
-#pragma mark - FSPlayer notifi
+#pragma mark - FlexPlayer notifi
 
-- (void)fsPlayerOpenInput:(NSNotification *)notifi
+- (void)flexPlayerOpenInput:(NSNotification *)notifi
 {
     if (self.player == notifi.object) {
         NSLog(@"[stat] stream opened:%@",notifi.userInfo[@"name"]);
@@ -1864,14 +1864,14 @@ typedef NS_ENUM(NSInteger, MRSidebarType) {
     }
 }
 
-- (void)fsPlayerFindStreamInfo:(NSNotification *)notifi
+- (void)flexPlayerFindStreamInfo:(NSNotification *)notifi
 {
     if (self.player == notifi.object) {
         NSLog(@"[stat] find stream info cost:%lldms",self.player.monitor.findStreamInfoLatency);
     }
 }
 
-- (void)fsPlayerPreparedToPlay:(NSNotification *)notifi
+- (void)flexPlayerPreparedToPlay:(NSNotification *)notifi
 {
     if (self.player == notifi.object) {
         NSLog(@"[stat] prepared to play cost:%lldms",self.player.monitor.prepareLatency);
@@ -1884,7 +1884,7 @@ typedef NS_ENUM(NSInteger, MRSidebarType) {
         [self printICYMeta];
         [self updateStreams];
         NSDictionary *dic = self.player.monitor.mediaMeta;
-        NSString *lrc = dic[FS_KEY_LYRICS];
+        NSString *lrc = dic[FL_KEY_LYRICS];
         if (lrc.length > 0) {
             NSString *dir = [self caputeDirForCurrentPlayingUrl];
             NSString *movieName = [self.playingUrl lastPathComponent];
@@ -1896,7 +1896,7 @@ typedef NS_ENUM(NSInteger, MRSidebarType) {
     }
 }
 
-- (void)fsPlayerFirstVideoFrameRendered:(NSNotification *)notifi
+- (void)flexPlayerFirstVideoFrameRendered:(NSNotification *)notifi
 {
     if (self.player == notifi.object) {
         NSLog(@"[stat] first frame cost:%lldms",self.player.monitor.firstVideoFrameLatency);
@@ -1904,31 +1904,31 @@ typedef NS_ENUM(NSInteger, MRSidebarType) {
     }
 }
 
-- (void)fsPlayerRecvWarning:(NSNotification *)notifi
+- (void)flexPlayerRecvWarning:(NSNotification *)notifi
 {
     if (self.player == notifi.object) {
-        int reason = [notifi.userInfo[FSPlayerWarningReasonUserInfoKey] intValue];
+        int reason = [notifi.userInfo[FlexPlayerWarningReasonUserInfoKey] intValue];
         if (reason == 1000) {
             NSLog(@"recv warning:%d",reason);
             //会收到很多次，所以立马取消掉监听
-            [[NSNotificationCenter defaultCenter] removeObserver:self name:FSPlayerRecvWarningNotification object:notifi.object];
+            [[NSNotificationCenter defaultCenter] removeObserver:self name:FlexPlayerRecvWarningNotification object:notifi.object];
             [self retry];
         }
     }
 }
 
-- (void)fsPlayerSelectingStreamDidFailed:(NSNotification *)notifi
+- (void)flexPlayerSelectingStreamDidFailed:(NSNotification *)notifi
 {
     if (self.player == notifi.object) {
-        int stream = [notifi.userInfo[FSPlayerSelectingStreamIDUserInfoKey] intValue];
-        int preStream = [notifi.userInfo[FSPlayerPreSelectingStreamIDUserInfoKey] intValue];
+        int stream = [notifi.userInfo[FlexPlayerSelectingStreamIDUserInfoKey] intValue];
+        int preStream = [notifi.userInfo[FlexPlayerPreSelectingStreamIDUserInfoKey] intValue];
         
-        int code = [notifi.userInfo[FSPlayerSelectingStreamErrUserInfoKey] intValue];
+        int code = [notifi.userInfo[FlexPlayerSelectingStreamErrUserInfoKey] intValue];
         NSLog(@"Selecting Stream Did Failed:%d, pre selected stream is %d,Err Code:%d",stream,preStream,code);
     }
 }
 
-- (void)fsPlayerVideoDecoderFatal:(NSNotification *)notifi
+- (void)flexPlayerVideoDecoderFatal:(NSNotification *)notifi
 {
     if (self.player == notifi.object) {
         if ([self preferHW]) {
@@ -1941,7 +1941,7 @@ typedef NS_ENUM(NSInteger, MRSidebarType) {
     NSLog(@"decoder fatal:%@",notifi.userInfo);
 }
 
-- (void)fsPlayerAfterSeekFirstVideoFrameDisplay:(NSNotification *)notifi
+- (void)flexPlayerAfterSeekFirstVideoFrameDisplay:(NSNotification *)notifi
 {
     NSLog(@"seek cost time:%@ms",notifi.userInfo[@"du"]);
 //    self.seeking = NO;
@@ -1952,12 +1952,12 @@ typedef NS_ENUM(NSInteger, MRSidebarType) {
 //    }
 }
 
-- (void)fsPlayerCouldNotFindCodec:(NSNotification *)notifi
+- (void)flexPlayerCouldNotFindCodec:(NSNotification *)notifi
 {
     NSLog(@"找不到解码器，联系开发小帅锅：%@",notifi.userInfo);
 }
 
-- (void)videoRenderingDidDisplay:(id<FSVideoRenderingProtocol>)renderer attach:(FSOverlayAttach *)attach
+- (void)videoRenderingDidDisplay:(id<FLVideoRenderingProtocol>)renderer attach:(FLOverlayAttach *)attach
 {
     //NSLog(@"当前帧：%@",attach);
 }
@@ -1987,7 +1987,7 @@ typedef NS_ENUM(NSInteger, MRSidebarType) {
         [self.view.window.animator setFrame:targetRect display:YES];
     }];
 }
-- (void)fsPlayerNaturalSizeAvailable:(NSNotification *)notifi
+- (void)flexPlayerNaturalSizeAvailable:(NSNotification *)notifi
 {
     if (self.player == notifi.object) {
         if ([MRCocoaBindingUserDefault lock_screen_ratio]) {
@@ -1998,11 +1998,11 @@ typedef NS_ENUM(NSInteger, MRSidebarType) {
     }
 }
 
-- (void)fsPlayerDidFinish:(NSNotification *)notifi
+- (void)flexPlayerDidFinish:(NSNotification *)notifi
 {
     if (self.player == notifi.object) {
-        int reason = [notifi.userInfo[FSPlayerDidFinishReasonUserInfoKey] intValue];
-        if (FSFinishReasonPlaybackError == reason) {
+        int reason = [notifi.userInfo[FlexPlayerDidFinishReasonUserInfoKey] intValue];
+        if (FLFinishReasonPlaybackError == reason) {
             int errCode = [notifi.userInfo[@"code"] intValue];
             NSLog(@"播放出错:%d",errCode);
             NSAlert *alert = [[NSAlert alloc] init];
@@ -2037,7 +2037,7 @@ typedef NS_ENUM(NSInteger, MRSidebarType) {
                     }
                 }
             }];
-        } else if (FSFinishReasonPlaybackEnded == reason) {
+        } else if (FLFinishReasonPlaybackEnded == reason) {
             NSLog(@"播放结束");
             
             if ([[MRUtil pictureType] containsObject:[[[self.playingUrl lastPathComponent] pathExtension] lowercaseString]]) {
@@ -2051,12 +2051,12 @@ typedef NS_ENUM(NSInteger, MRSidebarType) {
     }
 }
 
-- (void)fsPlayerSelectedStreamDidChange:(NSNotification *)notifi
+- (void)flexPlayerSelectedStreamDidChange:(NSNotification *)notifi
 {
     [self updateStreams];
 }
 
-- (void)fsPlayerICYMetaChanged:(NSNotification *)notifi
+- (void)flexPlayerICYMetaChanged:(NSNotification *)notifi
 {
     [self printICYMeta];
 }
@@ -2065,53 +2065,53 @@ typedef NS_ENUM(NSInteger, MRSidebarType) {
 {
     if (notifi.object == self.player) {
         switch (self.player.playbackSchedule) {
-            case FSPlayerPlaybackScheduleIdle:
-                NSLog(@"FSPlayerPlaybackSchedule:Idle");
+            case FlexPlayerPlaybackScheduleIdle:
+                NSLog(@"FlexPlayerPlaybackSchedule:Idle");
                 break;
-            case FSPlayerPlaybackScheduleInitialized:
-                NSLog(@"FSPlayerPlaybackSchedule:Initialized");
+            case FlexPlayerPlaybackScheduleInitialized:
+                NSLog(@"FlexPlayerPlaybackSchedule:Initialized");
                 break;
-            case FSPlayerPlaybackSchedulePreparing:
-                NSLog(@"FSPlayerPlaybackSchedule:Preparing");
+            case FlexPlayerPlaybackSchedulePreparing:
+                NSLog(@"FlexPlayerPlaybackSchedule:Preparing");
                 break;
-            case FSPlayerPlaybackSchedulePrepared:
-                NSLog(@"FSPlayerPlaybackSchedule:Prepared");
+            case FlexPlayerPlaybackSchedulePrepared:
+                NSLog(@"FlexPlayerPlaybackSchedule:Prepared");
                 break;
-            case FSPlayerPlaybackScheduleStarted:
-                NSLog(@"FSPlayerPlaybackSchedule:Started");
+            case FlexPlayerPlaybackScheduleStarted:
+                NSLog(@"FlexPlayerPlaybackSchedule:Started");
                 break;
-            case FSPlayerPlaybackSchedulePaused:
-                NSLog(@"FSPlayerPlaybackSchedule:Paused");
+            case FlexPlayerPlaybackSchedulePaused:
+                NSLog(@"FlexPlayerPlaybackSchedule:Paused");
                 break;
-            case FSPlayerPlaybackScheduleCompleted:
-                NSLog(@"FSPlayerPlaybackSchedule:Completed");
+            case FlexPlayerPlaybackScheduleCompleted:
+                NSLog(@"FlexPlayerPlaybackSchedule:Completed");
                 break;
-            case FSPlayerPlaybackScheduleStopped:
-                NSLog(@"FSPlayerPlaybackSchedule:Stopped");
+            case FlexPlayerPlaybackScheduleStopped:
+                NSLog(@"FlexPlayerPlaybackSchedule:Stopped");
                 break;
-            case FSPlayerPlaybackScheduleError:
-                NSLog(@"FSPlayerPlaybackSchedule:Error");
+            case FlexPlayerPlaybackScheduleError:
+                NSLog(@"FlexPlayerPlaybackSchedule:Error");
                 break;
         }
         
         switch (self.player.playbackState) {
-            case FSPlayerPlaybackStatePaused:
-                NSLog(@"FSPlayerPlaybackState:Paused");
+            case FlexPlayerPlaybackStatePaused:
+                NSLog(@"FlexPlayerPlaybackState:Paused");
                 break;
-            case FSPlayerPlaybackStatePlaying:
-                NSLog(@"FSPlayerPlaybackState:Playing");
+            case FlexPlayerPlaybackStatePlaying:
+                NSLog(@"FlexPlayerPlaybackState:Playing");
                 break;
-            case FSPlayerPlaybackStateStopped:
-                NSLog(@"FSPlayerPlaybackState:Stopped");
+            case FlexPlayerPlaybackStateStopped:
+                NSLog(@"FlexPlayerPlaybackState:Stopped");
                 break;
-            case FSPlayerPlaybackStateInterrupted:
-                NSLog(@"FSPlayerPlaybackState:Interrupted");
+            case FlexPlayerPlaybackStateInterrupted:
+                NSLog(@"FlexPlayerPlaybackState:Interrupted");
                 break;
-            case FSPlayerPlaybackStateSeekingForward:
-                NSLog(@"FSPlayerPlaybackState:SeekingForward");
+            case FlexPlayerPlaybackStateSeekingForward:
+                NSLog(@"FlexPlayerPlaybackState:SeekingForward");
                 break;
-            case FSPlayerPlaybackStateSeekingBackward:
-                NSLog(@"FSPlayerPlaybackState:SeekingBackward");
+            case FlexPlayerPlaybackStateSeekingBackward:
+                NSLog(@"FlexPlayerPlaybackState:SeekingBackward");
                 break;
         }
     }
@@ -2162,14 +2162,14 @@ typedef NS_ENUM(NSInteger, MRSidebarType) {
 {
     NSDictionary *dic = self.player.monitor.mediaMeta;
     NSLog(@"---ICY Meta Changed---------------");
-    NSLog(FS_KEY_ICY_BR@":%@",dic[FS_KEY_ICY_BR]);
-    NSLog(FS_KEY_ICY_DESC@":%@",dic[FS_KEY_ICY_DESC]);
-    NSLog(FS_KEY_ICY_GENRE@":%@",dic[FS_KEY_ICY_GENRE]);
-    NSLog(FS_KEY_ICY_NAME@":%@",dic[FS_KEY_ICY_NAME]);
-    NSLog(FS_KEY_ICY_PUB@":%@",dic[FS_KEY_ICY_PUB]);
-    NSLog(FS_KEY_ICY_URL@":%@",dic[FS_KEY_ICY_URL]);
-    NSLog(FS_KEY_ICY_ST@":%@",dic[FS_KEY_ICY_ST]);
-    NSLog(FS_KEY_ICY_SU@":%@",dic[FS_KEY_ICY_SU]);
+    NSLog(FL_KEY_ICY_BR@":%@",dic[FL_KEY_ICY_BR]);
+    NSLog(FL_KEY_ICY_DESC@":%@",dic[FL_KEY_ICY_DESC]);
+    NSLog(FL_KEY_ICY_GENRE@":%@",dic[FL_KEY_ICY_GENRE]);
+    NSLog(FL_KEY_ICY_NAME@":%@",dic[FL_KEY_ICY_NAME]);
+    NSLog(FL_KEY_ICY_PUB@":%@",dic[FL_KEY_ICY_PUB]);
+    NSLog(FL_KEY_ICY_URL@":%@",dic[FL_KEY_ICY_URL]);
+    NSLog(FL_KEY_ICY_ST@":%@",dic[FL_KEY_ICY_ST]);
+    NSLog(FL_KEY_ICY_SU@":%@",dic[FL_KEY_ICY_SU]);
 }
 
 - (void)enableComputerSleep:(BOOL)enable
@@ -2204,7 +2204,7 @@ typedef NS_ENUM(NSInteger, MRSidebarType) {
     }
     [self destroyPlayer];
     BOOL isLive = [urlStr hasPrefix:@"rtmp"] || [urlStr hasPrefix:@"rtsp"];
-    [self perpareFSPlayer:urlStr hwaccel:[self preferHW] isLive:isLive];
+    [self perpareFlexPlayer:urlStr hwaccel:[self preferHW] isLive:isLive];
     // Use metadata title if available, otherwise fall back to lastPathComponent
     NSString *metaTitle = self.playlistMeta[urlStr][@"title"];
     NSString *rawName = (metaTitle.length > 0) ? metaTitle : ([urlStr lastPathComponent] ?: urlStr);
@@ -2683,7 +2683,7 @@ typedef NS_ENUM(NSInteger, MRSidebarType) {
     [self updatePictureInPictureButtonUI];
 }
 
-- (void)fsPlayerPictureInPictureStateDidChange:(NSNotification *)notification
+- (void)flexPlayerPictureInPictureStateDidChange:(NSNotification *)notification
 {
     NSLog(@"[PiP] state changed active:%d", self.player.isPictureInPictureActive);
     [self updatePictureInPictureButtonUI];
@@ -2849,7 +2849,7 @@ typedef NS_ENUM(NSInteger, MRSidebarType) {
 
 - (void)fastForward:(NSButton *)sender
 {
-    if (self.player.playbackState == FSPlayerPlaybackStatePaused) {
+    if (self.player.playbackState == FlexPlayerPlaybackStatePaused) {
         [self.player stepToNextFrame];
     } else {
         float cp = self.player.currentPlaybackTime;
@@ -2883,12 +2883,12 @@ typedef NS_ENUM(NSInteger, MRSidebarType) {
 
 - (void)applySubtitlePreference
 {
-    FSSubtitlePreference p = self.player.subtitlePreference;
+    FLSubtitlePreference p = self.player.subtitlePreference;
     p.ForceOverride = [MRCocoaBindingUserDefault force_override];
-    p.PrimaryColour = fs_ass_color_to_int([MRCocoaBindingUserDefault PrimaryColour]);
-    p.SecondaryColour = fs_ass_color_to_int([MRCocoaBindingUserDefault SecondaryColour]);
-    p.BackColour = fs_ass_color_to_int([MRCocoaBindingUserDefault BackColour]);
-    p.OutlineColour = fs_ass_color_to_int([MRCocoaBindingUserDefault OutlineColour]);
+    p.PrimaryColour = fl_ass_color_to_int([MRCocoaBindingUserDefault PrimaryColour]);
+    p.SecondaryColour = fl_ass_color_to_int([MRCocoaBindingUserDefault SecondaryColour]);
+    p.BackColour = fl_ass_color_to_int([MRCocoaBindingUserDefault BackColour]);
+    p.OutlineColour = fl_ass_color_to_int([MRCocoaBindingUserDefault OutlineColour]);
     p.Outline = [MRCocoaBindingUserDefault Outline];
     p.BottomMargin = ([MRCocoaBindingUserDefault subtitle_bottom_margin]) / 100.0;
     p.Scale = [MRCocoaBindingUserDefault subtitle_scale];
@@ -2908,7 +2908,7 @@ typedef NS_ENUM(NSInteger, MRSidebarType) {
 
 - (void)applyBSC
 {
-    FSColorConvertPreference colorPreference = self.renderingView.colorPreference;
+    FLColorConvertPreference colorPreference = self.renderingView.colorPreference;
     colorPreference.brightness = [MRCocoaBindingUserDefault color_adjust_brightness];
     colorPreference.saturation = [MRCocoaBindingUserDefault color_adjust_saturation];
     colorPreference.contrast   = [MRCocoaBindingUserDefault color_adjust_contrast];
@@ -2938,7 +2938,7 @@ typedef NS_ENUM(NSInteger, MRSidebarType) {
         dar_num = 1;
         dar_den = 1;
     }
-    self.renderingView.darPreference = (FSDARPreference){1.0 * dar_num/dar_den};
+    self.renderingView.darPreference = (FLDARPreference){1.0 * dar_num/dar_den};
 }
 
 - (void)applyRotate
@@ -2964,33 +2964,33 @@ typedef NS_ENUM(NSInteger, MRSidebarType) {
 {
     str = [str lowercaseString];
     if ([str isEqualToString:@"default"]) {
-        return FS_LOG_DEFAULT;
+        return FL_LOG_DEFAULT;
     } else if ([str isEqualToString:@"verbose"]) {
-        return FS_LOG_VERBOSE;
+        return FL_LOG_VERBOSE;
     } else if ([str isEqualToString:@"debug"]) {
-        return FS_LOG_DEBUG;
+        return FL_LOG_DEBUG;
     } else if ([str isEqualToString:@"info"]) {
-        return FS_LOG_INFO;
+        return FL_LOG_INFO;
     } else if ([str isEqualToString:@"warn"]) {
-        return FS_LOG_WARN;
+        return FL_LOG_WARN;
     } else if ([str isEqualToString:@"error"]) {
-        return FS_LOG_ERROR;
+        return FL_LOG_ERROR;
     } else if ([str isEqualToString:@"fatal"]) {
-        return FS_LOG_FATAL;
+        return FL_LOG_FATAL;
     } else if ([str isEqualToString:@"silent"]) {
-        return FS_LOG_SILENT;
+        return FL_LOG_SILENT;
     } else {
-        return FS_LOG_UNKNOWN;
+        return FL_LOG_UNKNOWN;
     }
 }
 
 - (void)reSetLoglevel
 {
     NSString *loglevel = [MRCocoaBindingUserDefault log_level];
-    NSLog(@"FS LogLevel set:%@",loglevel);
+    NSLog(@"FL LogLevel set:%@",loglevel);
     int level = [self levelWithString:loglevel];
-//    [FSPlayer setLogReport:[@[@"verbose",@"debug"] containsObject:loglevel]];
-    [FSPlayer setLogLevel:level];
+//    [FlexPlayer setLogReport:[@[@"verbose",@"debug"] containsObject:loglevel]];
+    [FlexPlayer setLogLevel:level];
 }
 
 - (void)observerCocoaBingsChange
@@ -3005,7 +3005,7 @@ typedef NS_ENUM(NSInteger, MRSidebarType) {
 #endif
     }
 
-    [FSPlayer setLogHandler:^(FSLogLevel level, NSString *tag, NSString *msg) {
+    [FlexPlayer setLogHandler:^(FLLogLevel level, NSString *tag, NSString *msg) {
         NSString *msgStr = [msg stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
         if (msgStr.length > 0) {
             NSString *dateStr = [df stringFromDate:[NSDate date]];
@@ -3062,7 +3062,7 @@ typedef NS_ENUM(NSInteger, MRSidebarType) {
     
     [[MRCocoaBindingUserDefault sharedDefault] onChange:^(id _Nonnull v, BOOL * _Nonnull r) {
         __strongSelf__
-        FSSubtitlePreference p = self.player.subtitlePreference;
+        FLSubtitlePreference p = self.player.subtitlePreference;
         NSString *name = v;
         if (name) {
             strcpy(p.FontName,[name UTF8String]);
@@ -3074,14 +3074,14 @@ typedef NS_ENUM(NSInteger, MRSidebarType) {
     
     [[MRCocoaBindingUserDefault sharedDefault] onChange:^(id _Nonnull v, BOOL * _Nonnull r) {
         __strongSelf__
-        FSSubtitlePreference p = self.player.subtitlePreference;
+        FLSubtitlePreference p = self.player.subtitlePreference;
         p.BottomMargin = [v intValue] / 100.0;
         self.player.subtitlePreference = p;
     } forKey:@"subtitle_bottom_margin"];
     
     [[MRCocoaBindingUserDefault sharedDefault] onChange:^(id _Nonnull v, BOOL * _Nonnull r) {
         __strongSelf__
-        FSSubtitlePreference p = self.player.subtitlePreference;
+        FLSubtitlePreference p = self.player.subtitlePreference;
         p.Scale = [v floatValue];
         self.player.subtitlePreference = p;
     } forKey:@"subtitle_scale"];
@@ -3089,52 +3089,52 @@ typedef NS_ENUM(NSInteger, MRSidebarType) {
     [[MRCocoaBindingUserDefault sharedDefault] onChange:^(id _Nonnull v, BOOL * _Nonnull rm) {
         __strongSelf__
         NSColor *color = v;
-        FSSubtitlePreference p = self.player.subtitlePreference;
-        p.PrimaryColour = fs_ass_color_to_int(color);
+        FLSubtitlePreference p = self.player.subtitlePreference;
+        p.PrimaryColour = fl_ass_color_to_int(color);
         self.player.subtitlePreference = p;
     } forKey:@"PrimaryColour"];
     
     [[MRCocoaBindingUserDefault sharedDefault] onChange:^(id _Nonnull v, BOOL * _Nonnull rm) {
         __strongSelf__
         NSColor *color = v;
-        FSSubtitlePreference p = self.player.subtitlePreference;
-        p.SecondaryColour = fs_ass_color_to_int(color);
+        FLSubtitlePreference p = self.player.subtitlePreference;
+        p.SecondaryColour = fl_ass_color_to_int(color);
         self.player.subtitlePreference = p;
     } forKey:@"SecondaryColour"];
     
     [[MRCocoaBindingUserDefault sharedDefault] onChange:^(id _Nonnull v, BOOL * _Nonnull rm) {
         __strongSelf__
         NSColor *color = v;
-        FSSubtitlePreference p = self.player.subtitlePreference;
-        p.BackColour = fs_ass_color_to_int(color);
+        FLSubtitlePreference p = self.player.subtitlePreference;
+        p.BackColour = fl_ass_color_to_int(color);
         self.player.subtitlePreference = p;
     } forKey:@"BackColour"];
     
     [[MRCocoaBindingUserDefault sharedDefault] onChange:^(id _Nonnull v, BOOL * _Nonnull rm) {
         __strongSelf__
         NSColor *color = v;
-        FSSubtitlePreference p = self.player.subtitlePreference;
-        p.OutlineColour = fs_ass_color_to_int(color);
+        FLSubtitlePreference p = self.player.subtitlePreference;
+        p.OutlineColour = fl_ass_color_to_int(color);
         self.player.subtitlePreference = p;
     } forKey:@"OutlineColour"];
     
     [[MRCocoaBindingUserDefault sharedDefault] onChange:^(id _Nonnull v, BOOL * _Nonnull rm) {
         __strongSelf__
-        FSSubtitlePreference p = self.player.subtitlePreference;
+        FLSubtitlePreference p = self.player.subtitlePreference;
         p.Outline = [v floatValue];
         self.player.subtitlePreference = p;
     } forKey:@"Outline"];
     
     [[MRCocoaBindingUserDefault sharedDefault] onChange:^(id _Nonnull v, BOOL * _Nonnull rm) {
         __strongSelf__
-        FSSubtitlePreference p = self.player.subtitlePreference;
+        FLSubtitlePreference p = self.player.subtitlePreference;
         p.ForceOverride = [v boolValue];
         self.player.subtitlePreference = p;
     } forKey:@"force_override"];
     
     [[MRCocoaBindingUserDefault sharedDefault] onChange:^(id _Nonnull v, BOOL * _Nonnull rm) {
         __strongSelf__
-        FSSubtitlePreference p = self.player.subtitlePreference;
+        FLSubtitlePreference p = self.player.subtitlePreference;
         if (!v) {
             v = @"";
         }

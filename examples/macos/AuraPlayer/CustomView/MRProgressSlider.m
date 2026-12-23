@@ -3,7 +3,7 @@
 //  AuraPlayer
 //
 //  Created by debugly on 2021/5/17.
-//  Copyright © 2021 FSPlayer Mac 版. All rights reserved.
+//  Copyright © 2021 FlexPlayer Mac 版. All rights reserved.
 //
 
 #import "MRProgressSlider.h"

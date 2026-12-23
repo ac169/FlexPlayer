@@ -3,7 +3,7 @@
 //  AuraPlayer
 //
 //  Created by debugly on 2022/2/25.
-//  Copyright © 2022 FSPlayer Mac. All rights reserved.
+//  Copyright © 2022 FlexPlayer Mac. All rights reserved.
 //
 
 #import "MRRoundCornerView.h"

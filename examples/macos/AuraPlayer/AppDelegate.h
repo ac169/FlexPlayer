@@ -3,7 +3,7 @@
 //  AuraPlayer
 //
 //  Created by debugly on 2019/6/25.
-//  Copyright © 2019 FSPlayer Mac. All rights reserved.
+//  Copyright © 2019 FlexPlayer Mac. All rights reserved.
 //
 
 #import <Cocoa/Cocoa.h>

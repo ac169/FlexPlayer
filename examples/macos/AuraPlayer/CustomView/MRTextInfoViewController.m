@@ -3,7 +3,7 @@
 //  AuraPlayer
 //
 //  Created by debugly on 2023/5/25.
-//  Copyright © 2023 FSPlayer Mac. All rights reserved.
+//  Copyright © 2023 FlexPlayer Mac. All rights reserved.
 //
 
 #import "MRTextInfoViewController.h"

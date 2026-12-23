@@ -3,7 +3,7 @@
 //  AuraPlayer
 //
 //  Created by debugly on 2024/1/25.
-//  Copyright © 2024 FSPlayer Mac. All rights reserved.
+//  Copyright © 2024 FlexPlayer Mac. All rights reserved.
 //
 //https://itecnote.com/tecnote/ios-nsuserdefaultsdidchangenotification-whats-the-name-of-the-key-that-changed/
 
@@ -12,7 +12,7 @@
 #import "MRCocoaBindingUserDefault.h"
 #import <AppKit/NSUserDefaultsController.h>
 #import <AppKit/NSColor.h>
-#import <FSPlayer/FSMediaPlayback.h>
+#import <FlexPlayer/FLMediaPlayback.h>
 #import "NSFileManager+Sandbox.h"
 
 @interface MRCocoaBindingUserDefault()
@@ -71,18 +71,18 @@ static NSColor *MRUnarchiveColor(NSData *data) {
 
 + (NSDictionary *)initValues 
 {
-    FSSubtitlePreference sp = fs_subtitle_default_preference();
+    FLSubtitlePreference sp = fl_subtitle_default_preference();
     
-    NSColor *text_color = fs_ass_int_to_color(sp.PrimaryColour);
+    NSColor *text_color = fl_ass_int_to_color(sp.PrimaryColour);
     NSData *text_color_data = MRArchiveColor(text_color);
     
-    NSColor *SecondaryColour = fs_ass_int_to_color(sp.SecondaryColour);
+    NSColor *SecondaryColour = fl_ass_int_to_color(sp.SecondaryColour);
     NSData *subtitle_bg_color_data = MRArchiveColor(SecondaryColour);
     
-    NSColor *OutlineColour = fs_ass_int_to_color(sp.OutlineColour);
+    NSColor *OutlineColour = fl_ass_int_to_color(sp.OutlineColour);
     NSData *subtitle_stroke_color_data = MRArchiveColor(OutlineColour);
     
-    NSColor *BackColour = fs_ass_int_to_color(sp.BackColour);
+    NSColor *BackColour = fl_ass_int_to_color(sp.BackColour);
     NSData *subtitle_shadow_color_data = MRArchiveColor(BackColour);
     
     NSDictionary *initValues = @{

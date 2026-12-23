@@ -1,18 +1,18 @@
 //
 //  ViewController.m
-//  FSPlayerTVDemo
+//  FlexPlayerTVDemo
 //
 //  Created by debugly on 2024/5/23.
 //
 
 #import "ViewController.h"
-#import <FSPlayer/FSPlayerKit.h>
+#import <FlexPlayer/FlexPlayerKit.h>
 
 #define kURL @"http://devimages.apple.com.edgekey.net/streaming/examples/bipbop_16x9/gear5/prog_index.m3u8"
 
 @interface ViewController ()
 
-@property(atomic, retain) id<FSMediaPlayback> player;
+@property(atomic, retain) id<FLMediaPlayback> player;
 
 @end
 
@@ -23,15 +23,15 @@
     // Do any additional setup after loading the view.
     
 #ifdef DEBUG
-    [FSPlayer setLogLevel:FS_LOG_DEBUG];
+    [FlexPlayer setLogLevel:FL_LOG_DEBUG];
 #else
-    [FSPlayer setLogLevel:FS_LOG_WARN];
+    [FlexPlayer setLogLevel:FL_LOG_WARN];
 #endif
     
-    NSLog(@"ffmpegVersion:%@", [FSPlayer ffmpegVersion]);
-    NSLog(@"playerVersion:%@", [FSPlayer playerVersion]);
+    NSLog(@"ffmpegVersion:%@", [FlexPlayer ffmpegVersion]);
+    NSLog(@"playerVersion:%@", [FlexPlayer playerVersion]);
     
-    FSOptions *options = [FSOptions optionsByDefault];
+    FLOptions *options = [FLOptions optionsByDefault];
     
     BOOL isVideoToolBox = YES;
     if (isVideoToolBox) {
@@ -48,14 +48,14 @@
     //开启硬解
     [options setPlayerOptionIntValue:isVideoToolBox forKey:@"videotoolbox_hwaccel"];
 
-    self.player = [[FSPlayer alloc] initWithContent:kURL options:options];
+    self.player = [[FlexPlayer alloc] initWithContent:kURL options:options];
     self.player.view.autoresizingMask = UIViewAutoresizingFlexibleWidth|UIViewAutoresizingFlexibleHeight;
     self.player.view.frame = self.view.bounds;
 //    self.player.view.frame = CGRectMake(0, 0, 414, 232);
-    self.player.scalingMode = FSScalingModeAspectFit;
+    self.player.scalingMode = FLScalingModeAspectFit;
     self.player.shouldAutoplay = YES;
     
-    FSSubtitlePreference p = self.player.subtitlePreference;
+    FLSubtitlePreference p = self.player.subtitlePreference;
     p.PrimaryColour = 16776960;
     self.player.subtitlePreference = p;
     self.view.autoresizesSubviews = YES;

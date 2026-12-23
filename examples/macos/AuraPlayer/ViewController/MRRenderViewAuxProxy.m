@@ -3,11 +3,11 @@
 //  AuraPlayer
 //
 //  Created by debugly on 2023/4/6.
-//  Copyright © 2023 FSPlayer Mac. All rights reserved.
+//  Copyright © 2023 FlexPlayer Mac. All rights reserved.
 //
 
 #import "MRRenderViewAuxProxy.h"
-#import <FSPlayer/FSVideoRenderView.h>
+#import <FlexPlayer/FLVideoRenderView.h>
 
 @interface MRRenderViewAuxProxy ()
 
@@ -33,7 +33,7 @@
     return self;
 }
 
-- (void)addRenderView:(NSView<FSVideoRenderingProtocol> *)view
+- (void)addRenderView:(NSView<FLVideoRenderingProtocol> *)view
 {
     if (view) {
         [self.lock lock];
@@ -42,7 +42,7 @@
     }
 }
 
-- (void)removeRenderView:(NSView<FSVideoRenderingProtocol> *)view
+- (void)removeRenderView:(NSView<FLVideoRenderingProtocol> *)view
 {
     if (view) {
         [self.lock lock];
@@ -51,7 +51,7 @@
     }
 }
 
-- (BOOL)displayAttach:(FSOverlayAttach *)attach
+- (BOOL)displayAttach:(FLOverlayAttach *)attach
 {
     [self.lock lock];
     NSArray *renderViewArr = [self.renderViewArr copy];

@@ -1,6 +1,6 @@
 //
 //  ViewController.h
-//  FSPlayerTVDemo
+//  FlexPlayerTVDemo
 //
 //  Created by debugly on 2024/5/23.
 //

@@ -3,7 +3,7 @@
 //  AuraPlayer
 //
 //  Created by Reasonix on 2025.
-//  Copyright © 2025 FSPlayer Mac. All rights reserved.
+//  Copyright © 2025 FlexPlayer Mac. All rights reserved.
 //
 
 #import <Foundation/Foundation.h>

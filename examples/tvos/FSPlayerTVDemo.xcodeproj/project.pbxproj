@@ -14,38 +14,38 @@
 		1B1684522DC4B33400A1BA88 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1B1684512DC4B33400A1BA88 /* Assets.xcassets */; };
 		1B1684552DC4B33400A1BA88 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 1B1684532DC4B33400A1BA88 /* LaunchScreen.storyboard */; };
 		1B1684572DC4B33400A1BA88 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 1B1684562DC4B33400A1BA88 /* main.m */; };
-		C969F90B2DCAFB8600EB31DF /* FSPlayer-tvOS.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1B1684682DC4B5A400A1BA88 /* FSPlayer-tvOS.framework */; };
-		C969F90C2DCAFB8600EB31DF /* FSPlayer-tvOS.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 1B1684682DC4B5A400A1BA88 /* FSPlayer-tvOS.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		C969F90B2DCAFB8600EB31DF /* FlexPlayer-tvOS.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1B1684682DC4B5A400A1BA88 /* FlexPlayer-tvOS.framework */; };
+		C969F90C2DCAFB8600EB31DF /* FlexPlayer-tvOS.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 1B1684682DC4B5A400A1BA88 /* FlexPlayer-tvOS.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
 		1B1684632DC4B5A400A1BA88 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = 1B16845D2DC4B5A400A1BA88 /* FSPlayer.xcodeproj */;
+			containerPortal = 1B16845D2DC4B5A400A1BA88 /* FlexPlayer.xcodeproj */;
 			proxyType = 2;
 			remoteGlobalIDString = 08F8FEAD3A0AE161583FC49F;
-			remoteInfo = "FSPlayer-iOS";
+			remoteInfo = "FlexPlayer-iOS";
 		};
 		1B1684652DC4B5A400A1BA88 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = 1B16845D2DC4B5A400A1BA88 /* FSPlayer.xcodeproj */;
+			containerPortal = 1B16845D2DC4B5A400A1BA88 /* FlexPlayer.xcodeproj */;
 			proxyType = 2;
 			remoteGlobalIDString = 4CE44165D565024414A46AA8;
-			remoteInfo = "FSPlayer-macOS";
+			remoteInfo = "FlexPlayer-macOS";
 		};
 		1B1684672DC4B5A400A1BA88 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = 1B16845D2DC4B5A400A1BA88 /* FSPlayer.xcodeproj */;
+			containerPortal = 1B16845D2DC4B5A400A1BA88 /* FlexPlayer.xcodeproj */;
 			proxyType = 2;
 			remoteGlobalIDString = 46E445F92BD65C0F4498DCC8;
-			remoteInfo = "FSPlayer-tvOS";
+			remoteInfo = "FlexPlayer-tvOS";
 		};
 		C9CD43DD2F694A4700EDBE7F /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = 1B16845D2DC4B5A400A1BA88 /* FSPlayer.xcodeproj */;
+			containerPortal = 1B16845D2DC4B5A400A1BA88 /* FlexPlayer.xcodeproj */;
 			proxyType = 1;
 			remoteGlobalIDString = C1FE2AF2E541B82455BDE862;
-			remoteInfo = "FSPlayer-tvOS";
+			remoteInfo = "FlexPlayer-tvOS";
 		};
 /* End PBXContainerItemProxy section */
 
@@ -56,7 +56,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
-				C969F90C2DCAFB8600EB31DF /* FSPlayer-tvOS.framework in Embed Frameworks */,
+				C969F90C2DCAFB8600EB31DF /* FlexPlayer-tvOS.framework in Embed Frameworks */,
 			);
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -64,7 +64,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		1B1684452DC4B33200A1BA88 /* FSPlayerTVDemo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FSPlayerTVDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		1B1684452DC4B33200A1BA88 /* FlexPlayerTVDemo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FlexPlayerTVDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1B1684482DC4B33200A1BA88 /* AppDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AppDelegate.h; sourceTree = "<group>"; };
 		1B1684492DC4B33200A1BA88 /* AppDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AppDelegate.m; sourceTree = "<group>"; };
 		68B78F1A2EDB000100A534AC /* SceneDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SceneDelegate.m; sourceTree = "<group>"; };
@@ -74,7 +74,7 @@
 		1B1684512DC4B33400A1BA88 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		1B1684542DC4B33400A1BA88 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		1B1684562DC4B33400A1BA88 /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
-		1B16845D2DC4B5A400A1BA88 /* FSPlayer.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = FSPlayer.xcodeproj; sourceTree = "<group>"; };
+		1B16845D2DC4B5A400A1BA88 /* FlexPlayer.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = FlexPlayer.xcodeproj; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -82,7 +82,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				C969F90B2DCAFB8600EB31DF /* FSPlayer-tvOS.framework in Frameworks */,
+				C969F90B2DCAFB8600EB31DF /* FlexPlayer-tvOS.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -92,8 +92,8 @@
 		1B16843C2DC4B33200A1BA88 = {
 			isa = PBXGroup;
 			children = (
-				1B16845D2DC4B5A400A1BA88 /* FSPlayer.xcodeproj */,
-				1B1684472DC4B33200A1BA88 /* FSPlayerTVDemo */,
+				1B16845D2DC4B5A400A1BA88 /* FlexPlayer.xcodeproj */,
+				1B1684472DC4B33200A1BA88 /* FlexPlayerTVDemo */,
 				1B1684462DC4B33200A1BA88 /* Products */,
 				1B1684692DC4B5B000A1BA88 /* Frameworks */,
 			);
@@ -102,12 +102,12 @@
 		1B1684462DC4B33200A1BA88 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				1B1684452DC4B33200A1BA88 /* FSPlayerTVDemo.app */,
+				1B1684452DC4B33200A1BA88 /* FlexPlayerTVDemo.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
 		};
-		1B1684472DC4B33200A1BA88 /* FSPlayerTVDemo */ = {
+		1B1684472DC4B33200A1BA88 /* FlexPlayerTVDemo */ = {
 			isa = PBXGroup;
 			children = (
 				1B1684482DC4B33200A1BA88 /* AppDelegate.h */,
@@ -120,15 +120,15 @@
 				1B1684532DC4B33400A1BA88 /* LaunchScreen.storyboard */,
 				1B1684562DC4B33400A1BA88 /* main.m */,
 			);
-			path = FSPlayerTVDemo;
+			path = FlexPlayerTVDemo;
 			sourceTree = "<group>";
 		};
 		1B16845E2DC4B5A400A1BA88 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				1B1684642DC4B5A400A1BA88 /* FSPlayer-iOS.framework */,
-				1B1684662DC4B5A400A1BA88 /* FSPlayer-macOS.framework */,
-				1B1684682DC4B5A400A1BA88 /* FSPlayer-tvOS.framework */,
+				1B1684642DC4B5A400A1BA88 /* FlexPlayer-iOS.framework */,
+				1B1684662DC4B5A400A1BA88 /* FlexPlayer-macOS.framework */,
+				1B1684682DC4B5A400A1BA88 /* FlexPlayer-tvOS.framework */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -143,9 +143,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		1B1684442DC4B33200A1BA88 /* FSPlayerTVDemo */ = {
+		1B1684442DC4B33200A1BA88 /* FlexPlayerTVDemo */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 1B16845A2DC4B33400A1BA88 /* Build configuration list for PBXNativeTarget "FSPlayerTVDemo" */;
+			buildConfigurationList = 1B16845A2DC4B33400A1BA88 /* Build configuration list for PBXNativeTarget "FlexPlayerTVDemo" */;
 			buildPhases = (
 				1B1684412DC4B33200A1BA88 /* Sources */,
 				1B1684422DC4B33200A1BA88 /* Frameworks */,
@@ -157,9 +157,9 @@
 			dependencies = (
 				C9CD43DE2F694A4700EDBE7F /* PBXTargetDependency */,
 			);
-			name = FSPlayerTVDemo;
-			productName = FSPlayerTVDemo;
-			productReference = 1B1684452DC4B33200A1BA88 /* FSPlayerTVDemo.app */;
+			name = FlexPlayerTVDemo;
+			productName = FlexPlayerTVDemo;
+			productReference = 1B1684452DC4B33200A1BA88 /* FlexPlayerTVDemo.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -176,7 +176,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 1B1684402DC4B33200A1BA88 /* Build configuration list for PBXProject "FSPlayerTVDemo" */;
+			buildConfigurationList = 1B1684402DC4B33200A1BA88 /* Build configuration list for PBXProject "FlexPlayerTVDemo" */;
 			compatibilityVersion = "Xcode 12.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -190,38 +190,38 @@
 			projectReferences = (
 				{
 					ProductGroup = 1B16845E2DC4B5A400A1BA88 /* Products */;
-					ProjectRef = 1B16845D2DC4B5A400A1BA88 /* FSPlayer.xcodeproj */;
+					ProjectRef = 1B16845D2DC4B5A400A1BA88 /* FlexPlayer.xcodeproj */;
 				},
 			);
 			projectRoot = "";
 			targets = (
-				1B1684442DC4B33200A1BA88 /* FSPlayerTVDemo */,
+				1B1684442DC4B33200A1BA88 /* FlexPlayerTVDemo */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXReferenceProxy section */
-		1B1684642DC4B5A400A1BA88 /* FSPlayer-iOS.framework */ = {
+		1B1684642DC4B5A400A1BA88 /* FlexPlayer-iOS.framework */ = {
 			isa = PBXReferenceProxy;
 			fileType = wrapper.framework;
-			name = "FSPlayer-iOS.framework";
-			path = FSPlayer.framework;
+			name = "FlexPlayer-iOS.framework";
+			path = FlexPlayer.framework;
 			remoteRef = 1B1684632DC4B5A400A1BA88 /* PBXContainerItemProxy */;
 			sourceTree = BUILT_PRODUCTS_DIR;
 		};
-		1B1684662DC4B5A400A1BA88 /* FSPlayer-macOS.framework */ = {
+		1B1684662DC4B5A400A1BA88 /* FlexPlayer-macOS.framework */ = {
 			isa = PBXReferenceProxy;
 			fileType = wrapper.framework;
-			name = "FSPlayer-macOS.framework";
-			path = FSPlayer.framework;
+			name = "FlexPlayer-macOS.framework";
+			path = FlexPlayer.framework;
 			remoteRef = 1B1684652DC4B5A400A1BA88 /* PBXContainerItemProxy */;
 			sourceTree = BUILT_PRODUCTS_DIR;
 		};
-		1B1684682DC4B5A400A1BA88 /* FSPlayer-tvOS.framework */ = {
+		1B1684682DC4B5A400A1BA88 /* FlexPlayer-tvOS.framework */ = {
 			isa = PBXReferenceProxy;
 			fileType = wrapper.framework;
-			name = "FSPlayer-tvOS.framework";
-			path = FSPlayer.framework;
+			name = "FlexPlayer-tvOS.framework";
+			path = FlexPlayer.framework;
 			remoteRef = 1B1684672DC4B5A400A1BA88 /* PBXContainerItemProxy */;
 			sourceTree = BUILT_PRODUCTS_DIR;
 		};
@@ -257,7 +257,7 @@
 /* Begin PBXTargetDependency section */
 		C9CD43DE2F694A4700EDBE7F /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			name = "FSPlayer-tvOS";
+			name = "FlexPlayer-tvOS";
 			targetProxy = C9CD43DD2F694A4700EDBE7F /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -403,7 +403,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 96C96H28CU;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = FSPlayerTVDemo/Info.plist;
+				INFOPLIST_FILE = FlexPlayerTVDemo/Info.plist;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UIUserInterfaceStyle = Automatic;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -411,7 +411,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.debugly.FSPlayerTVDemo.${DEVELOPMENT_TEAM}";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.debugly.FlexPlayerTVDemo.${DEVELOPMENT_TEAM}";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				TARGETED_DEVICE_FAMILY = 3;
@@ -427,7 +427,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 96C96H28CU;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = FSPlayerTVDemo/Info.plist;
+				INFOPLIST_FILE = FlexPlayerTVDemo/Info.plist;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UIUserInterfaceStyle = Automatic;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -435,7 +435,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.debugly.FSPlayerTVDemo.${DEVELOPMENT_TEAM}";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.debugly.FlexPlayerTVDemo.${DEVELOPMENT_TEAM}";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				TARGETED_DEVICE_FAMILY = 3;
@@ -445,7 +445,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		1B1684402DC4B33200A1BA88 /* Build configuration list for PBXProject "FSPlayerTVDemo" */ = {
+		1B1684402DC4B33200A1BA88 /* Build configuration list for PBXProject "FlexPlayerTVDemo" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				1B1684582DC4B33400A1BA88 /* Debug */,
@@ -454,7 +454,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		1B16845A2DC4B33400A1BA88 /* Build configuration list for PBXNativeTarget "FSPlayerTVDemo" */ = {
+		1B16845A2DC4B33400A1BA88 /* Build configuration list for PBXNativeTarget "FlexPlayerTVDemo" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				1B16845B2DC4B33400A1BA88 /* Debug */,

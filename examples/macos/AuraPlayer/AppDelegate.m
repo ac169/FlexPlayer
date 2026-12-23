@@ -3,13 +3,13 @@
 //  AuraPlayer
 //
 //  Created by debugly on 2019/6/25.
-//  Copyright © 2019 FSPlayer Mac. All rights reserved.
+//  Copyright © 2019 FlexPlayer Mac. All rights reserved.
 //
 
 #import "AppDelegate.h"
 #import "WindowController.h"
 #import "MRRootViewController.h"
-#import <FSPlayer/FSPlayer.h>
+#import <FlexPlayer/FlexPlayer.h>
 #import "MRGlobalNotification.h"
 #import "MRUtil+SystemPanel.h"
 #import "MRActionKit.h"
@@ -201,7 +201,7 @@
 
 - (IBAction)showSupportedDecoder:(id)sender
 {
-    NSString *text = [[FSPlayer supportedDecoders] description];
+    NSString *text = [[FlexPlayer supportedDecoders] description];
     MRTextInfoViewController *vc = [[MRTextInfoViewController alloc] initWithText:text];
     vc.title = @"Supported Decoder";
     [self.windowCtrl.window.contentViewController presentViewControllerAsModalWindow:vc];

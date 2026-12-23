@@ -3,7 +3,7 @@
 //  AuraPlayer
 //
 //  Created by Reach Matt on 2025/4/15.
-//  Copyright © 2025 FSPlayer. All rights reserved.
+//  Copyright © 2025 FlexPlayer. All rights reserved.
 //
 
 #import "MRInputURLViewController.h"

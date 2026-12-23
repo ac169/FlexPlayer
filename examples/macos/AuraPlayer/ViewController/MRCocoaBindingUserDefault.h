@@ -3,7 +3,7 @@
 //  AuraPlayer
 //
 //  Created by debugly on 2024/1/25.
-//  Copyright © 2024 FSPlayer Mac. All rights reserved.
+//  Copyright © 2024 FlexPlayer Mac. All rights reserved.
 //
 
 #import <Foundation/Foundation.h>
