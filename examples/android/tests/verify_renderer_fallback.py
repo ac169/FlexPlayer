@@ -42,8 +42,8 @@ def main():
         return adb_bytes(*words).decode("utf-8", "replace")
 
     def prop(value):
-        adb("shell", "setprop debug.fsplayer.renderer " + shlex.quote(value))
-        assert adb("shell", "getprop", "debug.fsplayer.renderer").strip() == value
+        adb("shell", "setprop debug.flexplayer.renderer " + shlex.quote(value))
+        assert adb("shell", "getprop", "debug.flexplayer.renderer").strip() == value
 
     def logs():
         text = adb("logcat", "-d", "-v", "threadtime", "-t", "4000")
@@ -84,7 +84,7 @@ def main():
         return Image.open(io.BytesIO(data)).convert("RGB")
 
     pid = ""
-    saved_property = adb("shell", "getprop", "debug.fsplayer.renderer").strip()
+    saved_property = adb("shell", "getprop", "debug.flexplayer.renderer").strip()
     report = {}
     try:
         # Auto is tested without diagnostic overrides; explicit Vulkan must beat GLES.
@@ -93,7 +93,7 @@ def main():
         api = int(adb("shell", "getprop", "ro.build.version.sdk").strip())
         needs_warning = args.renderer != "auto" or api >= 24
         text = wait_for(lambda t: (not needs_warning or "fallback to OpenGL ES 3" in t)
-                        and "FSPlayer render backend: OpenGL ES 3" in t
+                        and "FlexPlayer render backend: OpenGL ES 3" in t
                         and "Video: first frame decoded" in t)
         print("PASS: " + args.renderer + " -> Vulkan unavailable -> logged ES3 fallback -> first frame", flush=True)
         time.sleep(4)

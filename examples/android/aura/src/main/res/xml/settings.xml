@@ -8,7 +8,7 @@
             android:persistent="true"
             android:summary="@string/pref_summary_enable_background_play"
             android:title="@string/pref_title_enable_background_play" />
-        <com.debugly.aura.widget.preference.FSListPreference
+        <com.debugly.aura.widget.preference.FLListPreference
             android:defaultValue="0"
             android:entries="@array/pref_entries_player"
             android:entryValues="@array/pref_entry_values_player"
@@ -18,7 +18,7 @@
             app:entrySummaries="@array/pref_entry_summaries_player" />
     </PreferenceCategory>
     <PreferenceCategory android:title="@string/pref_title_ijkplayer_video">
-        <com.debugly.aura.widget.preference.FSListPreference
+        <com.debugly.aura.widget.preference.FLListPreference
             android:defaultValue="auto"
             android:entries="@array/pref_entries_video_renderer"
             android:entryValues="@array/pref_entry_values_video_renderer"
@@ -44,7 +44,7 @@
             android:persistent="true"
             android:summary="@string/pref_summary_media_codec_handle_resolution_change"
             android:title="@string/pref_title_media_codec_handle_resolution_change" />
-        <com.debugly.aura.widget.preference.FSListPreference
+        <com.debugly.aura.widget.preference.FLListPreference
             android:defaultValue=""
             android:entries="@array/pref_entries_pixel_format"
             android:entryValues="@array/pref_entry_values_pixel_format"

@@ -129,7 +129,7 @@
             </intent-filter>
         </activity>
 
-        <!-- fsplayer 自己的测试壳：用 intent extra 驱动各种移植过来的能力（HUD、快照、
+        <!-- flexplayer 自己的测试壳：用 intent extra 驱动各种移植过来的能力（HUD、快照、
              色彩、缩放、外挂字幕……），跟上面复刻的 example 界面并存，不是 launcher。 -->
         <activity
             android:name="com.debugly.aura.testing.MainActivity"

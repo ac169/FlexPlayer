@@ -18,9 +18,9 @@ allprojects {
 }
 
 // Keep Aura's SDK build artifacts separate from standalone AAR builds.
-project(':fsplayer') {
-    layout.buildDirectory.set(rootProject.layout.buildDirectory.dir('fsplayer'))
+project(':flexplayer') {
+    layout.buildDirectory.set(rootProject.layout.buildDirectory.dir('flexplayer'))
     plugins.withId('com.android.library') {
-        android.externalNativeBuild.cmake.buildStagingDirectory = rootProject.file('build/fsplayer-native')
+        android.externalNativeBuild.cmake.buildStagingDirectory = rootProject.file('build/flexplayer-native')
     }
 }

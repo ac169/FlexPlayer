@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Execute production FSHudView on JVM UI stubs; not Android layout verification."""
+"""Execute production FLHudView on JVM UI stubs; not Android layout verification."""
 import os
 from pathlib import Path
 import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[3]
-PACKAGE = ROOT / 'ijkmedia/wrapper/android/fsplayer/src/main/java/com/debugly/fsplayer/player'
+PACKAGE = ROOT / 'ijkmedia/wrapper/android/flexplayer/src/main/java/com/debugly/flexplayer/player'
 STUBS = {
 'android.content.Context': 'public android.content.res.Resources getResources(){return new android.content.res.Resources();}',
 'android.content.res.Resources': 'public android.util.DisplayMetrics getDisplayMetrics(){return new android.util.DisplayMetrics();}',
@@ -51,7 +51,7 @@ WIDGETS = {
  public void setTypeface(android.graphics.Typeface t){}
 }''',
 }
-DRIVER = '''package com.debugly.fsplayer.player;
+DRIVER = '''package com.acbot.flexplayer.player;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
@@ -59,9 +59,9 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 public class HudRendererTitleCheck {
  public static void main(String[] args) throws Exception {
-  FSHudView hud=new FSHudView(new android.content.Context());
+  FLHudView hud=new FLHudView(new android.content.Context());
   Method setter=null;
-  for(Method m:FSHudView.class.getDeclaredMethods())
+  for(Method m:FLHudView.class.getDeclaredMethods())
    if(m.getName().equals("setRendererTitle"))setter=m;
   if(setter==null)throw new AssertionError("HUD must update actual renderer in its first/title line");
   assert !Modifier.isPublic(setter.getModifiers());
@@ -105,22 +105,22 @@ def main():
         put('android.view.ViewGroup', GROUP)
         for name, body in WIDGETS.items():
             put('android.widget.'+name, 'package android.widget; public class '+name+' '+body)
-        put('com.debugly.fsplayer.player.HudRendererTitleCheck', DRIVER)
+        put('com.debugly.flexplayer.player.HudRendererTitleCheck', DRIVER)
         home = Path(os.environ.get('JAVA_HOME', '/Applications/Android Studio.app/Contents/jbr/Contents/Home'))
         javac = str(home/'bin/javac') if (home/'bin/javac').exists() else 'javac'
         java = str(home/'bin/java') if (home/'bin/java').exists() else 'java'
-        subprocess.run([javac, '-d', str(root), *sources, str(PACKAGE/'FSHudView.java')], check=True, timeout=25)
-        subprocess.run([java, '-ea', '-cp', str(root), 'com.debugly.fsplayer.player.HudRendererTitleCheck'], check=True, timeout=10)
-    presenter = (PACKAGE/'FSHudPresenter.java').read_text()
+        subprocess.run([javac, '-d', str(root), *sources, str(PACKAGE/'FLHudView.java')], check=True, timeout=25)
+        subprocess.run([java, '-ea', '-cp', str(root), 'com.debugly.flexplayer.player.HudRendererTitleCheck'], check=True, timeout=10)
+    presenter = (PACKAGE/'FLHudPresenter.java').read_text()
     assert 'mHud.setRendererTitle(rendererName)' in presenter
     assert '"Renderer: "' not in presenter
     assert '"v-renderer"' not in presenter
     for relative in (
-        'examples/android/aura/src/main/java/com/debugly/aura/widget/media/FSVideoView.java',
+        'examples/android/aura/src/main/java/com/debugly/aura/widget/media/FLVideoView.java',
         'examples/android/aura/src/main/java/com/debugly/aura/testing/MainActivity.java',
     ):
         text = (ROOT/relative).read_text()
-        assert 'appendTitle("Vulkan")' not in text and 'appendTitle("FSPlayer")' not in text
+        assert 'appendTitle("Vulkan")' not in text and 'appendTitle("FlexPlayer")' not in text
     print('PASS: presenter routes native actual renderer to title, not a labeled row')
 
 

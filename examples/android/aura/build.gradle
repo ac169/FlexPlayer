@@ -9,7 +9,7 @@ android {
     compileSdk 36
 
     defaultConfig {
-        // Aura 的正式包名。历史上用过 com.debugly.fsplayer.demo，改名后旧包
+        // Aura 的正式包名。历史上用过 com.debugly.flexplayer.demo，改名后旧包
         // 无法覆盖升级（会被当成另一个 app 并存），需要手动卸载。
         applicationId "com.debugly.aura"
         minSdk 19
@@ -22,12 +22,12 @@ android {
     signingConfigs {
         release {
             // CI 用 secrets 解码出 keystore 并导出这三个环境变量；本地没有就退回 debug 签名
-            def ks = System.getenv("FS_KEYSTORE_FILE")
+            def ks = System.getenv("FL_KEYSTORE_FILE")
             if (ks != null) {
                 storeFile file(ks)
-                storePassword System.getenv("FS_KEYSTORE_PASSWORD")
-                keyAlias System.getenv("FS_KEY_ALIAS")
-                keyPassword System.getenv("FS_KEY_PASSWORD")
+                storePassword System.getenv("FL_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("FL_KEY_ALIAS")
+                keyPassword System.getenv("FL_KEY_PASSWORD")
             }
         }
     }
@@ -49,7 +49,7 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig System.getenv("FS_KEYSTORE_FILE") != null
+            signingConfig System.getenv("FL_KEYSTORE_FILE") != null
                     ? signingConfigs.release
                     : signingConfigs.debug
         }
@@ -66,7 +66,7 @@ android {
 }
 
 dependencies {
-    implementation project(':fsplayer')
+    implementation project(':flexplayer')
     implementation 'androidx.appcompat:appcompat:1.7.0'
     implementation 'androidx.preference:preference:1.2.1'
     implementation 'com.squareup:otto:1.3.8'

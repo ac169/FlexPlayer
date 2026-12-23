@@ -14,11 +14,11 @@
     <string name="pref_key_player">pref.player</string>
     <string name="pref_title_player">Choose Player</string>
     <!-- 三个数组必须逐项对齐：entries 的顺序即下拉顺序，values 存进 prefs 的实际数字。
-         0 = FSPlayer（默认），旧的 "Auto Select" 和它的 2 都已合并进 0：
-         createPlayer 的 default 分支本来就落到 FSPlayer，行为不变。已装用户
+         0 = FlexPlayer（默认），旧的 "Auto Select" 和它的 2 都已合并进 0：
+         createPlayer 的 default 分支本来就落到 FlexPlayer，行为不变。已装用户
          prefs 里残留的 2 由 Settings.getPlayer() 映射回 0。 -->
     <string-array name="pref_entries_player">
-        <item>FSPlayer</item>
+        <item>FlexPlayer</item>
         <item>AndroidX Media3</item>
         <item>AndroidMediaPlayer</item>
     </string-array>
@@ -28,13 +28,13 @@
         <item>1</item>
     </string-array>
     <string-array name="pref_entry_summaries_player">
-        <item>FSPlayer</item>
+        <item>FlexPlayer</item>
         <item>AndroidX Media3</item>
         <item>AndroidMediaPlayer</item>
     </string-array>
 
     <!-- -->
-    <string name="pref_title_ijkplayer_video">Video: FSPlayer</string>
+    <string name="pref_title_ijkplayer_video">Video: FlexPlayer</string>
     <string name="pref_key_video_renderer" translatable="false">pref.video_renderer</string>
     <string name="pref_title_video_renderer">Video renderer</string>
     <string-array name="pref_entries_video_renderer">
@@ -48,9 +48,9 @@
         <item>vulkan</item>
     </string-array>
     <string-array name="pref_entry_summaries_video_renderer">
-        <item>Auto: prefer Vulkan with AHB on Android 7+, otherwise OpenGL ES 3. Applies to the next new FSPlayer.</item>
-        <item>OpenGL ES 3. Applies to the next new FSPlayer.</item>
-        <item>Prefer Vulkan; fall back to OpenGL ES 3 if unavailable. Applies to the next new FSPlayer.</item>
+        <item>Auto: prefer Vulkan with AHB on Android 7+, otherwise OpenGL ES 3. Applies to the next new FlexPlayer.</item>
+        <item>OpenGL ES 3. Applies to the next new FlexPlayer.</item>
+        <item>Prefer Vulkan; fall back to OpenGL ES 3 if unavailable. Applies to the next new FlexPlayer.</item>
     </string-array>
 
     <string name="pref_key_using_media_codec">pref.using_media_codec</string>

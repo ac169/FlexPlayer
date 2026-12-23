@@ -13,11 +13,11 @@
         android:layout_height="match_parent"
         android:background="#0099cc">
 
-        <com.debugly.aura.widget.media.FSVideoView
+        <com.debugly.aura.widget.media.FLVideoView
             android:id="@+id/video_view"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_gravity="center"></com.debugly.aura.widget.media.FSVideoView>
+            android:layout_gravity="center"></com.debugly.aura.widget.media.FLVideoView>
 
         <!-- 上下拖拽切换视频时的预览层：跟手移动，松手过半才落到新地址 -->
         <FrameLayout
@@ -48,8 +48,8 @@
             android:textSize="16sp"
             android:visibility="gone" />
 
-        <!-- fsplayer 的统计卡片（对齐 iOS FSHudCardView），由 "HUD" 菜单项开关 -->
-        <com.debugly.fsplayer.player.FSHudView
+        <!-- flexplayer 的统计卡片（对齐 iOS FLHudCardView），由 "HUD" 菜单项开关 -->
+        <com.debugly.flexplayer.player.FLHudView
             android:id="@+id/hud_view"
             android:layout_width="300dp"
             android:layout_height="wrap_content"
