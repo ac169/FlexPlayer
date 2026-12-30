@@ -1,70 +1,68 @@
-**简体中文** · [English](all-feature_en-US.md)
-
-## 功能特性
+## Features
 
 - LGPL v2.1 or later
 - FFmpeg 8.1.2
-- 支持透传 FFmpeg option 参数
-- 支持获取下载速度
-- 支持获取预加载进度
-- 获取基本信息（音频：采样率、声道数、时长等，视频：宽、高、fps、时长等）
-- 支持获取首帧解码时间、渲染时间
-- 支持 file、http、https、udp、rtmp、rtp、rtsp、bluray、smb、ftp 等协议
-- 支持设置 HTTP 超时、错误重试、UA、Cookie、Referer、Origin 等，如果是 m3u8 支持透传给 ts 请求
-- 支持 HLS 直播或者点播
-- 支持 AV1、uavs3 解码器
-- 支持播放音频时显示内置封面
-- 支持播放图片
-- 支持精准 seek
-- 支持软硬解设置
-- 支持多实例播放
-- 支持播放完成（EOF）后，重新seek继续播放
-- 优化了 file 协议 seek 后起播慢问题
-- 音视频加密播放
-- 强大的字幕功能
-  - 文本字幕(srt/vtt/ass)
-  - 图形字幕(dvbsub/dvdsub/pgssub/idx+sub)
-  - 同时支持内嵌和外挂
-  - 支持设置字幕延迟
-  - 支持 ASS 字幕的特效
-  - 支持设置文本字幕的样式
-- 支持循环播放
-- 支持切换音轨
-- 支持设置音轨延迟
-- 支持随时截屏（jpg、png、tiff）
-- 支持设置视频显示比例
-- 支持设置旋转角度设置（0,90,180,270）
-- 支持设置水平镜像，垂直镜像
-- 支持设置视频镜像模式
-- 支持设置视频背景颜色（默认黑色）
-- 支持设置画面饱和度、亮度、对比度
-- 支持将画面同时渲染到多个 View 上
-- 支持实时获取音频 PCM 数据
-- 支持自定义渲染 View
-- 支持 4K/HDR/HDR10/HDR10+/Dolby Vision，Pro版本支持 Dolby Vision P5
-- 智能识别 iso (blury、dvd、普通视频)
-- mpegts 视频快进不花屏
-- 支持网络协议播放 iso 镜像和 BDMV 文件夹
-- 双声道音频可强制指定声道播放
-- 获取当前显示的视频帧
-- 录制视频，iOS保存到相册可播放
-- 支持播放webp动画
-- 支持自定义音频渲染器
-- 缓冲进度通知
-- 支持异步销毁，即使不调用 shutdown 也能正常销毁
-- 支持设定播放器不管理 AudioSession 状态
-- 优化播放器 View 旋转时的动画效果
-- 支持播放瓦片网格 HEIC
-- 支持高斯模糊背景
-- 播放 HDR 视频时支持点亮 HDR 屏幕
-- 优化了音频比视频短，只剩下视频时可以正常观看和seek
-- 软硬解切换不需要重启播放器
-- 开启视频滤镜，软解支持反交错
-- 同步销毁播放器（默认异步）
+- Pass options through to FFmpeg
+- Query the download speed
+- Query the preload progress
+- Read basic media information such as audio sample rate, channel count, and duration, or video width, height, frame rate, and duration
+- Get first-frame decode and render timings
+- Support for protocols including `file`, `http`, `https`, `udp`, `rtmp`, `rtp`, `rtsp`, `bluray`, `smb`, and `ftp`
+- Configure HTTP timeouts, retries on failure, User-Agent, Cookie, Referer, Origin, and other options. HLS playlists (`.m3u8`) can pass these settings through to their transport stream segment requests
+- HLS live and on-demand playback
+- AV1 and uavs3 decoders
+- Display embedded cover art during audio playback
+- Image playback
+- Accurate seeking
+- Select software or hardware decoding
+- Run multiple player instances
+- Seek and resume playback after reaching the end of the file (EOF)
+- Faster playback resumption after seeking with the `file` protocol
+- Playback of encrypted audio and video
+- Subtitle support
+  - Text subtitles (SRT, VTT, ASS)
+  - Bitmap subtitles (DVBSub, DVDSub, PGS, IDX/SUB)
+  - Embedded and external subtitles
+  - Adjustable subtitle delay
+  - ASS subtitle effects
+  - Custom text subtitle styling
+- Loop playback
+- Switch audio tracks
+- Adjust audio track delay
+- Capture screenshots at any time (JPEG, PNG, TIFF)
+- Set the video display aspect ratio
+- Set video rotation (0°, 90°, 180°, or 270°)
+- Flip video horizontally or vertically
+- Configure video mirroring mode
+- Set the video background color (black by default)
+- Adjust video saturation, brightness, and contrast
+- Render video to multiple views simultaneously
+- Access PCM audio data in real time
+- Use a custom rendering view
+- Support for 4K, HDR, HDR10, HDR10+, and Dolby Vision, with Dolby Vision Profile 5 in the Pro version
+- Automatically identify ISO image contents (Blu-ray, DVD, or standard video files)
+- Seek forward in MPEG-TS video without visual artifacts
+- Play ISO images and BDMV folders over network protocols
+- Select a specific channel for stereo audio playback
+- Retrieve the currently displayed video frame
+- Record video and save playable recordings to the photo library on iOS
+- Play animated WebP images
+- Use a custom audio renderer
+- Receive buffering progress notifications
+- Release the player asynchronously, including when `shutdown` is omitted
+- Opt out of player-managed `AudioSession` state
+- Improved animations when the player view rotates
+- Play HEIC images stored as tiled grids
+- Gaussian blur backgrounds
+- Activate HDR display mode during HDR video playback
+- Continue watching and seeking after audio ends when the video track is longer
+- Switch between software and hardware decoding without restarting the player
+- Enable video filters, including deinterlacing with software decoding
+- Release the player synchronously (asynchronous by default)
 
-最近支持
+## Recent additions
 
-- 支持透明视频和透明背景（无视频区域透出底层视图）
-- 自动开启 AV1 硬解
-- 支持安卓 5.0
-- 安卓新增 OpenGL ES3 渲染
+- Transparent video and backgrounds, allowing underlying views to show through where no video is drawn
+- Automatically enable hardware decoding for AV1
+- Android support 5.0
+- Android add OpenGL ES3 renderer
