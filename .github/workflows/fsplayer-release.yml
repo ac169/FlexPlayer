@@ -22,7 +22,7 @@ on:
 jobs:
   build:
     name: build-and-publish
-    runs-on: macos-26
+    runs-on: macos-15
     # 发布用的凭据（Portal token + GPG）放在这个 environment 里，job 不声明就读不到
     # secrets.MAVEN_CENTRAL_*/GPG_*。
     environment: flexplayer-maven

@@ -35,8 +35,6 @@
 | Playback controls | Supports accurate seeking, looping, variable playback speed, and multiple player instances. Reports download speed, buffering progress, and first-frame decode and render timings.                                                          |
 | Video and output | Supports scaling, rotation, mirroring, brightness and contrast adjustments, frame capture, recording, and real-time PCM output. Some APIs vary by platform.                                                                                 |
 
-[Full feature list](doc/all-feature.md)
-
 ## Quick Start
 
 ### Integration Examples

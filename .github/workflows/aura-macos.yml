@@ -32,7 +32,7 @@ on:
 jobs:
   build:
     name: build-aura-macos
-    runs-on: macos-26
+    runs-on: macos-15
     # HOMEBREW_DEPLOY_KEY 位于 Environments -> workflow，需要显式绑定才能读取。
     environment: workflow
     steps:
