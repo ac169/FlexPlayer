@@ -25,8 +25,6 @@ on:
         description: publish beta edition
         default: false
         required: false
-# ABI 固定为真机需要的两个：arm64-v8a + armeabi-v7a。x86/x86_64 只有模拟器用，
-# 每次都编进来会让 AAR 体积翻倍、CI 时间明显变长。
 
 jobs:
   build:
@@ -144,21 +142,19 @@ jobs:
         package_dist "FlexPlayer-tvOS" "build/xcframework/tvos/FlexPlayer.xcframework"
         ls -l dist
 
-    - name: Build AAR
-      working-directory: ijkmedia/wrapper/android
+    - name: Build and Collect AARs
       run: |
-        set -euo pipefail
-        ./gradlew :flexplayer:assembleRelease \
-          -PabiFilters="arm64-v8a,armeabi-v7a" \
-          --no-daemon --stacktrace
-
-    # 许可证与说明已在 AAR 内，不再作为单独的 release 附件。
-    - name: Collect AAR
-      run: |
-        set -euo pipefail
         mkdir -p dist
-        cp ijkmedia/wrapper/android/flexplayer/build/outputs/aar/flexplayer-release.aar dist/flexplayer-release.aar
-        ls -l dist
+        ALL_ABIS="arm64-v8a,armeabi-v7a,x86_64,x86"
+        AAR_OUT="ijkmedia/wrapper/android/flexplayer/build/outputs/aar/flexplayer-release.aar"
+
+        (cd ijkmedia/wrapper/android && ./gradlew :flexplayer:assembleRelease -PabiFilters="$ALL_ABIS" --no-daemon)
+        cp "$AAR_OUT" dist/flexplayer-release.aar
+
+        for abi in arm64-v8a armeabi-v7a x86_64 x86; do
+          (cd ijkmedia/wrapper/android && ./gradlew :flexplayer:assembleRelease -PabiFilters="$abi" --no-daemon)
+          cp "$AAR_OUT" "dist/flexplayer-release-${abi}.aar"
+        done
 
     - name: Verify Distribution Documents
       run: |
@@ -210,18 +206,6 @@ jobs:
         ./.github/scripts/xcframewrok/make-podspec.sh "$VERSION"
         mv dist/flexplayer-release.aar "dist/flexplayer-${VERSION}.aar"
 
-    # 发布前最后一步才生成说明。放这么靠后是因为 third-party 要读
-    # flexffmpeg 的产物目录，Changelog 要读 tag，越接近发布时刻读到的状态越准。
-    #
-    # Apple 和 Android 两个部分一次写出：它们挂在同一个 release、共用同一个版本号，
-    # 说明本身也只有一份。内容仍分开讲——两边的坐标和 third-party 不能互相替代。
-    - name: Generate Release Notes
-      env:
-        ABIS: arm64-v8a,armeabi-v7a
-      run: |
-        set -euo pipefail
-        .github/scripts/generate-release-notes.sh release-constants.env release-notes.md
-
     # 全部构建完成之后，一次性发布。dist/ 里已经有两个平台的产物和两份说明，
     # 一次 gh release create 全部挂上去，不用分平台挑。
     #
@@ -232,7 +216,7 @@ jobs:
         set -euo pipefail
         set -a; source release-constants.env; set +a
 
-        # 资产就是 dist/ 里的全部内容，发布说明就是 release-notes.md。
+        # 资产就是 dist/ 里的全部内容。
         
         shopt -s nullglob
         ASSETS=(dist/*)
@@ -240,7 +224,7 @@ jobs:
 
         echo "::notice::发布 ${TAG}：${#ASSETS[@]} 个资产"
         gh release create "$TAG" --target "$GITHUB_REF_NAME" \
-          --title "FlexPlayer ${TAG}" --notes-file release-notes.md "${ASSETS[@]}"
+          --title "FlexPlayer ${TAG} (${FFMPEG_LIB})" --notes "" "${ASSETS[@]}"
 
     # 跨仓库 dispatch 必须用 PAT / GitHub App token：内建的 github.token 只在
     # 触发它的仓库里有权限，dispatch flexplayer-spm 一律 403
@@ -250,53 +234,53 @@ jobs:
     # 这次发布对 spm 的唯一动作就是把 Package.swift 的 url/checksum 指到新版本，
     # 再补一个版本 tag，SPM 就能解析。用部署密钥（只对这一个仓库有写权限），
     # 不需要账号级 token，也不需要跨仓调 API。
-    - name: Update flexplayer-spm package
-      env:
-        SPM_DEPLOY_KEY: ${{ secrets.SPM_DEPLOY_KEY }}
-      run: |
-        set -euo pipefail
-        if [[ -z "$SPM_DEPLOY_KEY" ]]; then
-          echo "::error::请在 Environments -> flexplayer-maven 配置 SPM_DEPLOY_KEY（flexplayer-spm 的写权限部署密钥私钥）"
-          exit 1
-        fi
-        set -a; source release-constants.env; set +a
-
-        CHECKSUM=$(swift package compute-checksum dist/FlexPlayer.zip)
-        echo "::notice::FlexPlayer.zip 校验和：${CHECKSUM}"
-
-        KEY="$RUNNER_TEMP/spm-deploy-key"
-        install -m 600 /dev/null "$KEY"
-        printf '%s\n' "$SPM_DEPLOY_KEY" > "$KEY"
-        export GIT_SSH_COMMAND="ssh -i $KEY -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
-
-        SPM_DIR=$(mktemp -d "$RUNNER_TEMP/flexplayer-spm.XXXXXX")
-        git clone --depth 1 git@github.com:debugly/flexplayer-spm.git "$SPM_DIR"
-        cd "$SPM_DIR"
-
-        URL="https://github.com/debugly/flexplayer/releases/download/${VERSION}/FlexPlayer.zip"
-        # -i.bak 而不是 -i ''：runner 上是 macOS，但这样在 Linux 上也能跑。
-        sed -i.bak "s|^[[:space:]]*url:.*|            url: \"$URL\",|g"  Package.swift
-        sed -i.bak "s|checksum:.*|checksum: \"$CHECKSUM\"|g"           Package.swift
-        rm -f Package.swift.bak
-
-        # 幂等：已经指向这个版本就不提交，重跑一次发布不会产生空 commit。
-        if git diff --quiet -- Package.swift; then
-          echo "::notice::Package.swift 已指向 $VERSION，跳过提交"
-        else
-          git config user.name  'github-actions[bot]'
-          git config user.email 'github-actions[bot]@users.noreply.github.com'
-          git add Package.swift
-          git commit -m "Update version to $VERSION"
-          git push origin HEAD:main
-        fi
-
-        # 版本 tag 是 SPM 解析版本的范围依据；已存在就不动，避免把发过的 tag 指到别处。
-        if git ls-remote --tags origin "refs/tags/${VERSION}" | grep -q .; then
-          echo "::notice::tag $VERSION 已存在，保持不动"
-        else
-          git tag -a "$VERSION" -m "Release $VERSION"
-          git push origin "refs/tags/$VERSION"
-        fi
+    # - name: Update flexplayer-spm package
+    #   env:
+    #     SPM_DEPLOY_KEY: ${{ secrets.SPM_DEPLOY_KEY }}
+    #   run: |
+    #     set -euo pipefail
+    #     if [[ -z "$SPM_DEPLOY_KEY" ]]; then
+    #       echo "::error::请在 Environments -> flexplayer-maven 配置 SPM_DEPLOY_KEY（flexplayer-spm 的写权限部署密钥私钥）"
+    #       exit 1
+    #     fi
+    #     set -a; source release-constants.env; set +a
+    #
+    #     CHECKSUM=$(swift package compute-checksum dist/FlexPlayer.zip)
+    #     echo "::notice::FlexPlayer.zip 校验和：${CHECKSUM}"
+    #
+    #     KEY="$RUNNER_TEMP/spm-deploy-key"
+    #     install -m 600 /dev/null "$KEY"
+    #     printf '%s\n' "$SPM_DEPLOY_KEY" > "$KEY"
+    #     export GIT_SSH_COMMAND="ssh -i $KEY -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+    #
+    #     SPM_DIR=$(mktemp -d "$RUNNER_TEMP/flexplayer-spm.XXXXXX")
+    #     git clone --depth 1 git@github.com:debugly/flexplayer-spm.git "$SPM_DIR"
+    #     cd "$SPM_DIR"
+    #
+    #     URL="https://github.com/debugly/flexplayer/releases/download/${VERSION}/FlexPlayer.zip"
+    #     # -i.bak 而不是 -i ''：runner 上是 macOS，但这样在 Linux 上也能跑。
+    #     sed -i.bak "s|^[[:space:]]*url:.*|            url: \"$URL\",|g"  Package.swift
+    #     sed -i.bak "s|checksum:.*|checksum: \"$CHECKSUM\"|g"           Package.swift
+    #     rm -f Package.swift.bak
+    #
+    #     # 幂等：已经指向这个版本就不提交，重跑一次发布不会产生空 commit。
+    #     if git diff --quiet -- Package.swift; then
+    #       echo "::notice::Package.swift 已指向 $VERSION，跳过提交"
+    #     else
+    #       git config user.name  'github-actions[bot]'
+    #       git config user.email 'github-actions[bot]@users.noreply.github.com'
+    #       git add Package.swift
+    #       git commit -m "Update version to $VERSION"
+    #       git push origin HEAD:main
+    #     fi
+    #
+    #     # 版本 tag 是 SPM 解析版本的范围依据；已存在就不动，避免把发过的 tag 指到别处。
+    #     if git ls-remote --tags origin "refs/tags/${VERSION}" | grep -q .; then
+    #       echo "::notice::tag $VERSION 已存在，保持不动"
+    #     else
+    #       git tag -a "$VERSION" -m "Release $VERSION"
+    #       git push origin "refs/tags/$VERSION"
+    #     fi
 
     # 【临时禁用】发布 AAR 到 Maven Central（Central Portal）。需要 4 个 secret
     # （值不进仓库）：
@@ -312,7 +296,7 @@ jobs:
       run: |
         set -euo pipefail
         set -a; source release-constants.env; set +a
-        echo "::notice::Publish to Maven Central 已临时禁用；本次版本为 io.github.debugly:flexplayer:${VERSION}（未发布到 Central）"
+        echo "::notice::Publish to Maven Central 已临时禁用未发布"
     # 下面是原实现，恢复时整段取消注释：
     #
     #   env:
@@ -337,11 +321,3 @@ jobs:
     #       -PversionName="$VERSION" \
     #       --no-daemon --stacktrace
     #     echo "::notice::flexplayer:${VERSION} 已发布到 Maven Central，同步通常需要几分钟"
-
-    # artifact 是给 CI 自查用的（run 页面底部，需要登录 GitHub 才能下载）。
-    - name: Upload artifacts
-      uses: actions/upload-artifact@v7
-      with:
-        name: flexplayer-release
-        path: dist/
-        retention-days: 30
