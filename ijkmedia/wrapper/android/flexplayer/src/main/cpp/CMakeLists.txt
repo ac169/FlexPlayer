@@ -126,6 +126,11 @@ set(OPUS_LIB      ${UNI_DIR}/opus/opus-${ARCH}/lib/libopus.a)
 set(UAVS3D_LIB    ${UNI_DIR}/uavs3d/uavs3d-${ARCH}/lib/libuavs3d.a)
 set(XML2_LIB      ${UNI_DIR}/xml2/xml2-${ARCH}/lib/libxml2.a)
 set(BLURAY_LIB    ${UNI_DIR}/bluray/bluray-${ARCH}/lib/libbluray.a)
+set(WEBP_LIB         ${UNI_DIR}/webp/webp-${ARCH}/lib/libwebp.a)
+set(WEBPDECODER_LIB  ${UNI_DIR}/webp/webp-${ARCH}/lib/libwebpdecoder.a)
+set(WEBPDEMUX_LIB    ${UNI_DIR}/webp/webp-${ARCH}/lib/libwebpdemux.a)
+set(SHARPYUV_LIB     ${UNI_DIR}/webp/webp-${ARCH}/lib/libsharpyuv.a)
+set(WEBP_CPU_LIB     ${UNI_DIR}/webp/webp-${ARCH}/lib/libcpufeatures-webp.a)
 # 不链 libdvdnav/libdvdread：它们是 GPL，会把 FFmpeg 从 LGPL 拉成 nonfree；
 # 预编译 product 里也不再有它们（ffconfig 的 auto-detect 只在探测到才启用）
 set(FONTCONFIG_LIB ${UNI_DIR}/fontconfig/fontconfig-${ARCH}/lib/libfontconfig.a)
@@ -166,6 +171,11 @@ target_link_libraries(flexplayer
     ${UNIBREAK_LIB}
     ${FONTCONFIG_LIB}
     "${SMB2_LIB}"
+    "${WEBP_LIB}"
+    "${WEBPDECODER_LIB}"
+    "${WEBPDEMUX_LIB}"
+    "${SHARPYUV_LIB}"
+    "${WEBP_CPU_LIB}"
     "-Wl,--end-group"
     ${z-lib}
     ${dl-lib}

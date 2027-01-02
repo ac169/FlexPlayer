@@ -23,7 +23,7 @@ on:
       beta:
         type: boolean
         description: publish beta edition
-        default: true
+        default: false
         required: false
 # ABI 固定为真机需要的两个：arm64-v8a + armeabi-v7a。x86/x86_64 只有模拟器用，
 # 每次都编进来会让 AAR 体积翻倍、CI 时间明显变长。
@@ -59,7 +59,7 @@ jobs:
         java-version: '17'
 
     # macos-15 镜像自带 Android SDK，NDK 用 setup-ndk 装：ndk-version 必须和
-    # build.gradle 里的 ndkVersion 对上（r27c == 27.3.x）。platform 和 build-tools
+    # build.gradle 里的 ndkVersion 对上（r25c == 25.2.x）。platform 和 build-tools
     # setup-ndk 不管，还得用 sdkmanager 补。
     - name: Set up Android NDK
       uses: nttld/setup-ndk@v1
@@ -97,12 +97,12 @@ jobs:
 
         for p in "${PLATFORMS[@]}"; do
           echo "::group::install $p"
-          ./flexffmpeg/main.sh install -p "$p" -l 'ass ${FFMPEG_LIB}'
+          ./flexffmpeg/main.sh install -p "$p" -l "ass ${FFMPEG_LIB}"
           echo "::endgroup::"
         done
 
         # Android 构建显式安装 libyuv，供 FlexPlayer 原生链接。
-        ./flexffmpeg/main.sh install -p android -l 'ass yuv ${FFMPEG_LIB}'
+        ./flexffmpeg/main.sh install -p android -l "ass yuv ${FFMPEG_LIB}"
 
     - name: Build Apple Frameworks
       run: |
@@ -120,7 +120,6 @@ jobs:
         docs="ijkmedia/wrapper/android/flexplayer/src/main/resources/META-INF/flexplayer"
         mkdir -p "$docs"
         cp COPYING.LGPLv3 "$docs/LICENSE"
-        cp NOTICE README.md CHANGELOG.md "$docs/"
 
     # 每个平台的 xcframework 单独打一个 zip，连 CHANGELOG/README/LICENSE/NOTICE 一起。
     - name: Package Apple Distribution
@@ -132,7 +131,6 @@ jobs:
           local temp_dir="dist/${name}"
 
           mkdir -p "$temp_dir"
-          cp CHANGELOG.md README.md NOTICE "$temp_dir/"
           cp COPYING.LGPLv3 "$temp_dir/LICENSE"
           cp -pPR "$xcf_path" "$temp_dir/"
           (cd "$temp_dir" && zip -ryq "../${name}.zip" ./*)
@@ -172,7 +170,6 @@ jobs:
 
         documents = {
             "LICENSE": Path("COPYING.LGPLv3").read_bytes(),
-            **{name: Path(name).read_bytes() for name in ("NOTICE", "README.md", "CHANGELOG.md")},
         }
         for name in ("FlexPlayer", "FlexPlayer-iOS", "FlexPlayer-macOS", "FlexPlayer-tvOS"):
             with ZipFile(f"dist/{name}.zip") as archive:
