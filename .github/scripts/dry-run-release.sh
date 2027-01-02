@@ -38,7 +38,7 @@ echo "[download] install 平台: ${PLATFORMS[*]}"
 mkdir -p dist
 for n in FlexPlayer FlexPlayer-iOS FlexPlayer-macOS FlexPlayer-tvOS; do
   mkdir -p "dist/$n"
-  cp COPYING.LGPLv2.1 "dist/$n/LICENSE"
+  cp COPYING.LGPLv3 "dist/$n/LICENSE"
   cp NOTICE README.md CHANGELOG.md "dist/$n/"
   echo fake > "dist/$n/x"
   (cd "dist/$n" && zip -rq "../$n.zip" ./*); rm -rf "dist/$n"
@@ -50,7 +50,7 @@ from zipfile import ZipFile
 
 classes = BytesIO()
 with ZipFile(classes, "w") as archive:
-    for name, source in {"LICENSE": "COPYING.LGPLv2.1", "NOTICE": "NOTICE",
+    for name, source in {"LICENSE": "COPYING.LGPLv3", "NOTICE": "NOTICE",
                          "README.md": "README.md", "CHANGELOG.md": "CHANGELOG.md"}.items():
         archive.writestr(f"META-INF/flexplayer/{name}", Path(source).read_bytes())
 with ZipFile("dist/flexplayer-release.aar", "w") as aar:

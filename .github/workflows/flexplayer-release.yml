@@ -119,7 +119,7 @@ jobs:
         set -euo pipefail
         docs="ijkmedia/wrapper/android/flexplayer/src/main/resources/META-INF/flexplayer"
         mkdir -p "$docs"
-        cp COPYING.LGPLv2.1 "$docs/LICENSE"
+        cp COPYING.LGPLv3 "$docs/LICENSE"
         cp NOTICE README.md CHANGELOG.md "$docs/"
 
     # 每个平台的 xcframework 单独打一个 zip，连 CHANGELOG/README/LICENSE/NOTICE 一起。
@@ -133,7 +133,7 @@ jobs:
 
           mkdir -p "$temp_dir"
           cp CHANGELOG.md README.md NOTICE "$temp_dir/"
-          cp COPYING.LGPLv2.1 "$temp_dir/LICENSE"
+          cp COPYING.LGPLv3 "$temp_dir/LICENSE"
           cp -pPR "$xcf_path" "$temp_dir/"
           (cd "$temp_dir" && zip -ryq "../${name}.zip" ./*)
           rm -rf "$temp_dir"
@@ -171,7 +171,7 @@ jobs:
         from zipfile import ZipFile
 
         documents = {
-            "LICENSE": Path("COPYING.LGPLv2.1").read_bytes(),
+            "LICENSE": Path("COPYING.LGPLv3").read_bytes(),
             **{name: Path(name).read_bytes() for name in ("NOTICE", "README.md", "CHANGELOG.md")},
         }
         for name in ("FlexPlayer", "FlexPlayer-iOS", "FlexPlayer-macOS", "FlexPlayer-tvOS"):
