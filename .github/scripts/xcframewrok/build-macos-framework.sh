@@ -33,11 +33,6 @@ if [ -d ${WORK_DIR} ]; then
     rm -rf ${WORK_DIR}
 fi
 
-# 3
-# project方式
-# xcodebuild -showsdks
-# Build the framework for device and simulator with all architectures.
-
 xcodebuild -project "$PROJECT_NAME" -target ${TARGET_NAME} \
 -configuration Release  \
 -sdk macosx -arch x86_64 -arch arm64 \

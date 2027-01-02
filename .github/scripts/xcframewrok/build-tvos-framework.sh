@@ -38,12 +38,6 @@ if [ -d ${SIM_WORK_DIR} ]; then
     rm -rf ${SIM_WORK_DIR}
 fi
 
-# 3
-# project方式
-# xcodebuild -showsdks
-# Build the framework for device and simulator with all architectures.
-export IPHONEOS_DEPLOYMENT_TARGET=11.0
-
 xcodebuild -project "$PROJECT_NAME" -target ${TARGET_NAME} \
 -configuration Release  \
 -sdk appletvsimulator -arch x86_64 -arch arm64 \

@@ -11,6 +11,15 @@ permissions:
 on:
   workflow_dispatch:
     inputs:
+      ffmpeg:
+        type: choice
+        description: FFmpeg version to build against
+        default: ffmpeg6
+        required: true
+        options:
+          - ffmpeg6
+          - ffmpeg7
+          - ffmpeg8
       beta:
         type: boolean
         description: publish beta edition
@@ -31,6 +40,7 @@ jobs:
     # next-beta-version.sh 会直接失败（它刻意不做兜底，见那里的注释）。
     env:
       GH_TOKEN: ${{ github.token }}
+      FFMPEG_LIB: ${{ inputs.ffmpeg }}
 
     steps:
     - name: Checkout
@@ -87,12 +97,12 @@ jobs:
 
         for p in "${PLATFORMS[@]}"; do
           echo "::group::install $p"
-          ./flexffmpeg/main.sh install -p "$p" -l 'ass ffmpeg'
+          ./flexffmpeg/main.sh install -p "$p" -l 'ass ${FFMPEG_LIB}'
           echo "::endgroup::"
         done
 
         # Android 构建显式安装 libyuv，供 FlexPlayer 原生链接。
-        ./flexffmpeg/main.sh install -p android -l 'ass yuv ffmpeg'
+        ./flexffmpeg/main.sh install -p android -l 'ass yuv ${FFMPEG_LIB}'
 
     - name: Build Apple Frameworks
       run: |

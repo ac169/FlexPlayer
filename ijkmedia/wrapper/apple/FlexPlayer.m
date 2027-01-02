@@ -2699,11 +2699,14 @@ static int ijkff_audio_samples_callback(void *opaque, int16_t *samples, int samp
 - (void)teardownPictureInPicture
 {
     self.isPictureInPictureActive = NO;
-    _pipController.delegate = nil;
-    if (_pipController.isPictureInPictureActive) {
-        [_pipController stopPictureInPicture];
+    if (@available(iOS 15.0, macOS 12.0, *)) {
+        _pipController.delegate = nil;
+        if (_pipController.isPictureInPictureActive) {
+            [_pipController stopPictureInPicture];
+        }
+        _pipController = nil;
+        _pipContentSource = nil;
     }
-    _pipController = nil;
 }
 
 - (void)pictureInPictureStateDidChange:(BOOL)active error:(nullable NSError *)error
